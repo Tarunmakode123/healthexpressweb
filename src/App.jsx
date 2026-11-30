@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { ToastProvider } from './components/common/Toast';
 import CartDrawer from './components/cart/CartDrawer';
 import CalculatorModal from './components/common/CalculatorModal';
 import Navbar from './components/layout/Navbar';
@@ -31,6 +32,7 @@ import LegalPage from './pages/LegalPage';
 import AuthPage from './pages/AuthPage';
 import GenericDashboardPage from './pages/GenericDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import DispatchDashboard from './pages/admin/Dispatch';
 import OrderTrackingPage from './pages/OrderTrackingPage';
 
 // Protected Route Component for Authenticated User Session
@@ -153,6 +155,7 @@ function MainLayout() {
             <Route path="/track/:orderCode" element={<OrderTrackingPage />} />
             <Route path="/account" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<ProtectedRoute><GenericDashboardPage /></ProtectedRoute>} />
+            <Route path="/admin/dispatch" element={<DispatchDashboard />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/*" element={<AdminDashboardPage />} />
           </Routes>
@@ -197,9 +200,11 @@ export default function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <Router>
-          <MainLayout />
-        </Router>
+        <ToastProvider>
+          <Router>
+            <MainLayout />
+          </Router>
+        </ToastProvider>
       </CartProvider>
     </AuthProvider>
   );
