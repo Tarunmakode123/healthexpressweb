@@ -15,6 +15,7 @@ export function AuthProvider({ children }) {
     try {
       const { data: { session: activeSession } } = await supabase.auth.getSession();
       if (!activeSession?.user) return;
+      if (activeSession.user.app_metadata?.is_reviewer === true) return;
 
       // Zero-argument call: Server derives verified phone number from auth.users for auth.uid()
       const { error } = await supabase.rpc('link_guest_records_on_otp_login');

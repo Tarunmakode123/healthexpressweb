@@ -63,6 +63,9 @@ export default function AuthModal({
       setError('');
       setSuccessMessage('');
       setIsSubmitting(false);
+      setIsReviewerMode(false);
+      setReviewerEmail('');
+      setReviewerPassword('');
     }
   }, [isOpen]);
 
@@ -230,7 +233,7 @@ export default function AuthModal({
 
     try {
       const res = await loginReviewer({
-        email: reviewerEmail.trim(),
+        email: reviewerEmail,
         password: reviewerPassword
       });
 
@@ -256,6 +259,8 @@ export default function AuthModal({
       }
 
       setSuccessMessage('Reviewer authenticated successfully.');
+      setReviewerEmail('');
+      setReviewerPassword('');
       setIsSubmitting(false);
       if (onSuccess) onSuccess();
     } catch (err) {
@@ -351,6 +356,8 @@ export default function AuthModal({
                 type="button"
                 onClick={() => {
                   setIsReviewerMode(false);
+                  setReviewerEmail('');
+                  setReviewerPassword('');
                   setError('');
                 }}
                 className="text-[11px] font-bold text-purple-700 hover:text-purple-900 underline"
@@ -363,7 +370,7 @@ export default function AuthModal({
           {/* Form */}
           {isReviewerMode ? (
             /* Reviewer Form */
-            <form onSubmit={handleReviewerSubmit} className="space-y-3.5 animate-in fade-in">
+            <form onSubmit={handleReviewerSubmit} autoComplete="off" className="space-y-3.5 animate-in fade-in">
               <div className="bg-amber-50 border border-amber-200/90 rounded-2xl p-3 flex items-start gap-2.5 text-amber-900 text-xs">
                 <KeyRound className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
@@ -381,6 +388,7 @@ export default function AuthModal({
                   <input
                     type="email"
                     required
+                    autoComplete="off"
                     placeholder="reviewer@example.com"
                     value={reviewerEmail}
                     onChange={(e) => setReviewerEmail(e.target.value)}
@@ -396,6 +404,7 @@ export default function AuthModal({
                   <input
                     type="password"
                     required
+                    autoComplete="new-password"
                     placeholder="••••••••••••"
                     value={reviewerPassword}
                     onChange={(e) => setReviewerPassword(e.target.value)}
@@ -566,19 +575,24 @@ export default function AuthModal({
 
             {/* Feature-flagged Reviewer Login Option */}
             {isReviewerEnabled && !isReviewerMode && (
-              <button
-                type="button"
-                onClick={() => {
-                  setIsReviewerMode(true);
-                  setOtpStep(false);
-                  setError('');
-                  setSuccessMessage('');
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-amber-50 hover:text-amber-900 border border-slate-200 hover:border-amber-300 text-slate-600 font-bold text-[10px] transition-colors cursor-pointer mt-1"
-              >
-                <KeyRound className="w-3 h-3 text-amber-600" />
-                <span>Razorpay Reviewer Login</span>
-              </button>
+              <div className="w-full pt-2 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsReviewerMode(true);
+                    setOtpStep(false);
+                    setError('');
+                    setSuccessMessage('');
+                  }}
+                  className="w-full flex items-center justify-between gap-3 p-3 rounded-xl bg-amber-50/70 hover:bg-amber-50 border border-amber-200 hover:border-amber-300 text-left transition-colors cursor-pointer"
+                >
+                  <span>
+                    <span className="block text-xs font-extrabold text-amber-900">Razorpay Reviewer Login</span>
+                    <span className="block mt-0.5 text-[10px] text-amber-800">Temporary access for payment onboarding review</span>
+                  </span>
+                  <KeyRound className="w-4 h-4 text-amber-700 shrink-0" />
+                </button>
+              </div>
             )}
           </div>
 

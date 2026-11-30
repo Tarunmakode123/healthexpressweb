@@ -35,7 +35,6 @@ jobs:
           VITE_API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
           VITE_GEMINI_API_KEY: ${{ secrets.VITE_GEMINI_API_KEY }}
           VITE_HEALTH_EXPRESS_WHATSAPP_NUMBER: ${{ secrets.VITE_HEALTH_EXPRESS_WHATSAPP_NUMBER }}
-          VITE_ENABLE_RAZORPAY_REVIEWER_LOGIN: ${{ secrets.VITE_ENABLE_RAZORPAY_REVIEWER_LOGIN || 'true' }}
 
       - name: Verify Hostinger SPA fallback
         run: test -f dist/.htaccess

@@ -1,153 +1,202 @@
 import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
+import { isAllowedReviewerOrigin } from './reviewer-http.js';
 
-// In-memory rate limiting store for serverless environment
-// Map of IP -> array of timestamp (ms)
-const loginAttempts = new Map();
-const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_ATTEMPTS_PER_WINDOW = 5; // Max 5 failed attempts per 15 min
+const RATE_LIMIT_WINDOW_MINUTES = 15;
 
-function checkRateLimit(ip) {
-  const now = Date.now();
-  const windowStart = now - RATE_LIMIT_WINDOW_MS;
-  const attempts = loginAttempts.get(ip) || [];
-  
-  // Filter out attempts older than window
-  const recentAttempts = attempts.filter(ts => ts > windowStart);
-  loginAttempts.set(ip, recentAttempts);
-  
-  if (recentAttempts.length >= MAX_ATTEMPTS_PER_WINDOW) {
+function getReviewerConfig() {
+  const config = {
+    enabled: process.env.ENABLE_RAZORPAY_REVIEWER_LOGIN === 'true',
+    email: process.env.RAZORPAY_REVIEWER_EMAIL,
+    password: process.env.RAZORPAY_REVIEWER_PASSWORD,
+    authPassword: process.env.RAZORPAY_REVIEWER_AUTH_PASSWORD,
+    supabaseUrl: process.env.SUPABASE_URL,
+    anonKey: process.env.SUPABASE_ANON_KEY,
+    serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    allowedOrigins: process.env.REVIEWER_ALLOWED_ORIGIN
+  };
+
+  config.ready = Boolean(
+    config.enabled &&
+    config.email &&
+    config.password &&
+    config.authPassword &&
+    config.password !== config.authPassword &&
+    config.email === config.email.trim() &&
+    config.supabaseUrl &&
+    config.anonKey &&
+    config.serviceRoleKey &&
+    config.allowedOrigins?.trim() &&
+    config.email.toLowerCase() !== 'admin@healthexpress.in'
+  );
+  return config;
+}
+
+function timingSafeEqual(actual, expected) {
+  if (typeof actual !== 'string' || typeof expected !== 'string') return false;
+  const actualBuffer = Buffer.from(actual, 'utf8');
+  const expectedBuffer = Buffer.from(expected, 'utf8');
+  if (actualBuffer.length !== expectedBuffer.length) {
+    crypto.timingSafeEqual(expectedBuffer, expectedBuffer);
     return false;
   }
-  return true;
-}
-
-function recordFailedAttempt(ip) {
-  const now = Date.now();
-  const attempts = loginAttempts.get(ip) || [];
-  attempts.push(now);
-  loginAttempts.set(ip, attempts);
-}
-
-function clearRateLimit(ip) {
-  loginAttempts.delete(ip);
+  return crypto.timingSafeEqual(actualBuffer, expectedBuffer);
 }
 
 function getClientIp(headers = {}) {
-  return headers['x-forwarded-for']?.split(',')[0]?.trim() ||
-         headers['x-real-ip'] ||
-         'unknown-ip';
-}
-
-function getServiceRoleSupabase() {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_SERVICE_ROLE_KEY;
-
-  if (url && serviceKey) {
-    return createClient(url, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false }
-    });
+  const trustedProxyIp = headers['x-real-ip'];
+  if (typeof trustedProxyIp === 'string' && trustedProxyIp.trim()) {
+    return trustedProxyIp.trim();
   }
-  return null;
+
+  const forwardedFor = headers['x-forwarded-for'];
+  if (typeof forwardedFor === 'string' && forwardedFor.trim()) {
+    return forwardedFor.split(',').pop().trim();
+  }
+
+  return 'unknown';
 }
 
-/**
- * Constant-time string equality check to mitigate timing attacks
- */
-function timingSafeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  const bufA = Buffer.from(a, 'utf8');
-  const bufB = Buffer.from(b, 'utf8');
-  if (bufA.length !== bufB.length) {
-    // Perform dummy comparison to keep constant timing
-    crypto.timingSafeEqual(bufA, bufA);
+async function consumeLoginAttempt(headers, serviceRoleKey, supabaseUrl) {
+  const ipHash = crypto
+    .createHmac('sha256', serviceRoleKey)
+    .update(getClientIp(headers))
+    .digest('hex');
+  const serviceClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+
+  const { data: allowed, error } = await serviceClient.rpc('consume_reviewer_login_attempt', {
+    p_ip_hash: ipHash
+  });
+  if (error) {
+    console.error('[REVIEWER AUTH] Rate limiter unavailable.');
+    return { allowed: false, unavailable: true };
+  }
+  return { allowed: allowed === true, unavailable: false };
+}
+
+function hasStaffRole(appMetadata = {}) {
+  const role = String(appMetadata.role || '').toLowerCase();
+  const staffRole = String(appMetadata.staff_role || '').toLowerCase();
+  const privilegedRoles = new Set([
+    'admin',
+    'operations',
+    'dispatcher',
+    'ops_manager',
+    'phlebotomist',
+    'lab_staff',
+    'lab_technician',
+    'pathologist',
+    'laboratory'
+  ]);
+  return privilegedRoles.has(role) || privilegedRoles.has(staffRole);
+}
+
+async function isRestrictedCustomerAccount(adminClient, user) {
+  const appMetadata = user.app_metadata || {};
+  if (
+    appMetadata.is_reviewer !== true ||
+    appMetadata.role !== 'authenticated' ||
+    appMetadata.is_admin === true ||
+    appMetadata.staff_role ||
+    hasStaffRole(appMetadata)
+  ) {
     return false;
   }
-  return crypto.timingSafeEqual(bufA, bufB);
+
+  const { data: patient, error: patientError } = await adminClient
+    .from('patients')
+    .select('id, is_admin')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (patientError || !patient || patient.is_admin === true) return false;
+
+  for (const table of ['phlebotomists', 'lab_staff']) {
+    const { data, error } = await adminClient
+      .from(table)
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (error || data) return false;
+  }
+
+  return true;
 }
 
 /**
  * GET /api/auth/reviewer-status
- * Returns { enabled: boolean }
- * Publicly exposes ONLY whether the feature flag is on/off, without exposing credentials.
+ * Only reports enabled when the server flag and required backend configuration exist.
  */
 export async function handleReviewerStatus() {
-  const isEnabled = process.env.ENABLE_RAZORPAY_REVIEWER_LOGIN === 'true';
+  const config = getReviewerConfig();
+  let enabled = false;
+
+  if (config.ready) {
+    const serviceClient = createClient(config.supabaseUrl, config.serviceRoleKey, {
+      auth: { persistSession: false, autoRefreshToken: false }
+    });
+    const { error } = await serviceClient
+      .from('reviewer_login_rate_limits')
+      .select('ip_hash')
+      .limit(0);
+    enabled = !error;
+  }
+
   return {
     status: 200,
     headers: {
       'Cache-Control': 'no-store, no-cache, must-revalidate',
       'Content-Type': 'application/json'
     },
-    body: {
-      enabled: isEnabled
-    }
+    body: { enabled }
   };
 }
 
 /**
  * POST /api/auth/reviewer-login
- * 
- * Strict requirements:
- * 1. Controlled by ENABLE_RAZORPAY_REVIEWER_LOGIN === 'true'
- * 2. Compares only with RAZORPAY_REVIEWER_EMAIL and RAZORPAY_REVIEWER_PASSWORD
- * 3. Constant-time comparison
- * 4. Rate-limited by IP
- * 5. Uses service-role client to generate a secure magic link / session or signs in cleanly via GoTrue
- * 6. Ensures reviewer customer account is properly restricted (not admin/ops/phleb/lab)
- * 7. Returns Supabase Auth session tokens so frontend supabase client can initialize session
+ * Verifies the one configured credential pair, then signs in the pre-provisioned
+ * least-privilege customer through Supabase Auth.
  */
 export async function handleReviewerLogin(reqBody, headers = {}) {
-  const ip = getClientIp(headers);
+  if (!isAllowedReviewerOrigin(headers.origin)) {
+    return {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' },
+      body: { error: 'Reviewer authentication request is not allowed.' }
+    };
+  }
 
-  // 1. Feature Flag Check
-  const isEnabled = process.env.ENABLE_RAZORPAY_REVIEWER_LOGIN === 'true';
-  if (!isEnabled) {
+  const config = getReviewerConfig();
+  if (!config.ready) {
     return {
       status: 404,
       headers: { 'Content-Type': 'application/json' },
-      body: { error: 'Reviewer login option is not available.' }
+      body: { error: 'Reviewer login is not available.' }
     };
   }
 
-  // 2. Rate Limiting Check
-  if (!checkRateLimit(ip)) {
-    return {
-      status: 429,
-      headers: { 'Content-Type': 'application/json' },
-      body: { error: 'Too many login attempts. Please try again in 15 minutes.' }
-    };
-  }
-
-  // 3. Extract credentials
-  const { email, password } = reqBody || {};
-  if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
-    recordFailedAttempt(ip);
-    return {
-      status: 400,
-      headers: { 'Content-Type': 'application/json' },
-      body: { error: 'Invalid email or password format.' }
-    };
-  }
-
-  // 4. Validate against configured server-side environment variables
-  const expectedEmail = process.env.RAZORPAY_REVIEWER_EMAIL?.trim();
-  const expectedPassword = process.env.RAZORPAY_REVIEWER_PASSWORD;
-
-  if (!expectedEmail || !expectedPassword) {
-    console.error('[REVIEWER AUTH] Missing server environment variables RAZORPAY_REVIEWER_EMAIL or RAZORPAY_REVIEWER_PASSWORD');
+  const rateLimit = await consumeLoginAttempt(headers, config.serviceRoleKey, config.supabaseUrl);
+  if (rateLimit.unavailable) {
     return {
       status: 503,
       headers: { 'Content-Type': 'application/json' },
-      body: { error: 'Reviewer authentication service configuration error.' }
+      body: { error: 'Reviewer authentication is temporarily unavailable.' }
+    };
+  }
+  if (!rateLimit.allowed) {
+    return {
+      status: 429,
+      headers: { 'Content-Type': 'application/json' },
+      body: { error: `Too many attempts. Try again in ${RATE_LIMIT_WINDOW_MINUTES} minutes.` }
     };
   }
 
-  const isEmailMatch = timingSafeEqual(email.trim().toLowerCase(), expectedEmail.toLowerCase());
-  const isPasswordMatch = timingSafeEqual(password, expectedPassword);
-
-  if (!isEmailMatch || !isPasswordMatch) {
-    recordFailedAttempt(ip);
+  const { email, password } = reqBody || {};
+  const emailMatches = timingSafeEqual(email, config.email);
+  const passwordMatches = timingSafeEqual(password, config.password);
+  if (!emailMatches || !passwordMatches) {
     return {
       status: 401,
       headers: { 'Content-Type': 'application/json' },
@@ -155,133 +204,37 @@ export async function handleReviewerLogin(reqBody, headers = {}) {
     };
   }
 
-  // Credentials match! Clear rate limit for this IP
-  clearRateLimit(ip);
-
-  // 5. Authenticate or provision the user cleanly through Supabase Auth
-  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
-  const adminSupabase = getServiceRoleSupabase();
-
-  if (!supabaseUrl || !anonKey) {
-    return {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-      body: { error: 'Supabase configuration missing on server.' }
-    };
-  }
-
-  // Attempt standard password sign-in first using anon client
-  const clientSupabase = createClient(supabaseUrl, anonKey, {
+  const client = createClient(config.supabaseUrl, config.anonKey, {
     auth: { persistSession: false, autoRefreshToken: false }
   });
-
-  let authResult = await clientSupabase.auth.signInWithPassword({
-    email: expectedEmail,
-    password: expectedPassword
+  const { data, error } = await client.auth.signInWithPassword({
+    email: config.email,
+    password: config.authPassword
   });
 
-  // If user does not exist or password doesn't match in Supabase yet, and we have admin client:
-  if (authResult.error && adminSupabase) {
-    console.info('[REVIEWER AUTH] Provisioning/Updating reviewer auth user via admin API...');
-    try {
-      // Find if user exists
-      const { data: usersList } = await adminSupabase.auth.admin.listUsers();
-      const existingUser = usersList?.users?.find(u => u.email?.toLowerCase() === expectedEmail.toLowerCase());
-
-      if (existingUser) {
-        // Update user password and ensure email is confirmed
-        await adminSupabase.auth.admin.updateUserById(existingUser.id, {
-          password: expectedPassword,
-          email_confirm: true,
-          user_metadata: {
-            full_name: 'Razorpay Compliance Reviewer',
-            is_reviewer: true
-          },
-          app_metadata: {
-            role: 'authenticated',
-            is_admin: false,
-            staff_role: null
-          }
-        });
-      } else {
-        // Create the reviewer user
-        await adminSupabase.auth.admin.createUser({
-          email: expectedEmail,
-          password: expectedPassword,
-          email_confirm: true,
-          user_metadata: {
-            full_name: 'Razorpay Compliance Reviewer',
-            is_reviewer: true
-          },
-          app_metadata: {
-            role: 'authenticated',
-            is_admin: false,
-            staff_role: null
-          }
-        });
-      }
-
-      // Retry sign in after provision/sync
-      authResult = await clientSupabase.auth.signInWithPassword({
-        email: expectedEmail,
-        password: expectedPassword
-      });
-    } catch (adminErr) {
-      console.error('[REVIEWER AUTH] Error provisioning reviewer account:', adminErr);
-    }
-  }
-
-  if (authResult.error || !authResult.data?.session) {
-    console.error('[REVIEWER AUTH] Supabase sign-in failed:', authResult.error?.message);
+  if (error || !data.session || !data.user) {
+    console.error('[REVIEWER AUTH] Supabase sign-in failed.');
     return {
-      status: 401,
+      status: 503,
       headers: { 'Content-Type': 'application/json' },
-      body: { error: 'Unable to establish reviewer session: ' + (authResult.error?.message || 'Authentication error') }
+      body: { error: 'Reviewer authentication is temporarily unavailable.' }
     };
   }
 
-  const { session, user } = authResult.data;
-
-  // 6. Security Enforcement: Ensure patient profile exists and is restricted
-  if (adminSupabase && user?.id) {
-    try {
-      // Ensure this user has no admin or staff flags in patients table
-      const reviewerPhone = process.env.RAZORPAY_REVIEWER_PHONE || '+919999999999';
-      
-      const { data: existingPatient } = await adminSupabase
-        .from('patients')
-        .select('id, user_id, is_admin')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (existingPatient) {
-        if (existingPatient.is_admin) {
-          await adminSupabase
-            .from('patients')
-            .update({ is_admin: false })
-            .eq('id', existingPatient.id);
-        }
-      } else {
-        // Create dedicated test patient profile
-        await adminSupabase
-          .from('patients')
-          .insert({
-            user_id: user.id,
-            full_name: 'Razorpay Compliance Reviewer',
-            email: expectedEmail,
-            phone_e164: reviewerPhone,
-            city: 'Bengaluru',
-            is_verified: true,
-            is_admin: false
-          });
-      }
-    } catch (patErr) {
-      console.warn('[REVIEWER AUTH] Patient check warning:', patErr.message);
-    }
+  const adminClient = createClient(config.supabaseUrl, config.serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  const isRestricted = await isRestrictedCustomerAccount(adminClient, data.user);
+  if (!isRestricted) {
+    console.error('[REVIEWER AUTH] Reviewer account authorization check failed.');
+    return {
+      status: 403,
+      headers: { 'Content-Type': 'application/json' },
+      body: { error: 'Reviewer access is not configured for this account.' }
+    };
   }
 
-  // 7. Return verified session tokens and user metadata
+  const { session, user } = data;
   return {
     status: 200,
     headers: {
@@ -290,7 +243,6 @@ export async function handleReviewerLogin(reqBody, headers = {}) {
     },
     body: {
       success: true,
-      message: 'Razorpay reviewer authenticated successfully.',
       session: {
         access_token: session.access_token,
         refresh_token: session.refresh_token,
@@ -300,6 +252,7 @@ export async function handleReviewerLogin(reqBody, headers = {}) {
         user: {
           id: user.id,
           email: user.email,
+          app_metadata: user.app_metadata,
           user_metadata: user.user_metadata
         }
       }
