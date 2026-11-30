@@ -10,7 +10,7 @@ import { useCart } from '../context/CartContext';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import { POPULAR_COUNTRY_CODES, validateAndNormalizeInternationalPhone } from '../utils/phone';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { checkReviewerLoginEnabled, loginReviewer } from '../services/reviewerAuthService';
+import { checkReviewerLoginEnabled, loginReviewer, isReviewerUrlRequested } from '../services/reviewerAuthService';
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -39,10 +39,13 @@ export default function AuthPage() {
   const [reviewerEmail, setReviewerEmail] = useState('');
   const [reviewerPassword, setReviewerPassword] = useState('');
 
-  // Probe server feature flag on mount
+  // Probe server feature flag on mount & handle URL query param ?reviewer=true
   useEffect(() => {
     checkReviewerLoginEnabled().then((enabled) => {
       setIsReviewerEnabled(enabled);
+      if (isReviewerUrlRequested()) {
+        setIsReviewerMode(true);
+      }
     });
   }, []);
 

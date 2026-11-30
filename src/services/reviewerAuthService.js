@@ -8,9 +8,37 @@
 const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) || '';
 
 /**
+ * Check if reviewer mode is requested via URL (?reviewer=true or ?reviewer=1)
+ */
+export function isReviewerUrlRequested() {
+  if (typeof window === 'undefined') return false;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('reviewer') === 'true' || params.get('reviewer') === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
  * Check if the server-side ENABLE_RAZORPAY_REVIEWER_LOGIN feature flag is active
+ * Also checks client-side VITE_ENABLE_RAZORPAY_REVIEWER_LOGIN or URL query parameter
  */
 export async function checkReviewerLoginEnabled() {
+  // 1. Direct URL override (e.g. healthexpress.care/auth?reviewer=true)
+  if (isReviewerUrlRequested()) {
+    return true;
+  }
+
+  // 2. Client build flag override for static hosting (Hostinger)
+  if (typeof import.meta !== 'undefined' && import.meta.env) {
+    const viteFlag = import.meta.env.VITE_ENABLE_RAZORPAY_REVIEWER_LOGIN;
+    if (viteFlag === 'true' || viteFlag === true) {
+      return true;
+    }
+  }
+
+  // 3. Probe backend API status
   try {
     const res = await fetch(`${API_BASE_URL}/api/auth/reviewer-status`, {
       method: 'GET',
@@ -26,7 +54,6 @@ export async function checkReviewerLoginEnabled() {
     const data = await res.json();
     return Boolean(data.enabled);
   } catch (err) {
-    // Graceful fallback to disabled if API is unreachable
     return false;
   }
 }
