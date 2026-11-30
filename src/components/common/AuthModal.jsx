@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { 
   X, Phone, CheckCircle2, ShieldCheck, 
-  Sparkles, AlertCircle, RefreshCw, ChevronLeft, Gift, ArrowRight
+  Sparkles, AlertCircle, RefreshCw, ChevronLeft, Gift, ArrowRight,
+  KeyRound, Lock, Mail
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { POPULAR_COUNTRY_CODES, validateAndNormalizeInternationalPhone } from '../../utils/phone';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { checkReviewerLoginEnabled, loginReviewer } from '../../services/reviewerAuthService';
 
 export default function AuthModal({
   isOpen,
@@ -33,6 +35,18 @@ export default function AuthModal({
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+
+  // Feature-flagged Reviewer Login State
+  const [isReviewerEnabled, setIsReviewerEnabled] = useState(false);
+  const [isReviewerMode, setIsReviewerMode] = useState(false);
+  const [reviewerEmail, setReviewerEmail] = useState('');
+  const [reviewerPassword, setReviewerPassword] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      checkReviewerLoginEnabled().then(enabled => setIsReviewerEnabled(enabled));
+    }
+  }, [isOpen]);
 
   // Automatically trigger onSuccess if session becomes active while modal is open
   useEffect(() => {
@@ -201,6 +215,56 @@ export default function AuthModal({
     }
   };
 
+  // Handle Razorpay Reviewer Login Submit
+  const handleReviewerSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccessMessage('');
+
+    if (!reviewerEmail.trim() || !reviewerPassword) {
+      setError('Please enter both reviewer email and password.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const res = await loginReviewer({
+        email: reviewerEmail.trim(),
+        password: reviewerPassword
+      });
+
+      if (!res.success) {
+        setError(res.error || 'Invalid credentials or reviewer login unavailable.');
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Establish session in Supabase Auth client using returned tokens
+      if (res.session && supabase) {
+        const { error: sessionErr } = await supabase.auth.setSession({
+          access_token: res.session.access_token,
+          refresh_token: res.session.refresh_token
+        });
+
+        if (sessionErr) {
+          console.error('Session initialization error:', sessionErr);
+          setError('Failed to establish session: ' + sessionErr.message);
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
+      setSuccessMessage('Reviewer authenticated successfully.');
+      setIsSubmitting(false);
+      if (onSuccess) onSuccess();
+    } catch (err) {
+      console.error('Reviewer login exception:', err);
+      setError(err.message || 'Authentication error.');
+      setIsSubmitting(false);
+    }
+  };
+
   // Handle Resend OTP
   const handleResendOtp = async () => {
     if (!canResendOtp) return;
@@ -279,8 +343,86 @@ export default function AuthModal({
             </div>
           )}
 
+          {/* Modal Header Tab / Reviewer Mode Switch */}
+          {isReviewerMode && (
+            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span className="text-xs font-bold text-amber-800">Reviewer Portal Access</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsReviewerMode(false);
+                  setError('');
+                }}
+                className="text-[11px] font-bold text-purple-700 hover:text-purple-900 underline"
+              >
+                Back to Mobile OTP
+              </button>
+            </div>
+          )}
+
           {/* Form */}
-          {!otpStep ? (
+          {isReviewerMode ? (
+            /* Reviewer Form */
+            <form onSubmit={handleReviewerSubmit} className="space-y-3.5 animate-in fade-in">
+              <div className="bg-amber-50 border border-amber-200/90 rounded-2xl p-3 flex items-start gap-2.5 text-amber-900 text-xs">
+                <KeyRound className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="space-y-0.5">
+                  <p className="font-bold text-[11px]">Razorpay Compliance Review</p>
+                  <p className="text-amber-800 text-[10px] leading-relaxed">
+                    Use your dedicated reviewer credentials to complete test booking and checkout verification.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-bold text-slate-700">Reviewer Email</label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="reviewer@example.com"
+                    value={reviewerEmail}
+                    onChange={(e) => setReviewerEmail(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-700 focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-[11px] font-bold text-slate-700">Reviewer Password</label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="password"
+                    required
+                    placeholder="••••••••••••"
+                    value={reviewerPassword}
+                    onChange={(e) => setReviewerPassword(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-700 focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full py-3 px-6 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md shadow-amber-600/20 transition-all disabled:opacity-50 cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <span className="flex items-center gap-2">
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Signing in...</span>
+                  </span>
+                ) : (
+                  <>
+                    <span>Sign in as Reviewer</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+            </form>
+          ) : !otpStep ? (
             /* Step 1: Phone Input */
             <form onSubmit={handlePhoneSubmit} className="space-y-4">
               <div className="space-y-1.5">
@@ -416,9 +558,28 @@ export default function AuthModal({
             </form>
           )}
 
-          <div className="flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-400 pt-1 border-t border-slate-100">
-            <ShieldCheck className="w-3.5 h-3.5 text-purple-700 shrink-0" />
-            <span>Instant, passwordless mobile access for Health Express members</span>
+          <div className="flex flex-col items-center justify-center gap-2 text-[10px] font-bold text-slate-400 pt-1 border-t border-slate-100">
+            <div className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+              <span>Instant, passwordless mobile access for Health Express members</span>
+            </div>
+
+            {/* Feature-flagged Reviewer Login Option */}
+            {isReviewerEnabled && !isReviewerMode && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsReviewerMode(true);
+                  setOtpStep(false);
+                  setError('');
+                  setSuccessMessage('');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-amber-50 hover:text-amber-900 border border-slate-200 hover:border-amber-300 text-slate-600 font-bold text-[10px] transition-colors cursor-pointer mt-1"
+              >
+                <KeyRound className="w-3 h-3 text-amber-600" />
+                <span>Razorpay Reviewer Login</span>
+              </button>
+            )}
           </div>
 
         </div>
