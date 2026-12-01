@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   SURGERY_SPECIALITIES, POPULAR_SURGERIES_CATEGORIES, SURGERIES_FAQ 
@@ -28,11 +28,6 @@ const iconMap = {
 export default function SurgeriesPage({ onOpenUploadModal }) {
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const [selectedSpeciality, setSelectedSpeciality] = useState(null);
-
-  // Set document title & meta tags for SEO
-  useEffect(() => {
-    document.title = "Surgery & Treatment Options in India | Doctors, Hospitals & Costs | Health Express";
-  }, []);
 
   const toggleFaq = (idx) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);

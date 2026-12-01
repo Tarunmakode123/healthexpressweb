@@ -13,6 +13,7 @@ import CallbackBottomStrip from './components/layout/CallbackBottomStrip';
 import CareManagerCTA from './components/common/CareManagerCTA';
 import HealthExpressAssistant from './components/chat/HealthExpressAssistant';
 import HealthExpressIntro from './components/common/HealthExpressIntro';
+import { getSeoMetadata } from './seo/metadata';
 
 import HomePage from './pages/HomePage';
 import ServicesPage from './pages/ServicesPage';
@@ -61,8 +62,68 @@ function RouteSeo() {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    const canonicalPath = pathname.replace(/\/+$/, '') || '/';
-    const canonicalUrl = `https://healthexpress.care${canonicalPath}`;
+    const metadata = getSeoMetadata(pathname);
+    document.title = metadata.title;
+
+    const robotsTags = document.querySelectorAll('meta[name="robots"]');
+    let robots = robotsTags[0];
+    if (!robots) {
+      robots = document.createElement('meta');
+      robots.name = 'robots';
+      document.head.appendChild(robots);
+    }
+    robotsTags.forEach((meta, index) => {
+      if (index > 0) meta.remove();
+    });
+    robots.content = metadata.robots;
+
+    const descriptions = document.querySelectorAll('meta[name="description"]');
+    let description = descriptions[0];
+    if (!description) {
+      description = document.createElement('meta');
+      description.name = 'description';
+      document.head.appendChild(description);
+    }
+    descriptions.forEach((meta, index) => {
+      if (index > 0) meta.remove();
+    });
+    description.content = metadata.description;
+
+    const openGraphTitle = document.querySelectorAll('meta[property="og:title"]');
+    let ogTitle = openGraphTitle[0];
+    if (!ogTitle) {
+      ogTitle = document.createElement('meta');
+      ogTitle.setAttribute('property', 'og:title');
+      document.head.appendChild(ogTitle);
+    }
+    openGraphTitle.forEach((meta, index) => {
+      if (index > 0) meta.remove();
+    });
+    ogTitle.content = metadata.title;
+
+    const openGraphDescription = document.querySelectorAll('meta[property="og:description"]');
+    let ogDescription = openGraphDescription[0];
+    if (!ogDescription) {
+      ogDescription = document.createElement('meta');
+      ogDescription.setAttribute('property', 'og:description');
+      document.head.appendChild(ogDescription);
+    }
+    openGraphDescription.forEach((meta, index) => {
+      if (index > 0) meta.remove();
+    });
+    ogDescription.content = metadata.description;
+
+    const openGraphImages = document.querySelectorAll('meta[property="og:image"]');
+    let ogImage = openGraphImages[0];
+    if (!ogImage) {
+      ogImage = document.createElement('meta');
+      ogImage.setAttribute('property', 'og:image');
+      document.head.appendChild(ogImage);
+    }
+    openGraphImages.forEach((meta, index) => {
+      if (index > 0) meta.remove();
+    });
+    ogImage.content = metadata.ogImage;
 
     const canonicalLinks = document.querySelectorAll('link[rel="canonical"]');
     let canonicalLink = canonicalLinks[0];
@@ -74,7 +135,7 @@ function RouteSeo() {
     canonicalLinks.forEach((link, index) => {
       if (index > 0) link.remove();
     });
-    canonicalLink.href = canonicalUrl;
+    canonicalLink.href = metadata.canonicalUrl;
 
     const openGraphUrls = document.querySelectorAll('meta[property="og:url"]');
     let openGraphUrl = openGraphUrls[0];
@@ -86,7 +147,7 @@ function RouteSeo() {
     openGraphUrls.forEach((meta, index) => {
       if (index > 0) meta.remove();
     });
-    openGraphUrl.content = canonicalUrl;
+    openGraphUrl.content = metadata.canonicalUrl;
   }, [pathname]);
 
   return null;

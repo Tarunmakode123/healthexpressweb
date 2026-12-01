@@ -1,5 +1,7 @@
 # Health Express Robots.txt
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /track/
 
 Sitemap: https://healthexpress.care/sitemap.xml

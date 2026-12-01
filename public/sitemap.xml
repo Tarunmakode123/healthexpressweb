@@ -7,33 +7,60 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://healthexpress.care/services</loc>
+    <loc>https://healthexpress.care/services/</loc>
     <lastmod>2025-09-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://healthexpress.care/health-library</loc>
+    <loc>https://healthexpress.care/home-nursing-care/</loc>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/surgeries/</loc>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/health-library/</loc>
     <lastmod>2025-09-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://healthexpress.care/about</loc>
+    <loc>https://healthexpress.care/health-calculators/</loc>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/about/</loc>
     <lastmod>2025-09-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://healthexpress.care/providers</loc>
+    <loc>https://healthexpress.care/providers/</loc>
     <lastmod>2025-09-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://healthexpress.care/contact</loc>
+    <loc>https://healthexpress.care/contact/</loc>
     <lastmod>2025-09-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/telemedicine/</loc>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/legal/cookies/</loc>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/legal/consent/</loc>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/legal/privacy/</loc>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/legal/refund/</loc>
+  </url>
+  <url>
+    <loc>https://healthexpress.care/legal/terms/</loc>
   </url>
 </urlset>

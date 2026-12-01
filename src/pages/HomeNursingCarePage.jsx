@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { 
   Heart, ShieldCheck, Clock, MapPin, CheckCircle2, ChevronDown, ChevronUp, 
@@ -145,19 +145,6 @@ const FAQS = [
 export default function HomeNursingCarePage({ onOpenUploadModal }) {
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const carouselRef = useRef(null);
-
-  useEffect(() => {
-    document.title = "Home Nursing & Care at Home in Bengaluru | Health Express";
-    
-    // Set meta description
-    let metaDesc = document.querySelector('meta[name="description"]');
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta');
-      metaDesc.name = "description";
-      document.head.appendChild(metaDesc);
-    }
-    metaDesc.content = "Find and coordinate home nursing, elderly care, caregivers and Japa caregivers in Bengaluru. Tell Health Express what you need and we’ll help coordinate suitable care at home.";
-  }, []);
 
   const handleWhatsAppAction = (customText) => {
     const text = customText || "Hi HealthExpress, I would like to request Home Nursing & Caregiving support in Bengaluru.";
