@@ -40,13 +40,13 @@ Deploy these functions from the repository using the Supabase CLI, linked to the
 
 ```powershell
 npx --yes supabase@latest login
-npx --yes supabase@latest functions deploy create-razorpay-order --remote=<your-project-ref> --no-verify-jwt --use-api
-npx --yes supabase@latest functions deploy verify-razorpay-payment --remote=<your-project-ref> --no-verify-jwt --use-api
-npx --yes supabase@latest functions deploy validate-promo --remote=<your-project-ref> --no-verify-jwt --use-api
-npx --yes supabase@latest functions deploy razorpay-webhook --remote=<your-project-ref> --no-verify-jwt --use-api
+npx --yes supabase@latest functions deploy create-razorpay-order --remote=<your-project-ref> --no-verify-jwt --use-api --import-map supabase/functions/deno.json
+npx --yes supabase@latest functions deploy verify-razorpay-payment --remote=<your-project-ref> --no-verify-jwt --use-api --import-map supabase/functions/deno.json
+npx --yes supabase@latest functions deploy validate-promo --remote=<your-project-ref> --no-verify-jwt --use-api --import-map supabase/functions/deno.json
+npx --yes supabase@latest functions deploy razorpay-webhook --remote=<your-project-ref> --no-verify-jwt --use-api --import-map supabase/functions/deno.json
 ```
 
-These commands run the CLI through `npx` without a global installation. The payment functions verify the caller's Supabase access token themselves. The webhook verifies Razorpay's signature against the raw request body. Set the custom function secrets before deployment.
+These commands run the CLI through `npx` without a global installation and explicitly pass the Deno import map needed for remote bundling. The payment functions verify the caller's Supabase access token themselves. The webhook verifies Razorpay's signature against the raw request body. Set the custom function secrets before deployment.
 
 ## GitHub Actions and Hostinger frontend
 
