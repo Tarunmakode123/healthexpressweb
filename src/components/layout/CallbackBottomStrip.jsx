@@ -1,11 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, ArrowRight, Zap } from 'lucide-react';
 
 export default function CallbackBottomStrip({ onOpenCallbackModal }) {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isDismissed, setIsDismissed] = useState(false);
+  const [isMobileUploadCtaVisible, setIsMobileUploadCtaVisible] = useState(
+    () => window.matchMedia('(max-width: 767px)').matches && window.scrollY > 300
+  );
 
-  if (isDismissed) return null;
+  useEffect(() => {
+    const syncWithMobileUploadCta = () => {
+      const shouldYieldToUploadCta =
+        window.matchMedia('(max-width: 767px)').matches && window.scrollY > 300;
+      setIsMobileUploadCtaVisible(shouldYieldToUploadCta);
+    };
+
+    window.addEventListener('scroll', syncWithMobileUploadCta, { passive: true });
+    window.addEventListener('resize', syncWithMobileUploadCta);
+    return () => {
+      window.removeEventListener('scroll', syncWithMobileUploadCta);
+      window.removeEventListener('resize', syncWithMobileUploadCta);
+    };
+  }, []);
+
+  if (isDismissed || isMobileUploadCtaVisible) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
