@@ -74,10 +74,6 @@ export default function HeroSection({ onOpenUploadModal }) {
     navigate(`/services/${slug}`);
   };
 
-  const handleOpenChatbot = () => {
-    window.dispatchEvent(new CustomEvent('open-health-express-assistant'));
-  };
-
   return (
     <section className="relative isolate overflow-hidden bg-gradient-to-b from-slate-50 via-purple-50/20 to-white pt-3 pb-8 sm:pt-4 sm:pb-12 lg:flex lg:min-h-[70vh] lg:flex-col lg:justify-center lg:py-6">
       {/* Ambient Lighting Backdrop */}
@@ -123,18 +119,8 @@ export default function HeroSection({ onOpenUploadModal }) {
               Your Personal <span className="text-purple-700">Health Manager,</span> for You and Your Family
             </h1>
 
-            {/* CONCISE SUPPORTING COPY */}
-            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-[580px]">
-              From tests to treatment, trusted healthcare made simple.
-            </p>
-
             {/* UNIVERSAL HEALTHCARE COMMAND SEARCH */}
             <div ref={searchContainerRef} className="relative max-w-xl space-y-1.5 pt-0.5">
-              
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 pl-0.5">
-                HOW CAN WE HELP WITH YOUR HEALTHCARE TODAY?
-              </div>
-
               {/* Search Bar Input */}
               <div 
                 className={`relative flex items-center bg-white rounded-xl transition-all duration-200 ${
@@ -266,11 +252,6 @@ export default function HeroSection({ onOpenUploadModal }) {
                 ))}
               </div>
 
-              {/* MANDATORY MICROCOPY BELOW SEARCH BAR */}
-              <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-1 pt-1">
-                Book with confidence—your Health Manager will call with preparation instructions.
-              </p>
-
             </div>
 
             {/* PRIMARY & SECONDARY ACTION BUTTONS (BIGGER & WIDER CTA) */}
@@ -302,17 +283,6 @@ export default function HeroSection({ onOpenUploadModal }) {
               <div className="text-[11px] text-slate-500 font-medium text-center sm:text-left pl-0.5">
                 ✓ No account required • Private & secure
               </div>
-            </div>
-
-            {/* ASSISTANT ENTRY LINK */}
-            <div className="pt-0.5">
-              <button
-                onClick={handleOpenChatbot}
-                className="inline-flex items-center gap-1.5 text-xs text-purple-700 font-semibold hover:text-purple-900 group cursor-pointer"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-purple-600 fill-purple-100" />
-                <span>Need help finding a service? Ask Health Express Assistant →</span>
-              </button>
             </div>
 
           </div>
