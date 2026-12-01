@@ -223,7 +223,7 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
         <div className="mb-3 animate-bounce-subtle flex items-center gap-2">
           <div 
             onClick={() => setIsOpen(true)}
-            className="cursor-pointer bg-white text-slate-900 border border-purple-200/80 shadow-xl px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 hover:bg-purple-50 transition-all hover:scale-105"
+            className="cursor-pointer bg-gradient-to-r from-white via-purple-50 to-white text-slate-900 shadow-[0_8px_28px_rgba(124,58,237,0.28)] px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 hover:shadow-[0_10px_32px_rgba(124,58,237,0.4)] transition-all hover:scale-105"
           >
             <span className="w-2 h-2 rounded-full bg-purple-600 animate-ping"></span>
             <span>{tooltipPrompts[tooltipIndex]}</span>
@@ -242,7 +242,7 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 border-white shadow-2xl shadow-purple-950/50 ring-4 ring-purple-400/40 animate-pulse-glow transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer shrink-0"
+          className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-0 shadow-[0_0_26px_6px_rgba(147,51,234,0.35),0_12px_30px_rgba(76,29,149,0.3)] transition-all duration-300 hover:scale-110 hover:shadow-[0_0_32px_10px_rgba(147,51,234,0.5)] active:scale-95 cursor-pointer shrink-0"
           aria-label="Open HEX AI Agent"
         >
           <img 
@@ -250,7 +250,7 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
             alt="HEX AI Agent Avatar"
             className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-300" 
           />
-          <span className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+          <span className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]"></span>
         </button>
       )}
 
