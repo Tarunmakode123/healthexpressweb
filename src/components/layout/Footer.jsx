@@ -191,11 +191,11 @@ export default function Footer({ onOpenUploadModal }) {
               Popular Services
             </h4>
             <ul className="space-y-2 text-xs text-slate-400">
-              <li><Link to="/services?search=CBC%20Test" className="hover:text-purple-400 transition-colors">CBC Test</Link></li>
-              <li><Link to="/services?search=Thyroid%20Test" className="hover:text-purple-400 transition-colors">Thyroid Test</Link></li>
-              <li><Link to="/services?search=Vitamin%20D%20Test" className="hover:text-purple-400 transition-colors">Vitamin D Test</Link></li>
-              <li><Link to="/services?search=HbA1c%20Test" className="hover:text-purple-400 transition-colors">HbA1c Test</Link></li>
-              <li><Link to="/services?search=Full%20Body%20Checkup" className="hover:text-purple-400 transition-colors">Full Body Checkup</Link></li>
+              <li><Link to="/services/complete-blood-count-labspring-20021" className="hover:text-purple-400 transition-colors">Complete Blood Count (CBC)</Link></li>
+              <li><Link to="/services/thyroid-profile-total-t3-t4-tsh-ultra-sensitive-labspring-20004" className="hover:text-purple-400 transition-colors">Thyroid Profile</Link></li>
+              <li><Link to="/services/vitamin-d-total-25-hydroxy-labspring-21409" className="hover:text-purple-400 transition-colors">Vitamin D Test</Link></li>
+              <li><Link to="/services/hba1c-labspring-20008" className="hover:text-purple-400 transition-colors">HbA1c Test</Link></li>
+              <li><Link to="/services/hex-whole-body-comprehesive-preventive" className="hover:text-purple-400 transition-colors">Whole Body Comprehensive Checkup</Link></li>
               <li>
                 <Link to="/services" className="inline-flex items-center gap-1 font-bold text-purple-300 hover:text-purple-200 transition-colors">
                   View More Services
