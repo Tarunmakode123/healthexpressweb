@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Menu, X, MessageSquare, ArrowRight, Upload, User, LogOut, 
-  ShoppingBag, ShieldAlert, Search, MapPin, ChevronDown, 
+  ShoppingBag, ShieldAlert, MapPin, ChevronDown,
   Package, FileText, Navigation, Loader2, AlertCircle, Phone 
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
@@ -34,9 +34,6 @@ export default function Navbar({ onOpenUploadModal }) {
   // Waitlist Modal state
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
   const [waitlistCity, setWaitlistCity] = useState('Delhi NCR');
-
-  // Search input state
-  const [headerSearch, setHeaderSearch] = useState('');
 
   // Location state (Active location: Bengaluru)
   const [selectedLocation, setSelectedLocation] = useState('Bengaluru');
@@ -103,16 +100,6 @@ export default function Navbar({ onOpenUploadModal }) {
       document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
-
-  // Handle header search submit
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (headerSearch.trim()) {
-      navigate(`/services?search=${encodeURIComponent(headerSearch.trim())}`);
-      setHeaderSearch('');
-      setIsMobileMenuOpen(false);
-    }
-  };
 
   const handleSelectLocation = (locName) => {
     if (locName === 'Bengaluru' || locName === 'Bangalore') {
@@ -205,7 +192,6 @@ export default function Navbar({ onOpenUploadModal }) {
     { label: 'Radiology', href: '/services?category=imaging' },
     { label: 'Health Packages', href: '/services?category=health-packages' },
     { label: 'Home Nursing', href: '/services?category=home-nursing' },
-    { label: 'Track Order', href: '/track', badge: 'Live' },
     { label: 'Genomics', href: '/services?category=genetics' },
     { label: 'Surgeries', href: '/surgeries' },
     { label: 'Telemedicine', href: '/telemedicine', badge: 'Soon' },
@@ -326,28 +312,20 @@ export default function Navbar({ onOpenUploadModal }) {
               </div>
             </div>
 
-            {/* Center: Prominent Search Bar (Desktop/Tablet) */}
-            <form onSubmit={handleSearchSubmit} className="hidden md:flex flex-1 max-w-md lg:max-w-lg mx-2 relative">
-              <div className="relative w-full">
-                <Search className="w-4 h-4 text-purple-700 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={headerSearch}
-                  onChange={(e) => setHeaderSearch(e.target.value)}
-                  placeholder="Search lab tests, scans, health packages, doctors..."
-                  className="w-full pl-10 pr-20 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white transition-all shadow-2xs"
-                />
-                <button
-                  type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-xs rounded-lg transition-colors cursor-pointer"
-                >
-                  Search
-                </button>
-              </div>
-            </form>
-
             {/* Right: Auth State, Orders, Cart, WhatsApp */}
             <div className="hidden md:flex items-center gap-2.5 shrink-0 text-xs">
+
+              <Link
+                to="/track"
+                onClick={(e) => handleLinkClick(e, '/track')}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 font-bold transition-colors whitespace-nowrap"
+              >
+                <Package className="w-3.5 h-3.5" />
+                <span>Track Order</span>
+                <span className="rounded-md bg-emerald-200 px-1.5 py-0.5 text-[9px] font-black uppercase text-emerald-900">
+                  Live
+                </span>
+              </Link>
 
               {/* Logged-In User Actions (Orders & Health Records) */}
               {showCustomerAccount && (
@@ -530,24 +508,6 @@ export default function Navbar({ onOpenUploadModal }) {
         <div className="md:hidden fixed inset-x-0 top-[105px] bottom-0 bg-slate-900/40 backdrop-blur-sm z-50 animate-in fade-in duration-150">
           <div className="bg-white border-b border-purple-100 shadow-xl px-5 pt-4 pb-8 max-h-[85vh] overflow-y-auto space-y-4 text-left">
             
-            {/* Mobile Search */}
-            <form onSubmit={handleSearchSubmit} className="relative">
-              <Search className="w-4 h-4 text-purple-700 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={headerSearch}
-                onChange={(e) => setHeaderSearch(e.target.value)}
-                placeholder="Search tests, scans, packages..."
-                className="w-full pl-10 pr-20 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900"
-              />
-              <button
-                type="submit"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1 bg-purple-700 text-white text-xs font-bold rounded-lg"
-              >
-                Search
-              </button>
-            </form>
-
             {/* Mobile Location & Language Selectors */}
             <div className="space-y-2 pt-1 border-t border-slate-100 text-xs">
               
@@ -615,6 +575,22 @@ export default function Navbar({ onOpenUploadModal }) {
                   <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                 </Link>
               ))}
+              <Link
+                to="/track"
+                onClick={(e) => {
+                  setIsMobileMenuOpen(false);
+                  handleLinkClick(e, '/track');
+                }}
+                className="px-3 py-2 rounded-xl text-xs font-bold text-slate-800 hover:bg-purple-50 hover:text-purple-900 flex items-center justify-between"
+              >
+                <span className="flex items-center gap-2">
+                  Track Order
+                  <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[9px] font-black uppercase text-emerald-800">
+                    Live
+                  </span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+              </Link>
             </div>
 
             {/* Mobile Actions */}
