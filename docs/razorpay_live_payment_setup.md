@@ -69,7 +69,7 @@ Subscribe to `payment.captured`, `payment.failed`, and `order.paid`. Set the web
 
 1. Back up the target Supabase project. Confirm the deployed schema has the 19-argument `create_checkout_order` RPC from the existing checkout migration.
 2. Deploy all four Edge Functions and the updated Hostinger frontend. Keep Razorpay in test mode.
-3. Apply pending SQL migrations in order, including `20261202_retire_reviewer_and_secure_checkout.sql`. Only the server Edge Functions should call the checkout and payment RPCs after this migration.
+3. Apply pending SQL migrations in order, including `20261202_retire_reviewer_and_secure_checkout.sql` and `20261202_fix_cod_payment_mode_constraint.sql`. Only the server Edge Functions should call the checkout and payment RPCs after these migrations.
 4. Ensure the services catalog and promo/wallet tables contain production values. The server rejects unknown catalog items, invalid prices, unverifiable promos, and unverified wallet balances rather than falling back to browser-supplied values. A patient profile is linked to a customer only when its phone matches that customer's verified OTP number; family bookings remain associated with the signed-in order owner without exposing a guest patient's prior records.
 5. Test mobile OTP login, patient ownership, lab-test browsing, cart totals, promo codes, Health Coins, COD, a successful captured payment, a failed/cancelled payment, and webhook retries. Confirm another customer cannot verify or read an order by changing its ID.
 6. Only after these checks pass, configure the live Razorpay keys and webhook secret in Supabase Edge Function secrets.
