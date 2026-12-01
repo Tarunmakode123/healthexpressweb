@@ -3,10 +3,103 @@ import { Link } from 'react-router-dom';
 import { Heart, MapPin } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 
+const POPULAR_LAB_KEYWORDS = [
+  'Full Body Checkup',
+  'Complete Health Checkup',
+  'Annual Health Checkup',
+  'Preventive Health Checkup',
+  'Executive Health Checkup',
+  'Senior Citizen Health Checkup',
+  "Women’s Health Checkup",
+  "Men’s Health Checkup",
+  'Child Health Checkup',
+  'Diabetes Health Checkup',
+  'Heart Health Checkup',
+  'Complete Blood Count (CBC)',
+  'Blood Sugar Test',
+  'HbA1c Test',
+  'Lipid Profile',
+  'Liver Function Test',
+  'Kidney Function Test',
+  'Thyroid Profile',
+  'Vitamin D Test',
+  'Vitamin B12 Test',
+  'Iron Studies',
+  'Urine Routine Test',
+  'Stool Routine Test',
+  'ESR Test',
+  'CRP Test',
+  'Uric Acid Test',
+  'Calcium Test',
+  'Electrolytes Test',
+  'Fasting Blood Sugar',
+  'Post-Meal Blood Sugar',
+  'Insulin Test',
+  'PSA Test',
+  'Pregnancy Test',
+  'PCOS Profile',
+  'Hormone Profile',
+  'Fertility Test',
+  'Allergy Test',
+  'Dengue Test',
+  'Malaria Test',
+  'Typhoid Test',
+  'Chikungunya Test',
+  'COVID-19 Test',
+  'Hepatitis B Test',
+  'Hepatitis C Test',
+  'HIV Test',
+  'STD Test',
+  'Viral Marker Test',
+  'Diabetes Tests',
+  'Heart Health Tests',
+  'Immunity Tests',
+  'Allergy Tests',
+  'Hormone Tests',
+  'PCOS Tests',
+  'Fertility Tests',
+  'Pregnancy Tests',
+  "Women’s Health Tests",
+  "Men’s Health Tests",
+  'Bone Health Tests',
+  'Joint Health Tests',
+  'Anaemia Tests',
+  'Digestive Health Tests',
+  'Infection Tests',
+  'Fever Tests',
+  'Dengue Tests',
+  'Sexual Health Tests',
+  'Cancer Screening Tests',
+  'Weight Management Tests',
+  'Senior Citizen Health Tests'
+];
+
 export default function Footer({ onOpenUploadModal }) {
   return (
-    <footer className="bg-slate-900 text-slate-300 pt-16 pb-12 border-t border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <>
+      <section aria-labelledby="popular-lab-keywords" className="bg-slate-100 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <h2 id="popular-lab-keywords" className="text-sm font-bold text-slate-700">
+            Most Common Lab Tests &amp; Packages
+          </h2>
+          <p className="mt-2 text-xs sm:text-sm leading-7 text-slate-600">
+            {POPULAR_LAB_KEYWORDS.map((keyword, index) => (
+              <React.Fragment key={keyword}>
+                <Link
+                  to={`/services?search=${encodeURIComponent(keyword)}`}
+                  className="underline decoration-slate-400 underline-offset-2 hover:text-purple-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700"
+                >
+                  {keyword}
+                </Link>
+                {index < POPULAR_LAB_KEYWORDS.length - 1 ? ' / ' : ''}
+              </React.Fragment>
+            ))}
+          </p>
+        </div>
+      </section>
+
+      <footer className="bg-slate-900 text-slate-300 pt-16 pb-12 border-t border-slate-800">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Main Footer Grid */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 pb-12 border-b border-slate-800/80">
@@ -184,7 +277,8 @@ export default function Footer({ onOpenUploadModal }) {
           </div>
         </div>
 
-      </div>
-    </footer>
+        </div>
+      </footer>
+    </>
   );
 }
