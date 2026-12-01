@@ -177,7 +177,6 @@ export default function ServicesPage({ onOpenUploadModal }) {
   };
 
   // Read URL State parameters
-  const initialCategory = searchParams.get('category') || 'all';
   const initialSearch = searchParams.get('search') || '';
   const initialPrice = searchParams.get('price') || 'all';
   const initialFulfillment = searchParams.get('fulfillment') || 'all';
@@ -188,7 +187,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
   // Filter States
   const [searchQuery, setSearchQuery] = useState(initialSearch);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const selectedCategory = searchParams.get('category') || 'all';
   const [selectedPriceRange, setSelectedPriceRange] = useState(initialPrice);
   const [selectedFulfillment, setSelectedFulfillment] = useState(initialFulfillment);
   const [selectedLocation, setSelectedLocation] = useState(initialLocation);
@@ -279,7 +278,6 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
   // Filter Event Handlers
   const handleCategoryChange = (catId) => {
-    setSelectedCategory(catId);
     setCurrentPage(1);
     updateUrlParams({ category: catId, page: 1 });
   };
@@ -337,7 +335,6 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setSelectedCategory('all');
     setSelectedPriceRange('all');
     setSelectedFulfillment('all');
     setSelectedLocation('all');
