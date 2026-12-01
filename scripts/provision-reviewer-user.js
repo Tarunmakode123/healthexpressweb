@@ -90,6 +90,9 @@ async function main() {
       .maybeSingle();
     if (error) throw new Error('Could not verify the reviewer customer profile.');
     if (patient?.is_admin) throw new Error('An administrator account cannot be converted into a reviewer account.');
+    if (patient && user.app_metadata?.is_reviewer !== true) {
+      throw new Error('This email already belongs to a customer account. Use a new dedicated reviewer email.');
+    }
 
     await requireNoStaffProfile('phlebotomists', user.id);
     await requireNoStaffProfile('lab_staff', user.id);
