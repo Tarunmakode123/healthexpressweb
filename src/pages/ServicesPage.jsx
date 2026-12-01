@@ -177,23 +177,22 @@ export default function ServicesPage({ onOpenUploadModal }) {
   };
 
   // Read URL State parameters
-  const initialSearch = searchParams.get('search') || '';
   const initialPrice = searchParams.get('price') || 'all';
   const initialFulfillment = searchParams.get('fulfillment') || 'all';
   const initialLocation = searchParams.get('location') || 'all';
   const initialSpeciality = searchParams.get('speciality') || 'all';
   const initialSort = searchParams.get('sort') || 'relevance';
-  const initialPage = parseInt(searchParams.get('page') || '1', 10);
 
   // Filter States
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const searchQuery = searchParams.get('search') || '';
   const selectedCategory = searchParams.get('category') || 'all';
   const [selectedPriceRange, setSelectedPriceRange] = useState(initialPrice);
   const [selectedFulfillment, setSelectedFulfillment] = useState(initialFulfillment);
   const [selectedLocation, setSelectedLocation] = useState(initialLocation);
   const [selectedSpeciality, setSelectedSpeciality] = useState(initialSpeciality);
   const [sortBy, setSortBy] = useState(initialSort);
-  const [currentPage, setCurrentPage] = useState(initialPage);
+  const urlPage = Number.parseInt(searchParams.get('page') || '1', 10);
+  const currentPage = Number.isInteger(urlPage) && urlPage > 0 ? urlPage : 1;
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   // Async Catalog Data State
@@ -278,25 +277,20 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
   // Filter Event Handlers
   const handleCategoryChange = (catId) => {
-    setCurrentPage(1);
     updateUrlParams({ category: catId, page: 1 });
   };
 
   const handleSearchChange = (val) => {
-    setSearchQuery(val);
-    setCurrentPage(1);
     updateUrlParams({ search: val, page: 1 });
   };
 
   const handlePriceChange = (priceId) => {
     setSelectedPriceRange(priceId);
-    setCurrentPage(1);
     updateUrlParams({ price: priceId, page: 1 });
   };
 
   const handleFulfillmentChange = (fulId) => {
     setSelectedFulfillment(fulId);
-    setCurrentPage(1);
     updateUrlParams({ fulfillment: fulId, page: 1 });
   };
 
@@ -306,13 +300,11 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
   const handleSpecialityChange = (specId) => {
     setSelectedSpeciality(specId);
-    setCurrentPage(1);
     updateUrlParams({ speciality: specId, page: 1 });
   };
 
   const handleLocationChange = (locId) => {
     setSelectedLocation(locId);
-    setCurrentPage(1);
     updateUrlParams({ location: locId, page: 1 });
 
     if (locId !== 'all' && locId !== 'Bengaluru') {
@@ -328,19 +320,16 @@ export default function ServicesPage({ onOpenUploadModal }) {
   };
 
   const handlePageChange = (newPage) => {
-    setCurrentPage(newPage);
     updateUrlParams({ page: newPage });
     window.scrollTo({ top: 220, behavior: 'smooth' });
   };
 
   const handleResetFilters = () => {
-    setSearchQuery('');
     setSelectedPriceRange('all');
     setSelectedFulfillment('all');
     setSelectedLocation('all');
     setSelectedSpeciality('all');
     setSortBy('relevance');
-    setCurrentPage(1);
     setSearchParams({}, { replace: true });
   };
 

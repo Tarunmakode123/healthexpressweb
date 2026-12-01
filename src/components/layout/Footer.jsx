@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Heart, MapPin } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
+import { ArrowRight, Heart, MapPin } from 'lucide-react';
 
 const POPULAR_LAB_KEYWORDS = [
   'Full Body Checkup',
@@ -186,17 +185,23 @@ export default function Footer({ onOpenUploadModal }) {
             </ul>
           </div>
 
-          {/* Column 2: Popular Tests */}
+          {/* Column 2: Popular Services */}
           <div>
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-4">
               Popular Services
             </h4>
             <ul className="space-y-2 text-xs text-slate-400">
-              <li><button onClick={() => openWhatsApp(DEFAULT_MESSAGES.test('CBC Test'))} className="hover:text-purple-400 transition-colors text-left">CBC Test</button></li>
-              <li><button onClick={() => openWhatsApp(DEFAULT_MESSAGES.test('Thyroid Test'))} className="hover:text-purple-400 transition-colors text-left">Thyroid Test</button></li>
-              <li><button onClick={() => openWhatsApp(DEFAULT_MESSAGES.test('Vitamin D Test'))} className="hover:text-purple-400 transition-colors text-left">Vitamin D Test</button></li>
-              <li><button onClick={() => openWhatsApp(DEFAULT_MESSAGES.test('HbA1c Test'))} className="hover:text-purple-400 transition-colors text-left">HbA1c Test</button></li>
-              <li><button onClick={() => openWhatsApp(DEFAULT_MESSAGES.test('Full Body Checkup'))} className="hover:text-purple-400 transition-colors text-left">Full Body Checkup</button></li>
+              <li><Link to="/services?search=CBC%20Test" className="hover:text-purple-400 transition-colors">CBC Test</Link></li>
+              <li><Link to="/services?search=Thyroid%20Test" className="hover:text-purple-400 transition-colors">Thyroid Test</Link></li>
+              <li><Link to="/services?search=Vitamin%20D%20Test" className="hover:text-purple-400 transition-colors">Vitamin D Test</Link></li>
+              <li><Link to="/services?search=HbA1c%20Test" className="hover:text-purple-400 transition-colors">HbA1c Test</Link></li>
+              <li><Link to="/services?search=Full%20Body%20Checkup" className="hover:text-purple-400 transition-colors">Full Body Checkup</Link></li>
+              <li>
+                <Link to="/services" className="inline-flex items-center gap-1 font-bold text-purple-300 hover:text-purple-200 transition-colors">
+                  View More Services
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -223,10 +228,10 @@ export default function Footer({ onOpenUploadModal }) {
               </h4>
               <ul className="space-y-1.5 text-xs text-slate-400">
                 <li>
-                  <button onClick={() => openWhatsApp(DEFAULT_MESSAGES.city('Bengaluru'))} className="hover:text-purple-400 transition-colors text-left flex items-center gap-1.5 font-bold text-purple-300">
+                  <Link to="/contact" className="hover:text-purple-400 transition-colors text-left flex items-center gap-1.5 font-bold text-purple-300">
                     <MapPin className="w-3.5 h-3.5 text-purple-400" />
                     <span>Bengaluru</span>
-                  </button>
+                  </Link>
                 </li>
                 <li className="text-[11px] text-slate-500 pt-1">
                   Expanding to more cities soon
