@@ -876,31 +876,44 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
                       </div>
 
-                      {/* Pricing & Single Full-Width Book Now Button */}
+                      {/* Pricing & service action */}
                       <div className="pt-3 border-t border-slate-100 space-y-3 mt-4">
-                        <div className="flex items-baseline justify-between h-7">
-                          <div className="flex items-baseline gap-1.5">
-                            <span className="text-lg sm:text-xl font-bold text-slate-900">₹{discountPrice}</span>
-                            {mrpPrice && mrpPrice > discountPrice && (
-                              <span className="text-xs text-slate-400 line-through">₹{mrpPrice}</span>
+                        {!isHomeNursing && (
+                          <div className="flex items-baseline justify-between h-7">
+                            <div className="flex items-baseline gap-1.5">
+                              <span className="text-lg sm:text-xl font-bold text-slate-900">₹{discountPrice}</span>
+                              {mrpPrice && mrpPrice > discountPrice && (
+                                <span className="text-xs text-slate-400 line-through">₹{mrpPrice}</span>
+                              )}
+                            </div>
+                            {service.discount_percentage ? (
+                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
+                                {service.discount_percentage} OFF
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-semibold text-slate-400">Standard Price</span>
                             )}
                           </div>
-                          {service.discount_percentage ? (
-                            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                              {service.discount_percentage} OFF
-                            </span>
-                          ) : (
-                            <span className="text-[10px] font-semibold text-slate-400">Standard Price</span>
-                          )}
-                        </div>
+                        )}
 
-                        {/* Single Full-Width Book Now Action (Direct OTP Login) */}
+                        {/* Home Nursing services require a quote; priced services continue to booking. */}
                         <button
                           type="button"
-                          onClick={(e) => handleBookNow(e, service, discountPrice)}
-                          className="w-full py-2.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 text-center cursor-pointer border border-purple-200/90 group-hover:border-purple-300 group-hover:bg-purple-100/90"
+                          onClick={(e) => {
+                            if (isHomeNursing) {
+                              openWhatsApp(`Namaste Health Express! I am interested in ${service.name}. Please share availability and a personalized quotation based on the care requirements.`);
+                              return;
+                            }
+                            handleBookNow(e, service, discountPrice);
+                          }}
+                          className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 text-center cursor-pointer border ${
+                            isHomeNursing
+                              ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
+                              : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200/90 group-hover:border-purple-300 group-hover:bg-purple-100/90'
+                          }`}
                         >
-                          <span>Book Now</span>
+                          {isHomeNursing && <MessageSquare className="w-3.5 h-3.5" />}
+                          <span>{isHomeNursing ? 'Request a Quote' : 'Book Now'}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
