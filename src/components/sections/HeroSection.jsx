@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  Search, Upload, ArrowRight, CheckCircle, Sparkles, MessageSquare, 
-  FlaskConical, Scan, Home, Dna, ChevronRight, X, ShieldCheck
+  Search, Upload, ArrowRight, Sparkles, MessageSquare,
+  FlaskConical, Scan, Home, Dna, ChevronRight, X
 } from 'lucide-react';
 import { openWhatsApp } from '../../utils/whatsapp';
 import { searchServicesQuery } from '../../services/serviceSearchEngine';
@@ -79,15 +79,15 @@ export default function HeroSection({ onOpenUploadModal }) {
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-b from-slate-50 via-purple-50/20 to-white pt-3 pb-8 sm:pt-4 sm:pb-12 lg:pb-16">
+    <section className="relative isolate overflow-hidden bg-gradient-to-b from-slate-50 via-purple-50/20 to-white pt-3 pb-8 sm:pt-4 sm:pb-12 lg:flex lg:min-h-[70vh] lg:flex-col lg:justify-center lg:py-6">
       {/* Ambient Lighting Backdrop */}
       <div className="absolute top-0 right-1/4 w-[450px] h-[450px] bg-purple-200/25 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute bottom-0 left-10 w-80 h-80 bg-indigo-100/25 rounded-full blur-3xl pointer-events-none -z-10" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         
         {/* 1. TOP NOTICE: UP TO 70% OFF & CARE MANAGER WHATSAPP LINK */}
-        <div className="mb-4 bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 sm:px-5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2.5 text-xs font-medium">
+        <div className="mb-3 bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 sm:px-5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2.5 text-xs font-medium">
           <div className="flex flex-wrap items-center gap-2">
             <span className="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
               OFFER
@@ -105,10 +105,10 @@ export default function HeroSection({ onOpenUploadModal }) {
           </button>
         </div>
 
-        <div className="relative grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-8 items-center">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           
           {/* LEFT COLUMN: POSITIONING, HEADLINE, SEARCH & CTAS */}
-          <div className="relative z-10 md:col-span-6 space-y-4 text-left">
+          <div className="relative z-10 lg:col-span-7 space-y-3 lg:space-y-2.5 text-left">
             
             {/* EYEBROW */}
             <div>
@@ -119,9 +119,8 @@ export default function HeroSection({ onOpenUploadModal }) {
             </div>
 
             {/* EDITORIAL BRAND HEADLINE */}
-            <h1 className="text-3xl sm:text-4xl lg:text-[46px] xl:text-[50px] font-extrabold text-slate-900 tracking-tight leading-[1.14]">
-              Your Personal <br className="hidden sm:inline" />
-              <span className="text-purple-700">Health Manager,</span> for You and Your Family
+            <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-extrabold text-slate-900 tracking-tight leading-[1.08]">
+              Your Personal <span className="text-purple-700">Health Manager,</span> for You and Your Family
             </h1>
 
             {/* CONCISE SUPPORTING COPY */}
@@ -279,7 +278,7 @@ export default function HeroSection({ onOpenUploadModal }) {
                 {/* PRIMARY CTA: Upload Prescription (Bigger & Wider) */}
                 <button
                   onClick={onOpenUploadModal}
-                  className="w-full sm:w-auto px-9 py-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-purple-700/25 transition-all flex items-center justify-center gap-3 touch-target active:scale-95 cursor-pointer"
+                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-purple-700/25 transition-all flex items-center justify-center gap-3 touch-target active:scale-95 cursor-pointer"
                 >
                   <Upload className="w-5 h-5 text-purple-200" />
                   <span>Upload Prescription</span>
@@ -289,7 +288,7 @@ export default function HeroSection({ onOpenUploadModal }) {
                 {/* SECONDARY CTA: Explore Services */}
                 <Link
                   to="/services"
-                  className="w-full sm:w-auto px-7 py-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm shadow-2xs transition-all flex items-center justify-center gap-2 touch-target active:scale-95"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-sm shadow-2xs transition-all flex items-center justify-center gap-2 touch-target active:scale-95"
                 >
                   <span>Explore Services</span>
                   <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -314,45 +313,9 @@ export default function HeroSection({ onOpenUploadModal }) {
               </button>
             </div>
 
-            {/* TRUST SIGNALS */}
-            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-500 pt-2 border-t border-slate-200/80 max-w-xl">
-              <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>NABL Accredited Partner Labs</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span>Certified Nursing Staff</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                <span>Secure & Private</span>
-              </div>
-            </div>
-
           </div>
 
-          <div aria-hidden="true" className="hidden md:block md:col-span-6" />
         </div>
-      </div>
-
-      <div aria-hidden="true" className="relative -mx-4 h-[200px] overflow-hidden sm:-mx-6 sm:h-[240px] md:absolute md:inset-0 md:z-0 md:mx-0 md:h-full">
-        <video
-          autoPlay
-          muted
-          playsInline
-          loop
-          preload="metadata"
-          className="absolute inset-0 h-full w-full scale-[1.12] object-cover object-center md:translate-x-[16%] md:object-[60%_center]"
-        >
-          <source src="/videos/healthexpress.mp4" type="video/mp4" />
-        </video>
-        <div
-          className="absolute inset-0 hidden md:block"
-          style={{
-            background: 'linear-gradient(90deg, #f8fafc 0%, #f8fafc 46%, rgba(248, 250, 252, 0.96) 52%, rgba(248, 250, 252, 0.6) 62%, rgba(248, 250, 252, 0.15) 78%, rgba(248, 250, 252, 0) 96%)'
-          }}
-        />
       </div>
     </section>
   );

@@ -36,10 +36,9 @@ const STEPS = [
 export default function HealthCheckupJourney({ onOpenUploadModal }) {
   return (
     <section aria-label="Health Checkup Journey" className="bg-[#fafafa] border-b border-slate-200/80 py-10 sm:py-14 font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8 sm:space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         
-        {/* Healthians Header with Orange/Purple Gradient Hairline Divider */}
-        <div className="space-y-2 max-w-2xl mx-auto">
+        <div className="space-y-2 max-w-2xl mx-auto text-center">
           <div className="text-sm sm:text-base font-semibold text-slate-600">
             Your Health Express
           </div>
@@ -52,42 +51,43 @@ export default function HealthCheckupJourney({ onOpenUploadModal }) {
           </p>
         </div>
 
-        {/* Healthians Connected Dotted Timeline (With 100% Custom 3D Medical Icons) */}
-        <div className="relative pt-2">
-          
-          {/* Alternating curved dashed connecting line on desktop */}
-          <div className="hidden lg:block absolute top-9 left-[12%] right-[12%] h-0.5 border-t-2 border-dashed border-purple-200 z-0" />
-
-          {/* 4 Flowing Step Columns */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-4 relative z-10">
+        <div className="grid items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-7">
             {STEPS.map((step, idx) => (
-              <div key={idx} className="flex flex-col items-center text-center group cursor-default">
-                
-                {/* Circular Step Badge sitting along the path with 3D Medical Icon */}
-                <div className={`w-18 h-18 sm:w-20 sm:h-20 rounded-full flex items-center justify-center border-2 shadow-xs transition-transform duration-300 group-hover:scale-110 p-2.5 ${step.badgeBg}`}>
-                  <img src={step.image} alt={step.title} className="w-full h-full object-contain filter drop-shadow-2xs select-none pointer-events-none" />
-                </div>
-
-                {/* Step Title & Description underneath */}
-                <div className="mt-3.5 space-y-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-100 inline-block mb-1">
+              <article key={idx} className="flex min-h-[190px] flex-col rounded-2xl border border-slate-200/80 bg-white p-3.5 shadow-sm transition-shadow hover:shadow-md sm:min-h-[210px] sm:p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border p-2 sm:h-12 sm:w-12 ${step.badgeBg}`}>
+                    <img src={step.image} alt="" className="h-full w-full object-contain select-none pointer-events-none" />
+                  </div>
+                  <span className="text-[10px] font-extrabold tracking-[0.16em] text-purple-700 sm:text-xs">
                     Step {step.num}
                   </span>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">
-                    {step.title}
-                  </h3>
-                  <p className="text-xs text-slate-500 font-medium max-w-[210px] mx-auto leading-relaxed">
-                    {step.description}
-                  </p>
                 </div>
-
-              </div>
+                <h3 className="mt-3 text-xs font-bold leading-snug text-slate-900 sm:text-sm">
+                  {step.title}
+                </h3>
+                <p className="mt-1.5 text-[11px] font-medium leading-relaxed text-slate-500 sm:text-xs">
+                  {step.description}
+                </p>
+              </article>
             ))}
           </div>
 
+          <div className="relative min-h-[220px] overflow-hidden rounded-3xl bg-slate-200 shadow-lg shadow-slate-900/10 sm:aspect-video lg:col-span-5 lg:aspect-auto lg:min-h-full">
+            <video
+              autoPlay
+              muted
+              playsInline
+              loop
+              preload="metadata"
+              aria-label="Health Express care journey"
+              className="absolute inset-0 h-full w-full object-cover"
+            >
+              <source src="/videos/healthexpress.mp4" type="video/mp4" />
+            </video>
+          </div>
         </div>
 
-        {/* Compact Action CTAs */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button
             onClick={onOpenUploadModal}
