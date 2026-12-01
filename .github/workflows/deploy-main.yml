@@ -39,10 +39,10 @@ jobs:
       - name: Verify Hostinger SPA fallback
         run: test -f dist/.htaccess
 
-      - name: Remove FTP sync state to force full re-upload
-        run: rm -f dist/.ftp-deploy-sync-state.json
+      - name: Split deployment into FTP-sized batches
+        run: node scripts/prepare-ftp-deploy-batches.js "${{ runner.temp }}/ftp-deploy-batches"
 
-      - name: Deploy to HealthExpress MAIN
+      - name: Deploy shared files and public routes
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.HOSTINGER_MAIN_FTP_HOST }}
@@ -51,6 +51,41 @@ jobs:
           protocol: ftp
           port: 21
           server-dir: ${{ secrets.HOSTINGER_MAIN_SERVER_DIR }}
-          local-dir: ./dist/
+          local-dir: ${{ runner.temp }}/ftp-deploy-batches/batch-0/
           state-name: .ftp-deploy-sync-state.json
-          force-upload: true
+
+      - name: Deploy service routes batch 1
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_MAIN_FTP_HOST }}
+          username: ${{ secrets.HOSTINGER_MAIN_FTP_USERNAME }}
+          password: ${{ secrets.HOSTINGER_MAIN_FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          server-dir: ${{ secrets.HOSTINGER_MAIN_SERVER_DIR }}
+          local-dir: ${{ runner.temp }}/ftp-deploy-batches/batch-1/
+          state-name: .ftp-deploy-sync-state-services-1.json
+
+      - name: Deploy service routes batch 2
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_MAIN_FTP_HOST }}
+          username: ${{ secrets.HOSTINGER_MAIN_FTP_USERNAME }}
+          password: ${{ secrets.HOSTINGER_MAIN_FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          server-dir: ${{ secrets.HOSTINGER_MAIN_SERVER_DIR }}
+          local-dir: ${{ runner.temp }}/ftp-deploy-batches/batch-2/
+          state-name: .ftp-deploy-sync-state-services-2.json
+
+      - name: Deploy service routes batch 3
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.HOSTINGER_MAIN_FTP_HOST }}
+          username: ${{ secrets.HOSTINGER_MAIN_FTP_USERNAME }}
+          password: ${{ secrets.HOSTINGER_MAIN_FTP_PASSWORD }}
+          protocol: ftp
+          port: 21
+          server-dir: ${{ secrets.HOSTINGER_MAIN_SERVER_DIR }}
+          local-dir: ${{ runner.temp }}/ftp-deploy-batches/batch-3/
+          state-name: .ftp-deploy-sync-state-services-3.json
