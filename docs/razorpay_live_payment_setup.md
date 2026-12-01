@@ -39,15 +39,14 @@ Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functio
 Deploy these functions from the repository using the Supabase CLI, linked to the intended Supabase project:
 
 ```powershell
-supabase login
-supabase link --project-ref <your-project-ref>
-supabase functions deploy create-razorpay-order --no-verify-jwt
-supabase functions deploy verify-razorpay-payment --no-verify-jwt
-supabase functions deploy validate-promo --no-verify-jwt
-supabase functions deploy razorpay-webhook --no-verify-jwt
+npx --yes supabase@latest login
+npx --yes supabase@latest functions deploy create-razorpay-order --remote=<your-project-ref> --no-verify-jwt --use-api
+npx --yes supabase@latest functions deploy verify-razorpay-payment --remote=<your-project-ref> --no-verify-jwt --use-api
+npx --yes supabase@latest functions deploy validate-promo --remote=<your-project-ref> --no-verify-jwt --use-api
+npx --yes supabase@latest functions deploy razorpay-webhook --remote=<your-project-ref> --no-verify-jwt --use-api
 ```
 
-The payment functions verify the caller's Supabase access token themselves. The webhook verifies Razorpay's signature against the raw request body. Set the custom function secrets before deployment.
+These commands run the CLI through `npx` without a global installation. The payment functions verify the caller's Supabase access token themselves. The webhook verifies Razorpay's signature against the raw request body. Set the custom function secrets before deployment.
 
 ## GitHub Actions and Hostinger frontend
 
