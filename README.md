@@ -81,46 +81,23 @@ VITE_HEALTH_EXPRESS_WHATSAPP_NUMBER=918123414120
 
 ### Temporary Razorpay Reviewer Login
 
-The reviewer login is a temporary, server-flagged option and is not a replacement for mobile OTP. Normal customer login continues to use the existing Supabase phone OTP flow. The reviewer login calls a Supabase Edge Function; it does not require a separate Hostinger Node.js app or use `VITE_API_BASE_URL`.
+The reviewer login is a separate option for one pre-created Supabase Auth account. It does not change the existing customer phone OTP flow and adds no email/password registration. The reviewer form signs in directly through Supabase Auth; the client accepts only a session whose Supabase-managed `app_metadata.is_reviewer` is true, has the ordinary `authenticated` role, and has a non-admin customer patient profile. A temporary client keeps the password out of browser storage and installs a genuine Supabase session only after those checks pass. Existing RLS continues to restrict customer records.
 
-The Edge Function checks the server-side feature flag and exact reviewer credential pair, applies the persistent login rate limit, verifies the pre-provisioned reviewer account is an ordinary customer, then signs that account into Supabase Auth. The reviewer-facing password is different from the account's Supabase Auth password. The latter is stored only as an Edge Function secret so the reviewer cannot bypass the feature flag by signing in directly to Supabase Auth.
-
-Set these secrets for the Supabase project:
-
-```env
-ENABLE_RAZORPAY_REVIEWER_LOGIN=true
-RAZORPAY_REVIEWER_EMAIL=<dedicated-lowercase-reviewer-email>
-RAZORPAY_REVIEWER_PASSWORD=<temporary-strong-password>
-RAZORPAY_REVIEWER_AUTH_PASSWORD=<different-random-supabase-auth-password>
-RAZORPAY_REVIEWER_PHONE=<dedicated-test-phone-in-E.164-format>
-REVIEWER_ALLOWED_ORIGIN=https://healthexpress.care
-```
-
-Set the values as Supabase Edge Function secrets, not GitHub Actions secrets or `VITE_` variables. `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` are provided to the Edge Function by Supabase. The service-role key is used only inside the function and by the one-time provisioning script; never expose or add it to a frontend variable. Add production `www` or other website origins to `REVIEWER_ALLOWED_ORIGIN` as a comma-separated list of exact origins (no paths or trailing slash).
-
-The function accepts only the configured website origins and uses Supabase's rate-limit migration. It returns a genuine Supabase Auth session, which the frontend installs with `supabase.auth.setSession()`. The reviewer password is sent to the Edge Function over HTTPS for validation and is never logged, bundled, or saved in browser storage. The hidden Supabase Auth password and service-role key never leave the Edge Function.
+There is no separate server-side reviewer feature flag. To disable access after approval, disable the dedicated Supabase Auth user and revoke its sessions. The reviewer option may remain visible until the frontend is updated, but the disabled account cannot sign in. Supabase Auth's built-in rate limits apply; the custom reviewer rate-limit migration is not used by this direct-login flow.
 
 #### Supabase reviewer account setup
 
-1. Apply the existing migrations that create the customer, phlebotomist, and lab-staff tables (including `20261201_phase1_corrected_foundation.sql` and `20261201_phase2_logistics_extension.sql`), followed by `supabase/migrations/20261201_reviewer_login_rate_limit.sql`.
+1. Ensure the existing migrations that create the customer, phlebotomist, and lab-staff tables (including `20261201_phase1_corrected_foundation.sql` and `20261201_phase2_logistics_extension.sql`) have been applied. The reviewer rate-limit migration is not required for direct Supabase Auth.
 2. Keep the existing phone OTP flow and do not add email/password registration. Enable Supabase Auth email/password sign-in for the pre-created reviewer user. Do not reuse an administrator, operations, phlebotomist, laboratory, or real customer account.
-3. On a trusted machine, create a temporary, gitignored `.env.reviewer` file containing `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_REVIEWER_EMAIL`, `RAZORPAY_REVIEWER_PASSWORD`, `RAZORPAY_REVIEWER_AUTH_PASSWORD`, and `RAZORPAY_REVIEWER_PHONE`. Provision the Supabase Auth user and customer test-patient profile by running:
+3. On a trusted machine, create a temporary, gitignored `.env.reviewer` file containing `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_REVIEWER_EMAIL`, `RAZORPAY_REVIEWER_PASSWORD`, and `RAZORPAY_REVIEWER_PHONE`. Provision the Supabase Auth user and customer test-patient profile by running:
 
    ```sh
    node --env-file=.env.reviewer scripts/provision-reviewer-user.js
    ```
 
-   The provisioning script sets the Auth user's **app metadata** to reviewer with the ordinary `authenticated` role, creates a non-admin patient profile, uses the hidden Supabase Auth password, and refuses accounts with admin/staff roles. The reviewer receives only `RAZORPAY_REVIEWER_EMAIL` and `RAZORPAY_REVIEWER_PASSWORD`. Delete the temporary env file after provisioning.
-4. Create a separate gitignored `.env.reviewer-edge` file containing the six variables in the Edge secrets block above, then upload them and deploy the function:
-
-   ```sh
-   supabase secrets set --env-file .env.reviewer-edge
-   supabase functions deploy reviewer-auth --no-verify-jwt
-   ```
-
-   Link the Supabase CLI to the correct project first. The function validates its own origin, feature flag, rate limit, reviewer account, and credentials; the no-JWT deployment setting is required because the reviewer has not signed in yet when invoking it. Remove the old reviewer-only variables from GitHub Actions secrets after moving them to Supabase. Keep any unrelated `VITE_API_BASE_URL` setting used by other APIs unchanged.
-5. In staging, confirm the reviewer login option appears only when the Edge Function reports enabled. Sign in, browse tests, create a test booking, and reach checkout. Verify normal phone OTP still works, the reviewer cannot read another customer's records, and the reviewer cannot access admin, operations, phlebotomist, or laboratory areas. The current booking/checkout flow does not request a second phone OTP; the test patient phone is profile/contact data, not a login factor. Do not share reviewer credentials until these checks pass.
-6. After approval, set `ENABLE_RAZORPAY_REVIEWER_LOGIN=false` as an Edge Function secret. Also disable the dedicated Supabase Auth user and revoke its sessions; the flag blocks new reviewer logins but does not instantly invalidate an already-issued Supabase access token.
+   The provisioning script sets the Auth user's **app metadata** to reviewer with the ordinary `authenticated` role, creates a non-admin patient profile, sets the Supabase Auth password to `RAZORPAY_REVIEWER_PASSWORD`, and refuses accounts with admin/staff roles. Delete the temporary env file after provisioning.
+4. In staging, verify the reviewer can sign in, browse tests, create a test booking, and reach checkout. Verify normal phone OTP still works, the reviewer cannot read another customer's records, and the reviewer cannot access admin, operations, phlebotomist, or laboratory areas. The current booking/checkout flow does not request a second phone OTP; the test patient phone is profile/contact data, not a login factor.
+5. After approval, disable the dedicated Supabase Auth user and revoke its sessions. Remove the temporary reviewer UI in a frontend deployment if desired.
 
 ---
 

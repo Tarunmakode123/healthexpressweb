@@ -10,7 +10,6 @@ const supabaseUrl = required('SUPABASE_URL');
 const serviceRoleKey = required('SUPABASE_SERVICE_ROLE_KEY');
 const reviewerEmail = required('RAZORPAY_REVIEWER_EMAIL');
 const reviewerLoginPassword = required('RAZORPAY_REVIEWER_PASSWORD');
-const reviewerAuthPassword = required('RAZORPAY_REVIEWER_AUTH_PASSWORD');
 const reviewerPhone = required('RAZORPAY_REVIEWER_PHONE');
 
 if (reviewerEmail !== reviewerEmail.trim() || reviewerEmail !== reviewerEmail.toLowerCase()) {
@@ -18,9 +17,6 @@ if (reviewerEmail !== reviewerEmail.trim() || reviewerEmail !== reviewerEmail.to
 }
 if (reviewerEmail === 'admin@healthexpress.in') {
   throw new Error('The reviewer account must not use the administrator email.');
-}
-if (reviewerAuthPassword === reviewerLoginPassword) {
-  throw new Error('The Supabase Auth password must be different from the reviewer login password.');
 }
 if (!/^\+[1-9]\d{7,14}$/.test(reviewerPhone)) {
   throw new Error('RAZORPAY_REVIEWER_PHONE must be an E.164 formatted number.');
@@ -102,7 +98,7 @@ async function main() {
     }
 
     const { data, error: updateError } = await supabase.auth.admin.updateUserById(user.id, {
-      password: reviewerAuthPassword,
+      password: reviewerLoginPassword,
       email_confirm: true,
       app_metadata: {
         ...user.app_metadata,
@@ -120,7 +116,7 @@ async function main() {
   } else {
     const { data, error } = await supabase.auth.admin.createUser({
       email: reviewerEmail,
-      password: reviewerAuthPassword,
+      password: reviewerLoginPassword,
       email_confirm: true,
       app_metadata: {
         is_reviewer: true,

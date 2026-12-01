@@ -10,7 +10,7 @@ import { useCart } from '../context/CartContext';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import { POPULAR_COUNTRY_CODES, validateAndNormalizeInternationalPhone } from '../utils/phone';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { checkReviewerLoginEnabled, loginReviewer } from '../services/reviewerAuthService';
+import { isReviewerLoginAvailable, loginReviewer } from '../services/reviewerAuthService';
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -33,18 +33,11 @@ export default function AuthPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Razorpay Reviewer Login State (Feature Flagged)
-  const [isReviewerEnabled, setIsReviewerEnabled] = useState(false);
+  // Razorpay Reviewer Login State
+  const isReviewerEnabled = isReviewerLoginAvailable();
   const [isReviewerMode, setIsReviewerMode] = useState(false);
   const [reviewerEmail, setReviewerEmail] = useState('');
   const [reviewerPassword, setReviewerPassword] = useState('');
-
-  // The reviewer option is available only when the server-side feature flag is enabled.
-  useEffect(() => {
-    checkReviewerLoginEnabled().then((enabled) => {
-      setIsReviewerEnabled(enabled);
-    });
-  }, []);
 
   // If already logged in, redirect directly to /dashboard
   useEffect(() => {
@@ -627,7 +620,7 @@ export default function AuthPage() {
           <div className="text-center pt-2 text-xs text-slate-500 space-y-3">
             <div>Instant, passwordless mobile access for all Health Express members.</div>
             
-            {/* Feature-flagged Reviewer Login Option */}
+            {/* Razorpay Reviewer Login Option */}
             {isReviewerEnabled && !isReviewerMode && (
               <div className="pt-3 border-t border-slate-200">
                 <button

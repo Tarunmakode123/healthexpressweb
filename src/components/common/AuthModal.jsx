@@ -8,7 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { POPULAR_COUNTRY_CODES, validateAndNormalizeInternationalPhone } from '../../utils/phone';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
-import { checkReviewerLoginEnabled, loginReviewer } from '../../services/reviewerAuthService';
+import { isReviewerLoginAvailable, loginReviewer } from '../../services/reviewerAuthService';
 
 export default function AuthModal({
   isOpen,
@@ -36,17 +36,11 @@ export default function AuthModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // Feature-flagged Reviewer Login State
-  const [isReviewerEnabled, setIsReviewerEnabled] = useState(false);
+  // Reviewer Login State
+  const isReviewerEnabled = isReviewerLoginAvailable();
   const [isReviewerMode, setIsReviewerMode] = useState(false);
   const [reviewerEmail, setReviewerEmail] = useState('');
   const [reviewerPassword, setReviewerPassword] = useState('');
-
-  useEffect(() => {
-    if (isOpen) {
-      checkReviewerLoginEnabled().then(enabled => setIsReviewerEnabled(enabled));
-    }
-  }, [isOpen]);
 
   // Automatically trigger onSuccess if session becomes active while modal is open
   useEffect(() => {
@@ -573,7 +567,7 @@ export default function AuthModal({
               <span>Instant, passwordless mobile access for Health Express members</span>
             </div>
 
-            {/* Feature-flagged Reviewer Login Option */}
+            {/* Razorpay Reviewer Login Option */}
             {isReviewerEnabled && !isReviewerMode && (
               <div className="w-full pt-2 border-t border-slate-200">
                 <button

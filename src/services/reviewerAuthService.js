@@ -1,49 +1,67 @@
+import { createClient } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
-async function readFunctionError(error) {
-  const response = error?.context;
-  if (response && typeof response.clone === 'function') {
-    try {
-      const body = await response.clone().json();
-      if (typeof body?.error === 'string') return body.error;
-    } catch {
-      // Use the SDK error when the function response has no JSON error body.
-    }
-  }
+const privilegedRoles = new Set([
+  'admin',
+  'operations',
+  'dispatcher',
+  'ops_manager',
+  'phlebotomist',
+  'lab_staff',
+  'lab_technician',
+  'pathologist',
+  'laboratory'
+]);
 
-  return error?.message || 'Reviewer authentication is unavailable. Please try again later.';
-}
+const reviewerAuthClient = isSupabaseConfigured
+  ? createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    })
+  : null;
 
-export async function checkReviewerLoginEnabled() {
-  if (!isSupabaseConfigured || !supabase) return false;
-
-  try {
-    const { data, error } = await supabase.functions.invoke('reviewer-auth', {
-      body: { action: 'status' }
-    });
-    if (error) return false;
-    return data?.enabled === true;
-  } catch (error) {
-    console.error('Reviewer login status check failed:', error);
-    return false;
-  }
+export function isReviewerLoginAvailable() {
+  return Boolean(isSupabaseConfigured && supabase);
 }
 
 export async function loginReviewer({ email, password }) {
-  if (!isSupabaseConfigured || !supabase) {
+  if (!reviewerAuthClient) {
     return { success: false, error: 'Supabase is not configured.' };
   }
 
   try {
-    const { data, error } = await supabase.functions.invoke('reviewer-auth', {
-      body: { action: 'login', email, password }
+    const { data, error } = await reviewerAuthClient.auth.signInWithPassword({
+      email: email.trim(),
+      password
     });
 
-    if (error) {
-      return { success: false, error: await readFunctionError(error) };
+    if (error || !data.user || !data.session) {
+      return { success: false, error: 'Invalid reviewer email or password.' };
     }
-    if (data?.success !== true || !data.session) {
-      return { success: false, error: data?.error || 'Reviewer authentication failed.' };
+
+    const metadata = data.user.app_metadata || {};
+    const role = String(metadata.role || '').toLowerCase();
+    const staffRole = String(metadata.staff_role || '').toLowerCase();
+    const isReviewerCustomer = metadata.is_reviewer === true &&
+      role === 'authenticated' &&
+      metadata.is_admin !== true &&
+      !metadata.staff_role &&
+      !privilegedRoles.has(role) &&
+      !privilegedRoles.has(staffRole);
+
+    if (!isReviewerCustomer) {
+      await reviewerAuthClient.auth.signOut({ scope: 'local' });
+      return { success: false, error: 'This account is not authorized for reviewer login.' };
+    }
+
+    const { data: patient, error: patientError } = await reviewerAuthClient
+      .from('patients')
+      .select('id, is_admin')
+      .eq('user_id', data.user.id)
+      .maybeSingle();
+
+    if (patientError || !patient || patient.is_admin === true) {
+      await reviewerAuthClient.auth.signOut({ scope: 'local' });
+      return { success: false, error: 'Reviewer customer profile is not configured.' };
     }
 
     return { success: true, session: data.session };
