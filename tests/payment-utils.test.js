@@ -5,6 +5,7 @@ import {
   constantTimeHexEquals,
   createRazorpaySignature,
   ensureRazorpayPaymentCaptured,
+  findOwnedPatientProfilesForPhone,
   isMatchingCapturedPayment
 } from '../src/server/payment-utils.js';
 import { validateCartTotal } from '../src/services/catalogPriceValidator.js';
@@ -31,6 +32,32 @@ test('only a verified matching auth phone can link a patient profile', () => {
     phone: '+919876543210',
     phone_confirmed_at: '2025-01-01T00:00:00Z'
   }, '+919999999999'), false);
+});
+
+test('checkout can select the signed-in account patient across phone format variants', () => {
+  const ownedProfile = {
+    id: 'owned-profile',
+    user_id: 'customer-user',
+    phone_e164: '919876543210'
+  };
+  const profileOwnedByAnotherAccount = {
+    id: 'other-profile',
+    user_id: 'admin-user',
+    phone_e164: '+919876543210'
+  };
+
+  assert.deepEqual(
+    findOwnedPatientProfilesForPhone(
+      [profileOwnedByAnotherAccount, ownedProfile],
+      'customer-user',
+      '+919876543210'
+    ),
+    [ownedProfile]
+  );
+  assert.deepEqual(
+    findOwnedPatientProfilesForPhone([profileOwnedByAnotherAccount], 'customer-user', '+919876543210'),
+    []
+  );
 });
 
 test('captured payment must match the order, currency, and exact paise amount', () => {

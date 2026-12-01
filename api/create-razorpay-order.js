@@ -5,6 +5,7 @@ import {
   applyPaymentCors,
   canLinkPatientToVerifiedAccount,
   createServiceRoleClient,
+  findOwnedPatientProfilesForPhone,
   getAuthenticatedUser,
   getRazorpayCredentials
 } from '../src/server/payment-utils.js';
@@ -90,15 +91,38 @@ export async function handleCreateRazorpayOrder(req, res) {
     return res.status(400).json({ error: 'Enter a valid Bengaluru address and 6-digit pincode.' });
   }
 
-  const { data: patient, error: patientError } = await supabase
+  const { data: ownedPatientProfiles, error: ownedPatientProfilesError } = await supabase
     .from('patients')
-    .select('id, user_id')
-    .eq('phone_e164', phoneValidation.phone_e164)
-    .maybeSingle();
-  if (patientError) {
-    console.error('Checkout patient lookup failed:', patientError.message);
+    .select('id, user_id, phone_e164')
+    .eq('user_id', user.id);
+  if (ownedPatientProfilesError) {
+    console.error('Checkout patient lookup failed:', ownedPatientProfilesError.message);
     return res.status(500).json({ error: 'Could not validate the patient profile.' });
   }
+
+  const matchingOwnedProfiles = findOwnedPatientProfilesForPhone(
+    ownedPatientProfiles,
+    user.id,
+    phoneValidation.phone_e164
+  );
+  if (matchingOwnedProfiles.length > 1) {
+    return res.status(409).json({ error: 'Multiple patient profiles match this account and phone. Please contact support.' });
+  }
+
+  let patient = matchingOwnedProfiles[0] || null;
+  if (!patient) {
+    const { data: matchingPhonePatient, error: patientError } = await supabase
+      .from('patients')
+      .select('id, user_id, phone_e164')
+      .eq('phone_e164', phoneValidation.phone_e164)
+      .maybeSingle();
+    if (patientError) {
+      console.error('Checkout patient lookup failed:', patientError.message);
+      return res.status(500).json({ error: 'Could not validate the patient profile.' });
+    }
+    patient = matchingPhonePatient;
+  }
+
   if (patient?.user_id && patient.user_id !== user.id) {
     return res.status(403).json({ error: 'This patient profile belongs to another account.' });
   }
@@ -189,7 +213,7 @@ export async function handleCreateRazorpayOrder(req, res) {
 
   const { data: createdOrder, error: orderError } = await supabase.rpc('create_checkout_order', {
     p_customer_name: customerName,
-    p_customer_phone: phoneValidation.phone_e164,
+    p_customer_phone: patient?.phone_e164 || phoneValidation.phone_e164,
     p_customer_email: typeof body.customerEmail === 'string' ? body.customerEmail.trim() || null : null,
     p_city: 'Bengaluru',
     p_items: validatedItems,

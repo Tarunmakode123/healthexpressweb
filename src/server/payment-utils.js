@@ -37,6 +37,16 @@ export function canLinkPatientToVerifiedAccount(user, patientPhone) {
   return verifiedPhone.isValid && verifiedPhone.phone_e164 === patientPhone;
 }
 
+export function findOwnedPatientProfilesForPhone(patients, userId, phoneE164) {
+  if (!Array.isArray(patients) || !userId || !phoneE164) return [];
+
+  return patients.filter((patient) => {
+    if (patient?.user_id !== userId || typeof patient.phone_e164 !== 'string') return false;
+    const patientPhone = validateAndNormalizeInternationalPhone(patient.phone_e164);
+    return patientPhone.isValid && patientPhone.phone_e164 === phoneE164;
+  });
+}
+
 export function applyPaymentCors(req, res) {
   const origin = req.headers.origin;
   const allowedOrigins = (getServerEnv('PAYMENT_ALLOWED_ORIGINS') || '')
