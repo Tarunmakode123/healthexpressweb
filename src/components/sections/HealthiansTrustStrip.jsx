@@ -29,34 +29,31 @@ const FEATURES = [
 
 export default function HealthiansTrustStrip() {
   return (
-    <section aria-label="Why Patients Trust Us" className="border-y border-slate-100 bg-white py-6 font-sans sm:py-8">
+    <section aria-label="Why Patients Trust Us" className="py-6 sm:py-8 font-sans bg-slate-50/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)] lg:items-center lg:gap-10">
-          <div className="max-w-sm">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-purple-700">
-              Care you can count on
-            </p>
-            <h2 className="mt-1 text-lg font-bold leading-snug text-slate-900 sm:text-xl">
-              Trusted healthcare, from booking to results.
-            </h2>
-            <p className="mt-1 text-xs font-medium text-slate-500">
-              Chosen by <span className="font-bold text-slate-700">10,000+ patients</span> and families.
-            </p>
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-sm transition-shadow py-4 px-4 sm:py-5 sm:px-6 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-6">
+          <div className="shrink-0 lg:border-r lg:border-dashed lg:border-slate-300 lg:pr-6 text-center lg:text-left">
+            <h3 className="text-sm sm:text-base font-bold text-slate-800 leading-tight">
+              Why <span className="text-purple-700 font-extrabold">10,000+</span> Patients
+              <span className="block text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
+                Trust <span className="text-purple-900 font-bold">Health Express</span>
+              </span>
+            </h3>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-4 sm:gap-x-6">
+          <div className="flex-1 w-full grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 items-center">
             {FEATURES.map((item) => (
-              <div key={item.title} className="flex items-start gap-2.5">
-                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border p-2 ${item.iconBg}`}>
-                  <img src={item.image} alt="" className="h-full w-full object-contain select-none" />
+              <div key={item.title} className="flex items-center gap-2.5 sm:gap-3 group">
+                <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-2xs transition-transform duration-300 group-hover:scale-110 p-1.5 ${item.iconBg}`}>
+                  <img src={item.image} alt={item.title} className="w-full h-full object-contain filter drop-shadow-2xs select-none pointer-events-none" />
                 </div>
-                <div className="min-w-0 pt-0.5">
-                  <h3 className="text-xs font-bold leading-tight text-slate-900">
+                <div className="space-y-0.5 text-left min-w-0">
+                  <div className="text-xs sm:text-[13px] font-bold text-slate-900 leading-tight truncate">
                     {item.title}
-                  </h3>
-                  <p className="mt-1 text-[11px] font-medium leading-snug text-slate-500">
+                  </div>
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">
                     {item.subtitle}
-                  </p>
+                  </div>
                 </div>
               </div>
             ))}

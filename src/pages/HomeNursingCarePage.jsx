@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import PageHeroBanner from '../components/common/PageHeroBanner';
-import HealthiansTrustStrip from '../components/sections/HealthiansTrustStrip';
 import {
   InjectionNursingIcon,
   IvDripNursingIcon,
@@ -183,8 +182,6 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
         onOpenUploadModal={onOpenUploadModal}
         bgImage="/images/services/nursingbanne.png"
       />
-
-      <HealthiansTrustStrip />
 
       {/* 2. SLIDING CAROUSEL DIRECTLY BELOW HERO */}
       
