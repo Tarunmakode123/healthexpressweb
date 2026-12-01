@@ -26,6 +26,7 @@ import CalculatorDetailPage from './pages/CalculatorDetailPage';
 import SurgeriesPage from './pages/SurgeriesPage';
 import SurgeryDetailPage from './pages/SurgeryDetailPage';
 import AboutPage from './pages/AboutPage';
+import HowItWorksPage from './pages/HowItWorksPage';
 import ProvidersPage from './pages/ProvidersPage';
 import ContactPage from './pages/ContactPage';
 import TelemedicinePage from './pages/TelemedicinePage';
@@ -240,6 +241,7 @@ function MainLayout() {
             <Route path="/health-calculators" element={<HealthCalculatorsPage onOpenCalculatorModal={handleOpenCalcModal} />} />
             <Route path="/health-calculators/:slug" element={<CalculatorDetailPage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/about" element={<AboutPage onOpenUploadModal={handleOpenUploadModal} />} />
+            <Route path="/how-it-works" element={<HowItWorksPage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/providers" element={<ProvidersPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/telemedicine" element={<TelemedicinePage />} />

@@ -40,6 +40,10 @@ const INDEXABLE_ROUTE_METADATA = {
     title: 'About Health Express | Our Story & Mission',
     description: 'Behind every diagnostic test, prescription, or home nursing visit is a person — and a family that cares deeply about them. We are building a simpler way to manage healthcare with total peace of mind.'
   },
+  '/how-it-works': {
+    title: 'How Health Express Works | Care, Collection & Reports',
+    description: 'See how Health Express coordinates booking, doorstep sample collection, accredited lab processing, and digital reports, with a focus on trust and quality.'
+  },
   '/providers': {
     title: 'Scale Your Healthcare Reach | Health Express',
     description: 'Join Bengaluru’s fastest-growing connected healthcare network. We connect verified diagnostic labs, imaging centers, home nursing agencies, pharmacies, and specialty clinics with patients seamlessly.'

@@ -245,8 +245,7 @@ export default function Footer({ onOpenUploadModal }) {
               </h4>
               <ul className="space-y-1.5 text-xs text-slate-400">
                 <li><Link to="/about" className="hover:text-purple-400 transition-colors">About Us</Link></li>
-                <li><Link to="/about" className="hover:text-purple-400 transition-colors">How It Works</Link></li>
-                <li><Link to="/about" className="hover:text-purple-400 transition-colors">Trust & Quality</Link></li>
+                <li><Link to="/how-it-works" className="hover:text-purple-400 transition-colors">How It Works</Link></li>
                 <li><Link to="/contact" className="hover:text-purple-400 transition-colors">Contact Us</Link></li>
                 <li><Link to="/providers" className="hover:text-purple-400 transition-colors">For Providers</Link></li>
                 <li><Link to="/admin" className="hover:text-purple-400 transition-colors font-bold text-purple-400">Team Admin Portal 🔒</Link></li>
