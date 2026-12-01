@@ -1,8 +1,10 @@
-import crypto from 'crypto';
+import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import {
   constantTimeHexEquals,
   createServiceRoleClient,
   ensureRazorpayPaymentCaptured,
+  getServerEnv,
   getRazorpayCredentials,
   isMatchingCapturedPayment
 } from '../src/server/payment-utils.js';
@@ -48,7 +50,7 @@ export async function handleRazorpayWebhook(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const webhookSecret = getServerEnv('RAZORPAY_WEBHOOK_SECRET');
   if (!webhookSecret) {
     console.error('Razorpay webhook secret is not configured.');
     return res.status(503).json({ error: 'Webhook processing is not configured.' });

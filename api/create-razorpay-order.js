@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { validateCartTotal } from '../src/services/catalogPriceValidator.js';
 import { validateAndNormalizeInternationalPhone } from '../src/utils/phone.js';
 import {

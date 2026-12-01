@@ -1,10 +1,17 @@
-import crypto from 'crypto';
+import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import { createClient } from '@supabase/supabase-js';
 import { validateAndNormalizeInternationalPhone } from '../utils/phone.js';
 
+export function getServerEnv(name) {
+  if (typeof process !== 'undefined' && process.env?.[name]) return process.env[name];
+  if (globalThis.Deno?.env?.get) return globalThis.Deno.env.get(name) || null;
+  return null;
+}
+
 export function createServiceRoleClient() {
-  const url = process.env.SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = getServerEnv('SUPABASE_URL');
+  const serviceRoleKey = getServerEnv('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !serviceRoleKey) {
     throw new Error('Server-side Supabase credentials are not configured.');
   }
@@ -32,7 +39,7 @@ export function canLinkPatientToVerifiedAccount(user, patientPhone) {
 
 export function applyPaymentCors(req, res) {
   const origin = req.headers.origin;
-  const allowedOrigins = (process.env.PAYMENT_ALLOWED_ORIGINS || '')
+  const allowedOrigins = (getServerEnv('PAYMENT_ALLOWED_ORIGINS') || '')
     .split(',')
     .map((value) => value.trim())
     .filter(Boolean);
@@ -49,7 +56,7 @@ export function applyPaymentCors(req, res) {
   if (origin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, apikey, x-client-info');
     res.setHeader('Access-Control-Max-Age', '600');
   }
 
@@ -61,8 +68,8 @@ export function applyPaymentCors(req, res) {
 }
 
 export function getRazorpayCredentials() {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const keyId = getServerEnv('RAZORPAY_KEY_ID');
+  const keySecret = getServerEnv('RAZORPAY_KEY_SECRET');
   if (!keyId || !keySecret || !/^rzp_(test|live)_/.test(keyId)) {
     throw new Error('Razorpay server credentials are not configured.');
   }

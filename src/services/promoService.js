@@ -1,8 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 
-// Backend API Base URL for Hostinger Static Deployment (defaults to relative URL if omitted)
-const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) || '';
-
 /**
  * DEMO / FALLBACK PROMO CODES
  * Used when operating in local development demo mode without Supabase
@@ -181,7 +178,13 @@ export async function fetchActivePromotions() {
 /**
  * Validates promo code on client or calls backend endpoint
  */
-export async function validatePromoCode({ promoCode, cartSubtotal, cartItems = [] }) {
+export async function validatePromoCode({
+  promoCode,
+  cartSubtotal,
+  cartItems = [],
+  supabaseClient = null,
+  serverSide = false
+}) {
   const normalizedCode = (promoCode || '').trim().toUpperCase();
 
   if (!normalizedCode) {
@@ -192,28 +195,24 @@ export async function validatePromoCode({ promoCode, cartSubtotal, cartItems = [
     };
   }
 
-  // Try calling serverless API endpoint first
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/validate-promo`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ promoCode: normalizedCode, cartItems, cartSubtotal })
-    });
-
-    if (response.ok) {
-      const result = await response.json();
-      return result;
+  const promoClient = supabaseClient || (isSupabaseConfigured ? supabase : null);
+  if (!serverSide && promoClient) {
+    try {
+      const { data, error } = await promoClient.functions.invoke('validate-promo', {
+        body: { promoCode: normalizedCode, cartItems, cartSubtotal }
+      });
+      if (!error && data) return data;
+    } catch (error) {
+      console.warn('Promo validation function unavailable:', error);
     }
-  } catch (e) {
-    // Fall back to client-side database/in-memory validation if server API is unavailable
   }
 
   // Database / Fallback Validation
   let promo = null;
 
-  if (isSupabaseConfigured) {
+  if (promoClient) {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await promoClient
         .from('promo_codes')
         .select('*')
         .eq('code', normalizedCode)
@@ -227,7 +226,7 @@ export async function validatePromoCode({ promoCode, cartSubtotal, cartItems = [
     }
   }
 
-  if (!promo) {
+  if (!promo && !serverSide) {
     promo = DEMO_PROMO_CODES.find((p) => p.code.toUpperCase() === normalizedCode);
   }
 

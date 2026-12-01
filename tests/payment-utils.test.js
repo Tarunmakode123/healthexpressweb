@@ -8,6 +8,7 @@ import {
   isMatchingCapturedPayment
 } from '../src/server/payment-utils.js';
 import { validateCartTotal } from '../src/services/catalogPriceValidator.js';
+import { validatePromoCode } from '../src/services/promoService.js';
 
 test('payment signature comparisons accept exact hex only', () => {
   const signature = createRazorpaySignature('order_123', 'pay_456', 'test-secret');
@@ -142,4 +143,29 @@ test('secure cart validation rejects inactive and unlisted items', async () => {
 
   assert.equal(result.isValid, false);
   assert.match(result.error, /no longer available/i);
+});
+
+test('server-side promo validation never accepts demo-only codes', async () => {
+  const supabaseClient = {
+    from: () => ({
+      select() {
+        return this;
+      },
+      eq() {
+        return this;
+      },
+      maybeSingle: async () => ({ data: null, error: null })
+    })
+  };
+
+  const result = await validatePromoCode({
+    promoCode: 'WELCOME10',
+    cartSubtotal: 500,
+    cartItems: [],
+    supabaseClient,
+    serverSide: true
+  });
+
+  assert.equal(result.valid, false);
+  assert.equal(result.error_code, 'PROMO_NOT_FOUND');
 });

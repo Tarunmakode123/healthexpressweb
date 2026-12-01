@@ -1,34 +1,43 @@
-const API_BASE_URL = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) || '').replace(/\/$/, '');
+import { supabase } from '../lib/supabase.js';
 
-async function postAuthenticatedJson(path, accessToken, body) {
+async function postAuthenticatedJson(functionName, accessToken, body) {
   if (!accessToken) {
     return { success: false, error: 'Please sign in with mobile OTP before checkout.' };
   }
+  if (!supabase) {
+    return { success: false, error: 'Secure checkout is not configured.' };
+  }
 
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(body)
+    const { data, error } = await supabase.functions.invoke(functionName, {
+      body,
+      headers: { Authorization: `Bearer ${accessToken}` }
     });
-    const data = await response.json().catch(() => ({}));
 
-    if (!response.ok || data.success === false) {
-      return { success: false, error: data.error || `Server API error (${response.status})` };
+    if (error) {
+      let responseData = null;
+      if (error.context?.clone) {
+        try {
+          responseData = await error.context.clone().json();
+        } catch {
+          responseData = null;
+        }
+      }
+      return { success: false, error: responseData?.error || error.message || 'Secure checkout failed.' };
+    }
+    if (data?.success === false) {
+      return { success: false, error: data.error || 'Secure checkout failed.' };
     }
     return { success: true, ...data };
   } catch (error) {
-    console.error(`Request to ${path} failed:`, error);
+    console.error(`Supabase function ${functionName} failed:`, error);
     return { success: false, error: 'Could not reach secure checkout. Please try again.' };
   }
 }
 
 export function createCheckoutOrderServer({ session, paymentMethod, ...checkoutDetails }) {
   return postAuthenticatedJson(
-    '/api/create-razorpay-order',
+    'create-razorpay-order',
     session?.access_token,
     { ...checkoutDetails, paymentMethod }
   );
@@ -53,7 +62,7 @@ export function loadRazorpaySDK() {
 }
 
 export function verifyAndConfirmPayment({ session, orderId, razorpayOrderId, razorpayPaymentId, razorpaySignature }) {
-  return postAuthenticatedJson('/api/verify-razorpay-payment', session?.access_token, {
+  return postAuthenticatedJson('verify-razorpay-payment', session?.access_token, {
     order_id: orderId,
     razorpay_order_id: razorpayOrderId,
     razorpay_payment_id: razorpayPaymentId,
