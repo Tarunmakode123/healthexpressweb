@@ -267,7 +267,7 @@ export function calculateCoinDiscount({ subtotal, coinsRequested, walletBalance,
       }
 
       if (matched) {
-        return acc + (Number(item.price || item.unit_price || 0) * Number(item.quantity || 1));
+        return acc + (Number(item.unit_price || item.price || 0) * Number(item.quantity || 1));
       }
       return acc;
     }, 0);

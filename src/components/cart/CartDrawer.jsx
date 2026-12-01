@@ -2,21 +2,16 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   ShoppingBag, X, Plus, Minus, Trash2, ArrowRight, ShieldCheck, 
-  CheckCircle2, Sparkles, MessageSquare, CreditCard, AlertCircle, RefreshCw, Truck, Tag, Percent, Coins,
+  CheckCircle2, Sparkles, CreditCard, AlertCircle, RefreshCw, Truck, Tag, Coins,
   Calendar, Clock, MapPin, ExternalLink
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { openWhatsApp } from '../../utils/whatsapp';
 import { 
-  createInternalOrder, 
-  createRazorpayOrderServer,
+  createCheckoutOrderServer,
   verifyAndConfirmPayment, 
-  loadRazorpaySDK, 
-  isRazorpayLiveConfigured, 
-  VITE_RAZORPAY_KEY_ID 
+  loadRazorpaySDK
 } from '../../services/paymentService';
-import RazorpayDemoModal from '../common/RazorpayDemoModal';
 import AuthModal from '../common/AuthModal';
 
 export default function CartDrawer() {
@@ -112,10 +107,6 @@ export default function CartDrawer() {
   const [errorMessage, setErrorMessage] = useState(null);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
-  // Demo Payment Modal State
-  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
-  const [pendingDemoOrder, setPendingDemoOrder] = useState(null);
-
   const handleProceedToCheckout = () => {
     if (session?.user || (isLoggedIn && user)) {
       setCheckoutStep('checkout');
@@ -207,78 +198,12 @@ export default function CartDrawer() {
     const coinsToUse = isCoinsApplied ? coinsRequested : 0;
 
     try {
-      // ----------------------------------------------------
-      // COD (CASH ON DELIVERY / PAY ON COLLECTION) FLOW
-      // ----------------------------------------------------
-      if (paymentMethodChoice === 'cod') {
-        const codOrderRes = await createInternalOrder({
-          customerName: patientData.name,
-          customerPhone: patientData.phone,
-          customerEmail: patientData.email,
-          city: 'Bengaluru',
-          deliveryAddress: fullDeliveryAddress,
-          landmark: patientData.landmark?.trim() || null,
-          pincode: patientData.pincode?.trim() || null,
-          scheduledDate: patientData.scheduledDate || null,
-          scheduledSlot: patientData.scheduledSlot || null,
-          items: cartItems,
-          promoCode: appliedPromo?.code || null,
-          coinsToUse: coinsToUse,
-          walletBalance: walletBalance,
-          walletSettings: walletSettings,
-          userId: user?.id || null,
-          paymentMethod: 'COD'
-        });
-
-        if (!codOrderRes.success) {
-          setErrorMessage(codOrderRes.error || 'Failed to place Cash on Delivery order.');
-          setIsProcessingPayment(false);
-          return;
-        }
-
-        setConfirmedOrder({
-          ...codOrderRes,
-          delivery_address: fullDeliveryAddress,
-          scheduled_date: patientData.scheduledDate,
-          scheduled_slot: patientData.scheduledSlot,
-          payment_status: 'PENDING',
-          order_status: 'CONFIRMED',
-          payment_method: 'COD',
-          payment_mode: 'COD'
-        });
-        clearCart();
-        setIsProcessingPayment(false);
-        setCheckoutStep('success');
-        return;
-      }
-
-      // ----------------------------------------------------
-      // ONLINE PAYMENT FLOW (RAZORPAY LIVE OR DEMO MODE)
-      // ----------------------------------------------------
-      const rzpServerRes = await createRazorpayOrderServer({
-        items: cartItems,
-        promoCode: appliedPromo?.code || null,
-        coinsToUse: coinsToUse,
-        walletBalance: walletBalance,
-        walletSettings: walletSettings,
-        customerName: patientData.name,
-        customerPhone: patientData.phone,
-        customerEmail: patientData.email
-      });
-
-      let realRzpOrderId = null;
-      let isLiveServerOrder = false;
-
-      if (rzpServerRes.success && rzpServerRes.mode === 'LIVE' && rzpServerRes.razorpay_order_id && rzpServerRes.razorpay_order_id.startsWith('order_')) {
-        realRzpOrderId = rzpServerRes.razorpay_order_id;
-        isLiveServerOrder = true;
-      }
-
-      const orderRes = await createInternalOrder({
+      const checkoutRes = await createCheckoutOrderServer({
+        session,
+        paymentMethod: paymentMethodChoice === 'cod' ? 'COD' : 'ONLINE',
         customerName: patientData.name,
         customerPhone: patientData.phone,
         customerEmail: patientData.email,
-        city: 'Bengaluru',
         deliveryAddress: fullDeliveryAddress,
         landmark: patientData.landmark?.trim() || null,
         pincode: patientData.pincode?.trim() || null,
@@ -286,154 +211,114 @@ export default function CartDrawer() {
         scheduledSlot: patientData.scheduledSlot || null,
         items: cartItems,
         promoCode: appliedPromo?.code || null,
-        coinsToUse: coinsToUse,
-        walletBalance: walletBalance,
-        walletSettings: walletSettings,
-        userId: user?.id || null,
-        paymentMethod: 'ONLINE',
-        razorpayOrderId: realRzpOrderId
+        coinsToUse
       });
 
-      if (!orderRes.success) {
-        setErrorMessage(orderRes.error || 'Failed to initialize online order.');
+      if (!checkoutRes.success || !checkoutRes.order) {
+        setErrorMessage(checkoutRes.error || 'Could not create your order.');
         setIsProcessingPayment(false);
         return;
       }
 
-      if (isRazorpayLiveConfigured() && isLiveServerOrder) {
-        const sdkLoaded = await loadRazorpaySDK();
-        if (!sdkLoaded) {
-          setErrorMessage('Could not load Razorpay SDK. Please check your internet connection.');
-          setIsProcessingPayment(false);
-          return;
-        }
+      const orderRes = checkoutRes.order;
+      if (paymentMethodChoice === 'cod') {
+        setConfirmedOrder(orderRes);
+        clearCart();
+        setIsProcessingPayment(false);
+        setCheckoutStep('success');
+        return;
+      }
 
-        let isPaymentHandled = false;
+      if (!checkoutRes.key_id || !orderRes.razorpay_order_id?.startsWith('order_')) {
+        setErrorMessage('Secure Razorpay order details are missing. Please contact support.');
+        setIsProcessingPayment(false);
+        return;
+      }
 
-        const options = {
-          key: VITE_RAZORPAY_KEY_ID,
-          amount: Math.round(orderRes.total_amount * 100),
-          currency: orderRes.currency || 'INR',
-          name: 'Health Express',
-          description: `Order ${orderRes.order_code} (${orderRes.items.length} items)`,
-          image: '/logo.png',
-          order_id: realRzpOrderId,
-          handler: async function (response) {
-            isPaymentHandled = true;
+      const sdkLoaded = await loadRazorpaySDK();
+      if (!sdkLoaded) {
+        setErrorMessage('Could not load Razorpay SDK. Please check your internet connection.');
+        setIsProcessingPayment(false);
+        return;
+      }
+
+      let isPaymentHandled = false;
+
+      const options = {
+        key: checkoutRes.key_id,
+        amount: Math.round(orderRes.total_amount * 100),
+        currency: orderRes.currency || 'INR',
+        name: 'Health Express',
+        description: `Order ${orderRes.order_code} (${orderRes.items.length} items)`,
+        image: '/logo.png',
+        order_id: orderRes.razorpay_order_id,
+        handler: async function (response) {
+          isPaymentHandled = true;
+          setErrorMessage(null);
+
+          const verifyRes = await verifyAndConfirmPayment({
+            session,
+            orderId: orderRes.order_id,
+            razorpayOrderId: response.razorpay_order_id,
+            razorpayPaymentId: response.razorpay_payment_id,
+            razorpaySignature: response.razorpay_signature
+          });
+
+          if (verifyRes.success) {
             setErrorMessage(null);
-
-            const verifyRes = await verifyAndConfirmPayment({
-              orderId: orderRes.order_id,
-              promoCodeId: appliedPromo?.id || null,
-              patientId: orderRes.patient_id || null,
-              promoDiscount: promoDiscount,
-              coinsUsed: coinsToUse,
-              razorpayOrderId: response.razorpay_order_id,
-              razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySignature: response.razorpay_signature,
-              paymentMethod: response.razorpay_payment_method || 'online',
-              paymentMode: 'LIVE'
+            setConfirmedOrder({
+              ...orderRes,
+              payment_status: 'PAID',
+              order_status: 'CONFIRMED',
+              payment_method: 'ONLINE',
+              razorpay_payment_id: response.razorpay_payment_id,
+              payment_mode: 'LIVE'
             });
+            clearCart();
+            setCheckoutStep('success');
 
-            if (verifyRes.success) {
-              setErrorMessage(null);
-              setConfirmedOrder({
-                ...orderRes,
-                payment_status: 'PAID',
-                order_status: 'CONFIRMED',
-                payment_method: 'ONLINE',
-                razorpay_payment_id: response.razorpay_payment_id,
-                payment_mode: 'LIVE'
+            import('../../utils/analytics.js').then(({ logAnalyticsEvent }) => {
+              logAnalyticsEvent('PAYMENT_SUCCESS', {
+                metadata: { order_code: orderRes.order_code, total_amount: orderRes.total_amount, payment_mode: 'LIVE' }
               });
-              clearCart();
-              setCheckoutStep('success');
-
-              import('../../utils/analytics.js').then(({ logAnalyticsEvent }) => {
-                logAnalyticsEvent('PAYMENT_SUCCESS', {
-                  metadata: { order_code: orderRes.order_code, total_amount: orderRes.total_amount, payment_mode: 'LIVE' }
-                });
-                logAnalyticsEvent('ORDER_CREATED', {
-                  metadata: { order_code: orderRes.order_code, total_amount: orderRes.total_amount }
-                });
-              }).catch(() => {});
-            } else {
-              setErrorMessage(verifyRes.error || 'Payment verification failed on server.');
-            }
+              logAnalyticsEvent('ORDER_CREATED', {
+                metadata: { order_code: orderRes.order_code, total_amount: orderRes.total_amount }
+              });
+            }).catch(() => {});
+          } else {
+            setErrorMessage(verifyRes.error || 'Payment verification failed on server. Contact support if money was deducted.');
+          }
+          setIsProcessingPayment(false);
+        },
+        prefill: {
+          name: patientData.name,
+          email: patientData.email || '',
+          contact: patientData.phone
+        },
+        theme: { color: '#7e22ce' },
+        modal: {
+          ondismiss: function () {
             setIsProcessingPayment(false);
-          },
-          prefill: {
-            name: patientData.name,
-            email: patientData.email || '',
-            contact: patientData.phone
-          },
-          theme: { color: '#7e22ce' },
-          modal: {
-            ondismiss: function () {
-              setIsProcessingPayment(false);
-              if (!isPaymentHandled) {
-                setErrorMessage('Payment process was cancelled by user. No money was charged.');
-              }
+            if (!isPaymentHandled) {
+              setErrorMessage('Payment process was cancelled by user. No money was charged.');
             }
           }
-        };
+        }
+      };
 
-        const razorpayInstance = new window.Razorpay(options);
-        razorpayInstance.on('payment.failed', function (resp) {
-          isPaymentHandled = true;
-          setErrorMessage(`Payment Failed: ${resp.error.description || 'Transaction declined.'}`);
-          setIsProcessingPayment(false);
-        });
-        razorpayInstance.open();
-
-      } else {
-        // DEMO MODE CHECKOUT
+      const razorpayInstance = new window.Razorpay(options);
+      razorpayInstance.on('payment.failed', function (resp) {
+        isPaymentHandled = true;
+        setErrorMessage(`Payment Failed: ${resp.error.description || 'Transaction declined.'}`);
         setIsProcessingPayment(false);
-        setPendingDemoOrder(orderRes);
-        setIsDemoModalOpen(true);
-      }
+      });
+      razorpayInstance.open();
 
     } catch (err) {
       console.error('Checkout error:', err);
       setErrorMessage(`Checkout error: ${err.message || 'An unexpected error occurred.'}`);
       setIsProcessingPayment(false);
     }
-  };
-
-  const handleDemoPaymentSuccess = async (demoPayload) => {
-    if (!pendingDemoOrder) return;
-
-    setIsProcessingPayment(true);
-    setIsDemoModalOpen(false);
-
-    const verifyRes = await verifyAndConfirmPayment({
-      orderId: pendingDemoOrder.order_id,
-      promoCodeId: appliedPromo?.id || null,
-      patientId: pendingDemoOrder.patient_id || null,
-      promoDiscount: promoDiscount,
-      coinsUsed: isCoinsApplied ? coinsRequested : 0,
-      razorpayOrderId: demoPayload.razorpay_order_id,
-      razorpayPaymentId: demoPayload.razorpay_payment_id,
-      razorpaySignature: demoPayload.razorpay_signature,
-      paymentMethod: 'online_demo',
-      paymentMode: 'DEMO'
-    });
-
-    if (verifyRes.success) {
-      setConfirmedOrder({
-        ...pendingDemoOrder,
-        payment_status: 'PAID',
-        order_status: 'CONFIRMED',
-        payment_method: 'ONLINE',
-        razorpay_payment_id: demoPayload.razorpay_payment_id,
-        payment_mode: 'DEMO'
-      });
-      clearCart();
-      setCheckoutStep('success');
-    } else {
-      setErrorMessage(verifyRes.error || 'Demo payment verification failed.');
-    }
-
-    setIsProcessingPayment(false);
   };
 
   return (
@@ -1160,13 +1045,6 @@ export default function CartDrawer() {
         onSuccess={handleAuthModalSuccess}
         title="Login to Continue"
         subtitle="Please login to continue with your healthcare booking."
-      />
-
-      <RazorpayDemoModal
-        isOpen={isDemoModalOpen}
-        onClose={() => setIsDemoModalOpen(false)}
-        orderDetails={pendingDemoOrder}
-        onDemoPaymentSuccess={handleDemoPaymentSuccess}
       />
     </>
   );

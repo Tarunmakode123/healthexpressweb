@@ -79,25 +79,10 @@ VITE_HEALTH_EXPRESS_WHATSAPP_NUMBER=918123414120
 
 > ⚠️ **SECURITY WARNING**: `SUPABASE_SERVICE_ROLE_KEY` must **NEVER** be placed in frontend `.env` files or exposed to client-side code.
 
-### Temporary Razorpay Reviewer Login
 
-The reviewer login is a separate option for one pre-created Supabase Auth account. It does not change the existing customer phone OTP flow and adds no email/password registration. The reviewer form signs in directly through Supabase Auth; the client accepts only a session whose Supabase-managed `app_metadata.is_reviewer` is true, has the ordinary `authenticated` role, and has a non-admin customer patient profile. A temporary client keeps the password out of browser storage and installs a genuine Supabase session only after those checks pass. Existing RLS continues to restrict customer records.
+### Razorpay payments
 
-There is no separate server-side reviewer feature flag. To disable access after approval, disable the dedicated Supabase Auth user and revoke its sessions. The reviewer option may remain visible until the frontend is updated, but the disabled account cannot sign in. Supabase Auth's built-in rate limits apply; the custom reviewer rate-limit migration is not used by this direct-login flow.
-
-#### Supabase reviewer account setup
-
-1. Ensure the existing migrations that create the customer, phlebotomist, and lab-staff tables (including `20261201_phase1_corrected_foundation.sql` and `20261201_phase2_logistics_extension.sql`) have been applied. The reviewer rate-limit migration is not required for direct Supabase Auth.
-2. Keep the existing phone OTP flow and do not add email/password registration. Enable Supabase Auth email/password sign-in for the pre-created reviewer user. Do not reuse an administrator, operations, phlebotomist, laboratory, or real customer account.
-3. On a trusted machine, create a temporary, gitignored `.env.reviewer` file containing `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RAZORPAY_REVIEWER_EMAIL`, `RAZORPAY_REVIEWER_PASSWORD`, and `RAZORPAY_REVIEWER_PHONE`. Provision the Supabase Auth user and customer test-patient profile by running:
-
-   ```sh
-   node --env-file=.env.reviewer scripts/provision-reviewer-user.js
-   ```
-
-   The provisioning script sets the Auth user's **app metadata** to reviewer with the ordinary `authenticated` role, creates a non-admin patient profile, sets the Supabase Auth password to `RAZORPAY_REVIEWER_PASSWORD`, and refuses accounts with admin/staff roles. Delete the temporary env file after provisioning.
-4. In staging, verify the reviewer can sign in, browse tests, create a test booking, and reach checkout. Verify normal phone OTP still works, the reviewer cannot read another customer's records, and the reviewer cannot access admin, operations, phlebotomist, or laboratory areas. The current booking/checkout flow does not request a second phone OTP; the test patient phone is profile/contact data, not a login factor.
-5. After approval, disable the dedicated Supabase Auth user and revoke its sessions. Remove the temporary reviewer UI in a frontend deployment if desired.
+Configure test and production payment environments using [docs/razorpay_live_payment_setup.md](docs/razorpay_live_payment_setup.md). Razorpay secret keys belong only in the serverless API environment, never in the frontend build.
 
 ---
 

@@ -273,27 +273,11 @@ create policy "Users can view own orders" on public.orders
     patient_id in (select id from public.patients where user_id = auth.uid())
   );
 
-drop policy if exists "Allow insert for orders" on public.orders;
-create policy "Allow insert for orders" on public.orders
-  for insert with check (patient_id is not null);
-
-drop policy if exists "Allow update for order verification" on public.orders;
-create policy "Allow update for order verification" on public.orders
-  for update using (true);
-
 drop policy if exists "Users can view own payments" on public.payments;
 create policy "Users can view own payments" on public.payments
   for select using (
     patient_id in (select id from public.patients where user_id = auth.uid())
   );
-
-drop policy if exists "Allow insert for payments" on public.payments;
-create policy "Allow insert for payments" on public.payments
-  for insert with check (order_id is not null and patient_id is not null);
-
-drop policy if exists "Allow update for payments" on public.payments;
-create policy "Allow update for payments" on public.payments
-  for update using (true);
 
 -- SECURITY DEFINER RPC: ATOMIC ORDER & PAYMENT CREATION (COD + ONLINE)
 create or replace function public.create_checkout_order(
@@ -418,8 +402,8 @@ begin
 end;
 $$ language plpgsql security definer set search_path = public;
 
-revoke execute on function public.create_checkout_order(text, text, text, text, jsonb, numeric, text, text, uuid, text) from public;
-grant execute on function public.create_checkout_order(text, text, text, text, jsonb, numeric, text, text, uuid, text) to anon, authenticated;
+revoke execute on function public.create_checkout_order(text, text, text, text, jsonb, numeric, text, text, uuid, text) from public, anon, authenticated;
+grant execute on function public.create_checkout_order(text, text, text, text, jsonb, numeric, text, text, uuid, text) to service_role;
 
 -- SECURITY DEFINER RPC: VERIFY AND CONFIRM PAYMENT (IDEMPOTENT)
 create or replace function public.verify_and_confirm_order_payment(
@@ -483,8 +467,8 @@ begin
 end;
 $$ language plpgsql security definer set search_path = public;
 
-revoke execute on function public.verify_and_confirm_order_payment(uuid, text, text, text, text, text) from public;
-grant execute on function public.verify_and_confirm_order_payment(uuid, text, text, text, text, text) to anon, authenticated;
+revoke execute on function public.verify_and_confirm_order_payment(uuid, text, text, text, text, text) from public, anon, authenticated;
+grant execute on function public.verify_and_confirm_order_payment(uuid, text, text, text, text, text) to service_role;
 
 -- ============================================================
 -- ADMIN RBAC & COD PAYMENT WORKFLOW ENHANCEMENTS

@@ -7,6 +7,27 @@ import { handleRazorpayWebhook } from './api/razorpay-webhook.js';
 
 import { handleSendSmsHook } from './api/auth/send-sms-hook.js';
 
+function createApiResponse(res) {
+  const response = {
+    status(statusCode) {
+      res.statusCode = statusCode;
+      return response;
+    },
+    json(body) {
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify(body));
+      return response;
+    },
+    end() {
+      res.end();
+    },
+    setHeader(name, value) {
+      res.setHeader(name, value);
+    }
+  };
+  return response;
+}
+
 function razorpayApiPlugin() {
   return {
     name: 'razorpay-api-middleware',
@@ -33,39 +54,41 @@ function razorpayApiPlugin() {
           return;
         }
 
-        if (url === '/api/create-razorpay-order' && req.method === 'POST') {
+        if (url === '/api/create-razorpay-order' && ['POST', 'OPTIONS'].includes(req.method)) {
+          const apiResponse = createApiResponse(res);
+          if (req.method === 'OPTIONS') {
+            await handleCreateRazorpayOrder(req, apiResponse);
+            return;
+          }
+
           let body = '';
           req.on('data', chunk => { body += chunk; });
           req.on('end', async () => {
             try {
-              const json = body ? JSON.parse(body) : {};
-              const result = await handleCreateRazorpayOrder(json);
-              res.statusCode = result.status;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify(result.body));
+              req.body = body ? JSON.parse(body) : {};
+              await handleCreateRazorpayOrder(req, apiResponse);
             } catch (e) {
-              res.statusCode = 500;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ error: e.message }));
+              apiResponse.status(500).json({ error: e.message });
             }
           });
           return;
         }
 
-        if (url === '/api/verify-razorpay-payment' && req.method === 'POST') {
+        if (url === '/api/verify-razorpay-payment' && ['POST', 'OPTIONS'].includes(req.method)) {
+          const apiResponse = createApiResponse(res);
+          if (req.method === 'OPTIONS') {
+            await handleVerifyRazorpayPayment(req, apiResponse);
+            return;
+          }
+
           let body = '';
           req.on('data', chunk => { body += chunk; });
           req.on('end', async () => {
             try {
-              const json = body ? JSON.parse(body) : {};
-              const result = await handleVerifyRazorpayPayment(json);
-              res.statusCode = result.status;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify(result.body));
+              req.body = body ? JSON.parse(body) : {};
+              await handleVerifyRazorpayPayment(req, apiResponse);
             } catch (e) {
-              res.statusCode = 500;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ error: e.message }));
+              apiResponse.status(500).json({ error: e.message });
             }
           });
           return;
@@ -76,15 +99,10 @@ function razorpayApiPlugin() {
           req.on('data', chunk => { body += chunk; });
           req.on('end', async () => {
             try {
-              const sig = req.headers['x-razorpay-signature'];
-              const result = await handleRazorpayWebhook(body, sig);
-              res.statusCode = result.status;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify(result.body));
+              req.rawBody = Buffer.from(body);
+              await handleRazorpayWebhook(req, createApiResponse(res));
             } catch (e) {
-              res.statusCode = 500;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ error: e.message }));
+              createApiResponse(res).status(500).json({ error: e.message });
             }
           });
           return;

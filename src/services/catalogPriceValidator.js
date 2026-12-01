@@ -8,7 +8,19 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
  * with explicit scope eligibility matching, and recalculates trusted total payable amount.
  * PREVENTS CLIENT-SIDE PRICE, PROMO, AND COIN DISCOUNT TAMPERING
  */
-export async function validateCartTotal(items, promoCode = null, coinsToUse = 0, walletBalance = 0, walletSettings = DEFAULT_WALLET_SETTINGS) {
+export async function validateCartTotal(
+  items,
+  promoCode = null,
+  coinsToUse = 0,
+  walletBalance = 0,
+  walletSettings = DEFAULT_WALLET_SETTINGS,
+  { supabaseClient = null, strictCatalog = false } = {}
+) {
+  const dbClient = supabaseClient || (isSupabaseConfigured ? supabase : null);
+  if (strictCatalog && !dbClient) {
+    return { isValid: false, error: 'Secure catalog validation is unavailable.' };
+  }
+
   if (!items || !Array.isArray(items) || items.length === 0) {
     return {
       isValid: false,
@@ -23,42 +35,122 @@ export async function validateCartTotal(items, promoCode = null, coinsToUse = 0,
     };
   }
 
+  if (strictCatalog && items.length > 100) {
+    return { isValid: false, error: 'Your basket contains too many services for secure checkout.' };
+  }
+
+  const strictCatalogById = new Map();
+  if (strictCatalog) {
+    const itemIds = items.map((item) => item?.id || item?.product_id || item?.slug);
+    if (itemIds.some((id) => typeof id !== 'string' || id.length === 0 || id.length > 200)) {
+      return { isValid: false, error: 'Cart contains an invalid service identifier.' };
+    }
+
+    const uniqueIds = [...new Set(itemIds)];
+    const uuidIds = uniqueIds.filter((id) => /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id));
+    const lookups = [
+      dbClient.from('services')
+        .select('id, slug, service_code, service_name, category_name, selling_price, mrp, active')
+        .in('slug', uniqueIds),
+      dbClient.from('services')
+        .select('id, slug, service_code, service_name, category_name, selling_price, mrp, active')
+        .in('service_code', uniqueIds)
+    ];
+    if (uuidIds.length) {
+      lookups.push(dbClient.from('services')
+        .select('id, slug, service_code, service_name, category_name, selling_price, mrp, active')
+        .in('id', uuidIds));
+    }
+
+    const results = await Promise.all(lookups);
+    for (const result of results) {
+      if (result.error) throw result.error;
+      for (const service of result.data || []) {
+        const catalogService = {
+          ...service,
+          name: service.service_name,
+          discount_price: Number(service.selling_price),
+          price: Number(service.mrp || 0),
+          category_name: service.category_name
+        };
+        if (service.slug) strictCatalogById.set(service.slug, catalogService);
+        if (service.service_code) strictCatalogById.set(service.service_code, catalogService);
+        if (service.id) strictCatalogById.set(service.id, catalogService);
+      }
+    }
+  }
+
   let verifiedSubtotal = 0;
   const validatedItems = [];
 
   for (const item of items) {
-    const qty = Math.max(1, parseInt(item.quantity || 1, 10));
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      return { isValid: false, error: 'Cart contains an invalid service.' };
+    }
+
+    const rawQuantity = item.quantity ?? 1;
+    const qty = Math.max(1, parseInt(rawQuantity, 10));
     const itemId = item.id || item.product_id || item.slug;
     const itemType = item.item_type || 'diagnostic_service';
 
-    let catalogService = null;
+    if (strictCatalog && (!Number.isSafeInteger(Number(rawQuantity)) || Number(rawQuantity) < 1 || Number(rawQuantity) > 1000)) {
+      return { isValid: false, error: 'Cart contains an invalid quantity.' };
+    }
 
-    if (isSupabaseConfigured && supabase) {
+    let catalogService = strictCatalog ? strictCatalogById.get(itemId) || null : null;
+
+    if (!strictCatalog && dbClient) {
       try {
-        const { data: dbItem } = await supabase
-          .from('services')
-          .select('*')
-          .or(`slug.eq.${itemId},service_code.eq.${itemId}`)
-          .maybeSingle();
+        let dbItem = null;
+        if (!dbItem && itemId) {
+          const { data, error } = await dbClient
+            .from('services')
+            .select('*')
+            .eq('slug', itemId)
+            .maybeSingle();
+          if (error) throw error;
+          dbItem = data;
+        }
+
+        if (!dbItem && itemId) {
+          const { data, error } = await dbClient
+            .from('services')
+            .select('*')
+            .eq('service_code', itemId)
+            .maybeSingle();
+          if (error) throw error;
+          dbItem = data;
+        }
 
         if (dbItem) {
           catalogService = {
             ...dbItem,
             name: dbItem.service_name || dbItem.name,
-            discount_price: Number(dbItem.selling_price || dbItem.discount_price || dbItem.mrp || 299),
-            price: Number(dbItem.mrp || dbItem.price || 299),
+            discount_price: Number(
+              dbItem.selling_price !== null && dbItem.selling_price !== undefined
+                ? dbItem.selling_price
+                : dbItem.discount_price !== null && dbItem.discount_price !== undefined
+                  ? dbItem.discount_price
+                  : dbItem.mrp || 0
+            ),
+            price: Number(dbItem.mrp || dbItem.price || 0),
             category_name: dbItem.category_name || dbItem.category
           };
         }
-      } catch (e) {
-        // Fallback
+      } catch (error) {
+        if (strictCatalog) throw error;
       }
     }
 
-    if (!catalogService) {
+    if (strictCatalog && catalogService?.active === false) catalogService = null;
+    if (!catalogService && !strictCatalog) {
       catalogService = ALL_SERVICES.find(
         (s) => s.id === itemId || s.slug === itemId || s.name === item.name
       );
+    }
+
+    if (strictCatalog && !catalogService) {
+      return { isValid: false, error: 'A service in your basket is no longer available.' };
     }
 
     let unitPrice = 0;
@@ -66,7 +158,9 @@ export async function validateCartTotal(items, promoCode = null, coinsToUse = 0,
     let categoryName = item.category || 'Diagnostic Service';
 
     if (catalogService) {
-      unitPrice = Number(catalogService.discount_price || catalogService.price || 299);
+      unitPrice = strictCatalog
+        ? Number(catalogService.discount_price)
+        : Number(catalogService.discount_price || catalogService.price || 299);
       serviceName = catalogService.name || serviceName;
       categoryName = catalogService.category_name || catalogService.category || categoryName;
     } else {
@@ -74,7 +168,14 @@ export async function validateCartTotal(items, promoCode = null, coinsToUse = 0,
       unitPrice = isNaN(rawPrice) || rawPrice <= 0 ? 299 : rawPrice;
     }
 
+    if (strictCatalog && (!Number.isFinite(unitPrice) || unitPrice <= 0)) {
+      return { isValid: false, error: 'A service in your basket has an invalid price.' };
+    }
+
     const itemTotal = unitPrice * qty;
+    if (strictCatalog && !Number.isFinite(itemTotal)) {
+      return { isValid: false, error: 'Cart total is outside the supported range.' };
+    }
     verifiedSubtotal += itemTotal;
 
     validatedItems.push({
@@ -89,7 +190,7 @@ export async function validateCartTotal(items, promoCode = null, coinsToUse = 0,
     });
   }
 
-  if (verifiedSubtotal <= 0) {
+  if (verifiedSubtotal <= 0 || (strictCatalog && !Number.isFinite(verifiedSubtotal))) {
     return {
       isValid: false,
       error: 'Invalid cart total amount.',
@@ -112,23 +213,23 @@ export async function validateCartTotal(items, promoCode = null, coinsToUse = 0,
     const normalizedCode = promoCode.trim().toUpperCase();
     let promo = null;
 
-    if (isSupabaseConfigured && supabase) {
+    if (dbClient) {
       try {
-        const { data: dbPromo, error: dbErr } = await supabase
+        const { data: dbPromo, error: dbErr } = await dbClient
           .from('promo_codes')
           .select('*')
           .eq('code', normalizedCode)
           .maybeSingle();
 
-        if (!dbErr && dbPromo) {
-          promo = dbPromo;
-        }
-      } catch (err) {
-        console.warn('validateCartTotal Supabase promo lookup exception:', err);
+        if (dbErr) throw dbErr;
+        if (dbPromo) promo = dbPromo;
+      } catch (error) {
+        if (strictCatalog) throw error;
+        console.warn('validateCartTotal Supabase promo lookup exception:', error);
       }
     }
 
-    if (!promo && !isSupabaseConfigured) {
+    if (!promo && !strictCatalog && !isSupabaseConfigured) {
       promo = DEMO_PROMO_CODES.find((p) => p.code.toUpperCase() === normalizedCode);
     }
 

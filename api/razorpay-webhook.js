@@ -1,160 +1,200 @@
 import crypto from 'crypto';
-import { createClient } from '@supabase/supabase-js';
+import {
+  constantTimeHexEquals,
+  createServiceRoleClient,
+  ensureRazorpayPaymentCaptured,
+  getRazorpayCredentials,
+  isMatchingCapturedPayment
+} from '../src/server/payment-utils.js';
 
-/**
- * Helper: Instantiate Server-Side Supabase Client with SUPABASE_SERVICE_ROLE_KEY
- * NEVER EXPOSE SERVICE ROLE KEY TO BROWSER CLIENTS
- */
-function getServiceRoleSupabase() {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+export const config = { api: { bodyParser: false } };
 
-  if (url && serviceKey) {
-    return createClient(url, serviceKey, {
-      auth: { persistSession: false }
-    });
+async function readRawBody(req) {
+  if (Buffer.isBuffer(req.rawBody)) return req.rawBody;
+
+  const chunks = [];
+  let length = 0;
+  for await (const chunk of req) {
+    length += chunk.length;
+    if (length > 1024 * 1024) throw new Error('Webhook payload exceeds the allowed size.');
+    chunks.push(chunk);
   }
-  return null;
+  return Buffer.concat(chunks);
 }
 
-/**
- * SERVER-SIDE ONLY ENDPOINT: Razorpay Webhook Endpoint (/api/payments/webhook)
- * 1. Verifies X-Razorpay-Signature using RAZORPAY_WEBHOOK_SECRET
- * 2. Idempotently updates order & payment status in Supabase database using Service-Role client
- */
-export async function handleRazorpayWebhook(rawBodyText, signatureHeader) {
-  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+async function recordPromoUsage(supabase, order) {
+  if (!order.promo_code || Number(order.promo_discount) <= 0) return null;
 
-  if (!webhookSecret) {
-    console.warn('RAZORPAY_WEBHOOK_SECRET is not configured on server.');
-    return { status: 400, body: { error: 'Webhook secret not configured on server.' } };
+  const { data: promo, error: promoLookupError } = await supabase
+    .from('promo_codes')
+    .select('id')
+    .eq('code', order.promo_code)
+    .maybeSingle();
+  if (promoLookupError || !promo?.id) {
+    throw new Error(promoLookupError?.message || 'Applied promotion was not found.');
   }
 
-  if (!signatureHeader) {
-    return { status: 400, body: { error: 'Missing X-Razorpay-Signature header.' } };
-  }
-
-  // 1. Verify Webhook Signature using HMAC-SHA256
-  try {
-    const expectedSignature = crypto
-      .createHmac('sha256', webhookSecret)
-      .update(rawBodyText)
-      .digest('hex');
-
-    if (expectedSignature !== signatureHeader) {
-      console.error('Razorpay Webhook Signature Mismatch!');
-      return { status: 400, body: { error: 'Invalid webhook signature.' } };
-    }
-  } catch (err) {
-    console.error('Webhook signature verification exception:', err);
-    return { status: 500, body: { error: 'Signature verification error.' } };
-  }
-
-  // 2. Parse Event Body
-  let payload;
-  try {
-    payload = JSON.parse(rawBodyText);
-  } catch (err) {
-    return { status: 400, body: { error: 'Invalid JSON payload.' } };
-  }
-
-  const event = payload.event;
-  const paymentEntity = payload.payload?.payment?.entity;
-  const razorpayOrderId = paymentEntity?.order_id;
-  const razorpayPaymentId = paymentEntity?.id;
-  const paymentMethod = paymentEntity?.method || 'unknown';
-
-  if (!razorpayOrderId) {
-    return { status: 200, body: { status: 'Ignored (No order_id in event)' } };
-  }
-
-  // 3. Process Events Idempotently via Service-Role Client
-  const serviceRoleSupabase = getServiceRoleSupabase();
-
-  if (event === 'payment.captured' || event === 'order.paid') {
-    if (serviceRoleSupabase) {
-      try {
-        // Find matching payment record
-        const { data: payments } = await serviceRoleSupabase
-          .from('payments')
-          .select('order_id, payment_status')
-          .eq('razorpay_order_id', razorpayOrderId)
-          .limit(1);
-
-        if (payments && payments.length > 0) {
-          const targetOrderId = payments[0].order_id;
-
-          // Idempotent Check: If already PAID, return 200 OK without re-mutating
-          if (payments[0].payment_status === 'PAID') {
-            return { status: 200, body: { status: 'OK (Already processed idempotently)' } };
-          }
-
-          // Execute RPC using privileged Service-Role Supabase Client
-          await serviceRoleSupabase.rpc('verify_and_confirm_order_payment', {
-            p_order_id: targetOrderId,
-            p_razorpay_order_id: razorpayOrderId,
-            p_razorpay_payment_id: razorpayPaymentId,
-            p_razorpay_signature: 'webhook_verified',
-            p_payment_method: paymentMethod,
-            p_payment_mode: 'LIVE'
-          });
-        }
-      } catch (dbErr) {
-        console.error('Webhook database update error via service-role:', dbErr);
-        return { status: 500, body: { error: 'Failed to update database via webhook.' } };
-      }
-    }
-  } else if (event === 'payment.failed') {
-    if (serviceRoleSupabase) {
-      try {
-        const { data: payments } = await serviceRoleSupabase
-          .from('payments')
-          .select('order_id, payment_status')
-          .eq('razorpay_order_id', razorpayOrderId)
-          .limit(1);
-
-        if (payments && payments.length > 0) {
-          if (payments[0].payment_status === 'PAID') {
-            return { status: 200, body: { status: 'Ignored payment.failed because payment is already PAID' } };
-          }
-          const targetOrderId = payments[0].order_id;
-          const failureReason = paymentEntity?.error_description || 'Payment failed.';
-
-          await serviceRoleSupabase
-            .from('payments')
-            .update({
-              payment_status: 'FAILED',
-              error_message: failureReason,
-              updated_at: new Date().toISOString()
-            })
-            .eq('razorpay_order_id', razorpayOrderId);
-
-          await serviceRoleSupabase
-            .from('orders')
-            .update({
-              payment_status: 'FAILED',
-              updated_at: new Date().toISOString()
-            })
-            .eq('id', targetOrderId);
-        }
-      } catch (dbErr) {
-        console.error('Webhook failure handler error via service-role:', dbErr);
-      }
-    }
-  }
-
-  return { status: 200, body: { status: 'SUCCESS', event } };
+  const { data: promoRecorded, error } = await supabase.rpc('record_promo_code_usage_atomic', {
+    p_code_id: promo.id,
+    p_order_id: order.id,
+    p_patient_id: order.patient_id,
+    p_discount_applied: order.promo_discount
+  });
+  if (error || promoRecorded !== true) throw error || new Error('Applied promotion usage was not recorded.');
 }
 
-/**
- * VERCEL SERVERLESS FUNCTION DEFAULT EXPORT
- */
-export default async function handler(req, res) {
+export async function handleRazorpayWebhook(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
+
+  const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error('Razorpay webhook secret is not configured.');
+    return res.status(503).json({ error: 'Webhook processing is not configured.' });
+  }
+
+  let rawBody;
+  try {
+    rawBody = await readRawBody(req);
+  } catch (error) {
+    return res.status(413).json({ error: error.message });
+  }
+
   const signature = req.headers['x-razorpay-signature'];
-  const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-  const result = await handleRazorpayWebhook(rawBody, signature);
-  return res.status(result.status).json(result.body);
+  const expectedSignature = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
+  if (!constantTimeHexEquals(expectedSignature, signature)) {
+    return res.status(400).json({ error: 'Invalid webhook signature.' });
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(rawBody.toString('utf8'));
+  } catch {
+    return res.status(400).json({ error: 'Invalid JSON payload.' });
+  }
+
+  const event = payload.event;
+  if (!['payment.captured', 'order.paid', 'payment.failed'].includes(event)) {
+    return res.status(200).json({ status: 'ignored', event });
+  }
+
+  let supabase;
+  let credentials;
+  try {
+    supabase = createServiceRoleClient();
+    credentials = getRazorpayCredentials();
+  } catch (error) {
+    console.error('Webhook configuration error:', error.message);
+    return res.status(503).json({ error: 'Webhook processing is not configured.' });
+  }
+
+  const paymentEntity = payload.payload?.payment?.entity;
+  const orderEntity = payload.payload?.order?.entity;
+  const razorpayOrderId = paymentEntity?.order_id || orderEntity?.id;
+  const razorpayPaymentId = paymentEntity?.id || orderEntity?.payment_id;
+  if (!razorpayOrderId || !razorpayPaymentId) {
+    return res.status(200).json({ status: 'ignored', reason: 'Missing payment identifiers.' });
+  }
+
+  const { data: payments, error: paymentLookupError } = await supabase
+    .from('payments')
+    .select('order_id, amount, payment_status, payment_mode, payment_method, razorpay_payment_id')
+    .eq('razorpay_order_id', razorpayOrderId)
+    .limit(2);
+  if (paymentLookupError) {
+    console.error('Webhook payment lookup failed:', paymentLookupError.message);
+    return res.status(500).json({ error: 'Could not load the payment record.' });
+  }
+  if (!payments?.length) return res.status(200).json({ status: 'ignored', reason: 'Unknown Razorpay order.' });
+  if (payments.length !== 1) return res.status(409).json({ error: 'Razorpay order is linked to multiple payment records.' });
+
+  const storedPayment = payments[0];
+  if (storedPayment.payment_mode !== 'LIVE' || storedPayment.payment_method !== 'ONLINE') {
+    return res.status(200).json({ status: 'ignored', reason: 'Not a live online payment.' });
+  }
+
+  const { data: order, error: orderLookupError } = await supabase
+    .from('orders')
+    .select('id, patient_id, customer_name, customer_phone, total_amount, payment_status, order_code, promo_code, promo_discount')
+    .eq('id', storedPayment.order_id)
+    .maybeSingle();
+  if (orderLookupError || !order) {
+    console.error('Webhook order lookup failed:', orderLookupError?.message || 'Order missing');
+    return res.status(500).json({ error: 'Could not load the order record.' });
+  }
+  if (Number(storedPayment.amount) !== Number(order.total_amount)) {
+    console.error('Webhook amount does not match stored order.');
+    return res.status(409).json({ error: 'Payment amount does not match the order.' });
+  }
+
+  if (event === 'payment.failed') {
+    if (storedPayment.payment_status === 'PAID' || order.payment_status === 'PAID') {
+      return res.status(200).json({ status: 'ignored', reason: 'Order is already paid.' });
+    }
+
+    const failureReason = typeof paymentEntity?.error_description === 'string'
+      ? paymentEntity.error_description.slice(0, 500)
+      : 'Payment failed.';
+    const [{ error: paymentUpdateError }, { error: orderUpdateError }] = await Promise.all([
+      supabase.from('payments')
+        .update({ payment_status: 'FAILED', error_message: failureReason, updated_at: new Date().toISOString() })
+        .eq('order_id', order.id)
+        .eq('razorpay_order_id', razorpayOrderId)
+        .neq('payment_status', 'PAID'),
+      supabase.from('orders')
+        .update({ payment_status: 'FAILED', updated_at: new Date().toISOString() })
+        .eq('id', order.id)
+        .neq('payment_status', 'PAID')
+    ]);
+    if (paymentUpdateError || orderUpdateError) {
+      console.error('Webhook failure update failed:', paymentUpdateError?.message || orderUpdateError?.message);
+      return res.status(500).json({ error: 'Could not update the failed payment.' });
+    }
+    return res.status(200).json({ status: 'processed', event });
+  }
+
+  let razorpayPayment;
+  try {
+    razorpayPayment = await ensureRazorpayPaymentCaptured(
+      razorpayPaymentId,
+      razorpayOrderId,
+      order.total_amount,
+      credentials.keyId,
+      credentials.keySecret
+    );
+  } catch (error) {
+    console.error('Webhook Razorpay payment lookup failed:', error.message);
+    return res.status(502).json({ error: 'Could not confirm payment status with Razorpay.' });
+  }
+  if (!isMatchingCapturedPayment(razorpayPayment, razorpayOrderId, order.total_amount)) {
+    return res.status(409).json({ error: 'Captured payment does not match the order.' });
+  }
+  if (storedPayment.payment_status === 'PAID' && storedPayment.razorpay_payment_id !== razorpayPaymentId) {
+    return res.status(409).json({ error: 'A different payment is already recorded for this order.' });
+  }
+
+  const { error: confirmationError } = await supabase.rpc('verify_and_confirm_order_payment', {
+    p_order_id: order.id,
+    p_razorpay_order_id: razorpayOrderId,
+    p_razorpay_payment_id: razorpayPaymentId,
+    p_razorpay_signature: 'webhook_verified',
+    p_payment_method: razorpayPayment.method || 'unknown',
+    p_payment_mode: 'LIVE'
+  });
+  if (confirmationError) {
+    console.error('Webhook payment confirmation failed:', confirmationError.message);
+    return res.status(500).json({ error: 'Could not confirm the paid order.' });
+  }
+
+  try {
+    await recordPromoUsage(supabase, order);
+  } catch (error) {
+    console.error('Webhook promo recording failed:', error.message);
+    return res.status(500).json({ error: 'Payment is complete, but promotion recording failed.' });
+  }
+
+  return res.status(200).json({ status: 'processed', event });
 }
+
+export default handleRazorpayWebhook;
