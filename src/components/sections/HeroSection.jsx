@@ -137,8 +137,10 @@ export default function HeroSection({ onOpenUploadModal }) {
 
               {/* Search Bar Input */}
               <div 
-                className={`relative flex items-center bg-white rounded-xl border-2 transition-all duration-200 shadow-sm ${
-                  isSearchFocused ? 'border-purple-600 ring-3 ring-purple-100' : 'border-slate-200 hover:border-slate-300'
+                className={`relative flex items-center bg-white rounded-xl transition-all duration-200 ${
+                  isSearchFocused
+                    ? 'shadow-md shadow-purple-200/80'
+                    : 'shadow-sm hover:shadow-md'
                 }`}
               >
                 <div className="pl-3.5 text-purple-700">

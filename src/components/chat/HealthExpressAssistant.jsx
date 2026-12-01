@@ -14,8 +14,6 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
   const [messages, setMessages] = useState([]);
   const [inputQuery, setInputQuery] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [tooltipIndex, setTooltipIndex] = useState(0);
-  const [isTooltipDismissed, setIsTooltipDismissed] = useState(false);
 
   // User Lead Capture (Rule 19)
   const [guestName, setGuestName] = useState('');
@@ -27,13 +25,6 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const messagesEndRef = useRef(null);
-
-  const tooltipPrompts = [
-    "💬 How may I assist you today?",
-    "🧪 Find lab tests in Bengaluru",
-    "🏡 Ask about Home Healthcare & Nursing",
-    "⚡ Connect with your Health Manager"
-  ];
 
   // Custom Event Listener for Global Open Triggers
   useEffect(() => {
@@ -48,14 +39,6 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
 
     window.addEventListener('open-health-express-assistant', handleCustomOpen);
     return () => window.removeEventListener('open-health-express-assistant', handleCustomOpen);
-  }, []);
-
-  // Rotate speech tooltip prompts every 6 seconds
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTooltipIndex((prev) => (prev + 1) % tooltipPrompts.length);
-    }, 6000);
-    return () => clearInterval(timer);
   }, []);
 
   // Check auth or local lead state
@@ -218,39 +201,22 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
   return (
     <div className="fixed z-50 bottom-20 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end">
       
-      {/* Dynamic Floating Speech Teaser Tooltip */}
-      {!isOpen && !isTooltipDismissed && (
-        <div className="mb-3 animate-bounce-subtle flex items-center gap-2">
-          <div 
-            onClick={() => setIsOpen(true)}
-            className="cursor-pointer bg-gradient-to-r from-white via-purple-50 to-white text-slate-900 shadow-[0_8px_28px_rgba(124,58,237,0.28)] px-4 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 hover:shadow-[0_10px_32px_rgba(124,58,237,0.4)] transition-all hover:scale-105"
-          >
-            <span className="w-2 h-2 rounded-full bg-purple-600 animate-ping"></span>
-            <span>{tooltipPrompts[tooltipIndex]}</span>
-          </div>
-          <button
-            onClick={() => setIsTooltipDismissed(true)}
-            className="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-[10px] shadow-xs"
-            aria-label="Dismiss tip"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
       {/* Floating Circular Avatar Trigger Button */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden border-0 shadow-[0_0_26px_6px_rgba(147,51,234,0.35),0_12px_30px_rgba(76,29,149,0.3)] transition-all duration-300 hover:scale-110 hover:shadow-[0_0_32px_10px_rgba(147,51,234,0.5)] active:scale-95 cursor-pointer shrink-0"
+          className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full border-0 transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer shrink-0"
           aria-label="Open HEX AI Agent"
         >
-          <img 
-            src="/assistant_avatar.jpg" 
-            alt="HEX AI Agent Avatar"
-            className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-300" 
-          />
-          <span className="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]"></span>
+          <span aria-hidden="true" className="absolute -inset-2 rounded-full bg-purple-400/30 blur-xl transition-opacity group-hover:bg-purple-500/40"></span>
+          <span className="absolute inset-0 z-10 overflow-hidden rounded-full">
+            <img
+              src="/assistant_avatar.jpg"
+              alt="HEX AI Agent Avatar"
+              className="h-full w-full scale-[1.15] rounded-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.2]"
+            />
+          </span>
+          <span className="absolute z-20 bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 animate-pulse"></span>
         </button>
       )}
 
