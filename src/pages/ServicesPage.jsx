@@ -475,41 +475,6 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
           </div>
 
-          {/* Dynamic Horizontal Category Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pt-1 pb-1 no-scrollbar border-t border-slate-100">
-            <button
-              onClick={() => handleCategoryChange('all')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                selectedCategory === 'all'
-                  ? 'bg-purple-800 text-white shadow-2xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              All Categories ({(catalogData.totalActiveServices || 2207).toLocaleString()})
-            </button>
-
-            {categories.map((cat) => {
-              const catKey = cat.slug || cat.id;
-              const IconComp = categoryIconMap[catKey] || categoryIconMap[cat.id] || FlaskConical;
-              const isSelected = selectedCategory === catKey || selectedCategory === cat.id;
-
-              return (
-                <button
-                  key={cat.id || catKey}
-                  onClick={() => handleCategoryChange(catKey)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    isSelected
-                      ? 'bg-purple-800 text-white shadow-2xs'
-                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                  }`}
-                >
-                  <IconComp className="w-3.5 h-3.5" />
-                  <span>{cat.name} ({(cat.count || 0).toLocaleString()})</span>
-                </button>
-              );
-            })}
-          </div>
-
           {/* Dedicated Genomics Trust & Technology Highlights Strip */}
           {selectedCategory === 'genetics' && (
             <div className="bg-gradient-to-r from-pink-50/90 via-purple-50/70 to-indigo-50/90 rounded-2xl p-4 sm:p-5 border border-pink-200/80 mt-3 grid grid-cols-2 lg:grid-cols-4 gap-4 text-left shadow-2xs">
