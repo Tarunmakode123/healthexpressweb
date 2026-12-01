@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://healthexpress.in/sitemap.xml
+Sitemap: https://healthexpress.care/sitemap.xml

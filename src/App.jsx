@@ -57,6 +57,41 @@ function ProtectedRoute({ children }) {
   return children;
 }
 
+function RouteSeo() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const canonicalPath = pathname.replace(/\/+$/, '') || '/';
+    const canonicalUrl = `https://healthexpress.care${canonicalPath}`;
+
+    const canonicalLinks = document.querySelectorAll('link[rel="canonical"]');
+    let canonicalLink = canonicalLinks[0];
+    if (!canonicalLink) {
+      canonicalLink = document.createElement('link');
+      canonicalLink.rel = 'canonical';
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLinks.forEach((link, index) => {
+      if (index > 0) link.remove();
+    });
+    canonicalLink.href = canonicalUrl;
+
+    const openGraphUrls = document.querySelectorAll('meta[property="og:url"]');
+    let openGraphUrl = openGraphUrls[0];
+    if (!openGraphUrl) {
+      openGraphUrl = document.createElement('meta');
+      openGraphUrl.setAttribute('property', 'og:url');
+      document.head.appendChild(openGraphUrl);
+    }
+    openGraphUrls.forEach((meta, index) => {
+      if (index > 0) meta.remove();
+    });
+    openGraphUrl.content = canonicalUrl;
+  }, [pathname]);
+
+  return null;
+}
+
 // Helper component to scroll window to top on route navigation & track PAGE_VIEW
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -119,6 +154,7 @@ function MainLayout() {
 
   return (
     <>
+      <RouteSeo />
       <ScrollToTop />
       {!isStandaloneApp && <HealthExpressIntro />}
       <div className={`min-h-screen flex flex-col font-sans font-healthians selection:bg-purple-100 selection:text-purple-900 antialiased w-full max-w-full overflow-x-hidden ${isAdminRoute ? 'bg-slate-900 text-slate-100' : 'bg-white text-slate-900'}`}>
