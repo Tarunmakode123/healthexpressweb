@@ -1,7 +1,5 @@
 {
   "rewrites": [
-    { "source": "/api/auth/reviewer-status", "destination": "/api/auth/reviewer-status" },
-    { "source": "/api/auth/reviewer-login", "destination": "/api/auth/reviewer-login" },
     { "source": "/api/auth/send-sms-hook", "destination": "/api/auth/send-sms-hook" },
     { "source": "/api/payments/webhook", "destination": "/api/razorpay-webhook" },
     { "source": "/api/create-razorpay-order", "destination": "/api/create-razorpay-order" },

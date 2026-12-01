@@ -6,7 +6,6 @@ import { handleVerifyRazorpayPayment } from './api/verify-razorpay-payment.js';
 import { handleRazorpayWebhook } from './api/razorpay-webhook.js';
 
 import { handleSendSmsHook } from './api/auth/send-sms-hook.js';
-import { handleReviewerStatus, handleReviewerLogin } from './api/auth/reviewer-auth.js';
 
 function razorpayApiPlugin() {
   return {
@@ -14,45 +13,6 @@ function razorpayApiPlugin() {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = req.url.split('?')[0];
-
-        if (url === '/api/auth/reviewer-status' && req.method === 'GET') {
-          try {
-            const result = await handleReviewerStatus();
-            res.statusCode = result.status;
-            res.setHeader('Content-Type', 'application/json');
-            if (result.headers) {
-              Object.entries(result.headers).forEach(([k, v]) => res.setHeader(k, v));
-            }
-            res.end(JSON.stringify(result.body));
-          } catch (e) {
-            res.statusCode = 500;
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({ error: e.message }));
-          }
-          return;
-        }
-
-        if (url === '/api/auth/reviewer-login' && req.method === 'POST') {
-          let body = '';
-          req.on('data', chunk => { body += chunk; });
-          req.on('end', async () => {
-            try {
-              const json = body ? JSON.parse(body) : {};
-              const result = await handleReviewerLogin(json, req.headers);
-              res.statusCode = result.status;
-              res.setHeader('Content-Type', 'application/json');
-              if (result.headers) {
-                Object.entries(result.headers).forEach(([k, v]) => res.setHeader(k, v));
-              }
-              res.end(JSON.stringify(result.body));
-            } catch (e) {
-              res.statusCode = 500;
-              res.setHeader('Content-Type', 'application/json');
-              res.end(JSON.stringify({ error: e.message }));
-            }
-          });
-          return;
-        }
 
         if (url === '/api/auth/send-sms-hook' && req.method === 'POST') {
           let body = '';
