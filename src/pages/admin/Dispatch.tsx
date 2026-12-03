@@ -11,6 +11,7 @@ import ReassignmentModal from '../../components/admin/ReassignmentModal';
 import JobDetailsModal from '../../components/admin/JobDetailsModal';
 import FleetMapPanel from '../../components/admin/FleetMapPanel';
 import SampleAuditPanel from '../../components/admin/SampleAuditPanel';
+import ExceptionsAndReportsPanel from '../../components/admin/ExceptionsAndReportsPanel';
 import { useAuth } from '../../context/AuthContext';
 
 // Simple guard – assumes useAuth provides user and role information
@@ -52,6 +53,7 @@ const DispatchDashboard: React.FC = () => {
       </div>
       <FleetMapPanel />
       <SampleAuditPanel />
+      <ExceptionsAndReportsPanel />
 
       {/* Modals */}
       {showAssignment && selectedJob && (

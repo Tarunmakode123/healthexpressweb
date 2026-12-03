@@ -45,6 +45,13 @@ import {
   getSampleStatusMeta,
   registerCollectedSample
 } from '../services/sampleLogisticsService';
+import {
+  enqueueOfflineAction,
+  isLikelyNetworkError,
+  listQueuedActions,
+  removeQueuedAction,
+  replayOfflineQueue
+} from '../services/offlineQueueService';
 
 export default function PhlebotomistPortalPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -77,6 +84,13 @@ export default function PhlebotomistPortalPage() {
   const [samplesByJob, setSamplesByJob] = useState({});
   const [sampleForms, setSampleForms] = useState({});
   const [savingSampleJobId, setSavingSampleJobId] = useState(null);
+
+  // Phase 8: Offline queue & connectivity state
+  const [isOffline, setIsOffline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine === false : false
+  );
+  const [queuedActions, setQueuedActions] = useState([]);
+  const [isSyncingQueue, setIsSyncingQueue] = useState(false);
 
   const loadJobs = useCallback(async (phlebId) => {
     if (!phlebId) return;
@@ -121,6 +135,53 @@ export default function PhlebotomistPortalPage() {
       setIsLoadingProfile(false);
     }
   }, [user, loadJobs]);
+
+  const refreshOfflineQueue = useCallback(async () => {
+    try {
+      setQueuedActions(await listQueuedActions());
+    } catch {
+      // Ignore IndexedDB unavailability
+    }
+  }, []);
+
+  const syncOfflineQueue = useCallback(async () => {
+    if (!profile?.id) return;
+    setIsSyncingQueue(true);
+    try {
+      const result = await replayOfflineQueue(async (item) => {
+        if (item.type === 'TRANSITION_JOB') {
+          await transitionCollectionJob(item.payload);
+        } else if (item.type === 'REGISTER_SAMPLE') {
+          await registerCollectedSample(item.payload);
+        }
+      });
+      setQueuedActions(result.remaining);
+      if (result.syncedCount > 0) {
+        toast.success(`Synced ${result.syncedCount} offline action(s).`);
+        await loadJobs(profile.id);
+      }
+      if (result.conflictCount > 0) {
+        toast.error(`${result.conflictCount} offline action(s) had conflicts and need review.`);
+      }
+    } finally {
+      setIsSyncingQueue(false);
+    }
+  }, [profile?.id, loadJobs]);
+
+  useEffect(() => {
+    refreshOfflineQueue();
+    const handleOnline = () => {
+      setIsOffline(false);
+      syncOfflineQueue();
+    };
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [refreshOfflineQueue, syncOfflineQueue]);
 
   useEffect(() => {
     if (!authLoading) {
@@ -278,7 +339,16 @@ export default function PhlebotomistPortalPage() {
       }
       await loadJobs(profile.id);
     } catch (err) {
-      toast.error(err?.message || 'Could not update job status.');
+      if (!action.requiresOtp && isLikelyNetworkError(err)) {
+        await enqueueOfflineAction({
+          type: 'TRANSITION_JOB',
+          payload: { jobId: job.id, newStatus: action.nextStatus }
+        });
+        await refreshOfflineQueue();
+        toast.success(`Offline: ${action.label} queued for sync.`);
+      } else {
+        toast.error(err?.message || 'Could not update job status.');
+      }
     } finally {
       setBusyJobId(null);
     }
@@ -306,7 +376,22 @@ export default function PhlebotomistPortalPage() {
       const updatedSamples = await fetchJobSamples(jobId);
       setSamplesByJob((prev) => ({ ...prev, [jobId]: updatedSamples }));
     } catch (err) {
-      toast.error(err?.message || 'Could not register sample barcode.');
+      if (isLikelyNetworkError(err)) {
+        await enqueueOfflineAction({
+          type: 'REGISTER_SAMPLE',
+          payload: {
+            collectionJobId: jobId,
+            barcode: form.barcode,
+            sampleType: form.sampleType,
+            tubeType: form.tubeType
+          }
+        });
+        await refreshOfflineQueue();
+        setSampleForms((prev) => ({ ...prev, [jobId]: { ...form, barcode: '' } }));
+        toast.success('Offline: Sample barcode queued for sync.');
+      } else {
+        toast.error(err?.message || 'Could not register sample barcode.');
+      }
     } finally {
       setSavingSampleJobId(null);
     }
@@ -525,6 +610,50 @@ export default function PhlebotomistPortalPage() {
 
       {/* Job Cards */}
       <div className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+        {/* Phase 8: Offline & Sync Queue Banner */}
+        {(isOffline || queuedActions.length > 0) && (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-amber-950">
+                {isOffline
+                  ? 'You are offline — permitted actions are queued safely on this device.'
+                  : `${queuedActions.length} queued offline action(s)`}
+              </span>
+              {!isOffline && queuedActions.some((item) => item.status === 'PENDING') && (
+                <button
+                  type="button"
+                  disabled={isSyncingQueue}
+                  onClick={syncOfflineQueue}
+                  className="px-3 py-1 rounded-lg bg-amber-900 text-white font-bold disabled:opacity-50"
+                >
+                  {isSyncingQueue ? 'Syncing...' : 'Sync Now'}
+                </button>
+              )}
+            </div>
+            {queuedActions
+              .filter((item) => item.status === 'CONFLICT')
+              .map((conflict) => (
+                <div
+                  key={conflict.id}
+                  className="bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-rose-900"
+                >
+                  <span>
+                    <strong>Sync Conflict ({conflict.type}):</strong> {conflict.conflictReason}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await removeQueuedAction(conflict.id);
+                      await refreshOfflineQueue();
+                    }}
+                    className="px-2 py-1 rounded bg-white border border-rose-200 font-semibold shrink-0"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              ))}
+          </div>
+        )}
         {displayedJobs.length === 0 ? (
           <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
             <ClipboardList className="w-8 h-8 text-slate-400 mx-auto" />
