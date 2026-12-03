@@ -14,6 +14,13 @@ import {
   fetchPatientCollectionTracking,
   getPatientJobStatusLabel
 } from '../services/patientTrackingService';
+import {
+  buildExternalMapUrl,
+  buildOsmEmbedUrl,
+  fetchPatientActiveTripLocation,
+  formatLocationAge,
+  isLocationStale
+} from '../services/gpsTrackingService';
 import { openWhatsApp } from '../utils/whatsapp';
 
 export default function OrderTrackingPage() {
@@ -26,6 +33,7 @@ export default function OrderTrackingPage() {
   const [trackingData, setTrackingData] = useState(null);
   const [logisticsTracking, setLogisticsTracking] = useState(null);
   const [collectionOtp, setCollectionOtp] = useState(null);
+  const [tripLocation, setTripLocation] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -141,6 +149,29 @@ export default function OrderTrackingPage() {
     ? logisticsTracking.collection_jobs[logisticsTracking.collection_jobs.length - 1]
     : null;
   const milestones = buildPatientMilestones(trackingData, latestJob);
+
+  // Phase 6: Poll live trip location ONLY while assigned phlebotomist is EN_ROUTE
+  useEffect(() => {
+    const orderId = trackingData?.id;
+    if (!orderId || !session?.user || latestJob?.status !== 'EN_ROUTE') {
+      setTripLocation(null);
+      return undefined;
+    }
+
+    let isMounted = true;
+    const loadTripLocation = async () => {
+      const loc = await fetchPatientActiveTripLocation(orderId);
+      if (isMounted) setTripLocation(loc);
+    };
+
+    loadTripLocation();
+    const intervalId = setInterval(loadTripLocation, 15000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
+  }, [trackingData?.id, session?.user, latestJob?.status]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
@@ -415,6 +446,66 @@ export default function OrderTrackingPage() {
                     </div>
                   )}
                 </div>
+
+                {/* Phase 6: Live Trip Map & Freshness Indicator (EN_ROUTE only) */}
+                {latestJob.status === 'EN_ROUTE' && (
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-extrabold text-slate-900 inline-flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-purple-700" />
+                        <span>Live Phlebotomist Trip Map</span>
+                      </span>
+                      {tripLocation?.location_available ? (
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                            tripLocation.is_stale || isLocationStale(tripLocation.recorded_at)
+                              ? 'bg-amber-100 text-amber-800'
+                              : 'bg-emerald-100 text-emerald-800'
+                          }`}
+                        >
+                          {tripLocation.is_stale || isLocationStale(tripLocation.recorded_at)
+                            ? `Stale location • ${formatLocationAge(tripLocation.recorded_at)}`
+                            : `Live • ${formatLocationAge(tripLocation.recorded_at)}`}
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">
+                          Waiting for GPS signal
+                        </span>
+                      )}
+                    </div>
+
+                    {tripLocation?.location_available && buildOsmEmbedUrl(tripLocation.latitude, tripLocation.longitude) ? (
+                      <div className="space-y-2">
+                        <iframe
+                          title="Phlebotomist Live Location"
+                          src={buildOsmEmbedUrl(tripLocation.latitude, tripLocation.longitude)}
+                          className="w-full h-48 rounded-xl border border-slate-200"
+                          loading="lazy"
+                        />
+                        <div className="flex items-center justify-between text-[11px] text-slate-600">
+                          <span>
+                            {tripLocation.accuracy_meters
+                              ? `GPS accuracy ±${Math.round(tripLocation.accuracy_meters)}m`
+                              : 'Active journey location'}
+                          </span>
+                          <a
+                            href={buildExternalMapUrl(tripLocation.latitude, tripLocation.longitude)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-bold text-purple-700 hover:underline"
+                          >
+                            <span>Open in Maps</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-xs text-slate-600">
+                        Live GPS coordinates will appear here as soon as the phlebotomist&apos;s device sends a location update.
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             ) : !session?.user ? (
               <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">

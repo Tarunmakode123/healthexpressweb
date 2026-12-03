@@ -34,6 +34,10 @@ import {
   updatePhlebotomistAvailability,
   verifyCollectionOtp
 } from '../services/phlebotomistService';
+import {
+  pushActiveJourneyLocation,
+  stopJourneyLocationSharing
+} from '../services/gpsTrackingService';
 
 export default function PhlebotomistPortalPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -60,6 +64,7 @@ export default function PhlebotomistPortalPage() {
 
   const [declineModalJob, setDeclineModalJob] = useState(null);
   const [declineReason, setDeclineReason] = useState('');
+  const [gpsStatus, setGpsStatus] = useState({ active: false, error: null, lastSentAt: null });
 
   const loadJobs = useCallback(async (phlebId) => {
     if (!phlebId) return;
@@ -136,6 +141,72 @@ export default function PhlebotomistPortalPage() {
   );
 
   const displayedJobs = activeTab === 'active' ? activeJobs : historyJobs;
+
+  const activeEnRouteJob = useMemo(
+    () => activeJobs.find((job) => job.status === 'EN_ROUTE') || null,
+    [activeJobs]
+  );
+
+  // Phase 6: Share live GPS only during an active EN_ROUTE journey while on duty
+  useEffect(() => {
+    if (!profile?.id || profile.availability_status === 'OFF_DUTY' || !activeEnRouteJob) {
+      setGpsStatus({ active: false, error: null, lastSentAt: null });
+      if (profile?.id) {
+        stopJourneyLocationSharing().catch(() => {});
+      }
+      return undefined;
+    }
+
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGpsStatus({ active: false, error: 'GPS is not supported on this browser.', lastSentAt: null });
+      return undefined;
+    }
+
+    let lastSentMs = 0;
+    let isCancelled = false;
+
+    const sendCoords = async (coords) => {
+      const now = Date.now();
+      if (now - lastSentMs < 15000) return;
+      lastSentMs = now;
+      try {
+        await pushActiveJourneyLocation({
+          jobId: activeEnRouteJob.id,
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          accuracyMeters: coords.accuracy
+        });
+        if (!isCancelled) {
+          setGpsStatus({ active: true, error: null, lastSentAt: new Date().toISOString() });
+        }
+      } catch (err) {
+        if (!isCancelled) {
+          setGpsStatus({ active: false, error: err?.message || 'GPS sync paused', lastSentAt: null });
+        }
+      }
+    };
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        sendCoords(pos.coords);
+      },
+      () => {
+        if (!isCancelled) {
+          setGpsStatus({
+            active: false,
+            error: 'Location permission denied. Enable GPS to share live ETA.',
+            lastSentAt: null
+          });
+        }
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
+    );
+
+    return () => {
+      isCancelled = true;
+      navigator.geolocation.clearWatch(watchId);
+    };
+  }, [profile?.id, profile?.availability_status, activeEnRouteJob?.id]);
 
   const handleAvailabilityChange = async (newStatus) => {
     if (!profile || profile.availability_status === newStatus) return;
@@ -556,6 +627,30 @@ export default function PhlebotomistPortalPage() {
                   <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
                     <span className="font-bold">Instructions:</span> {job.special_instructions}
                   </p>
+                )}
+
+                {job.status === 'EN_ROUTE' && (
+                  <div
+                    className={`text-xs rounded-xl px-3 py-2 border flex items-center justify-between ${
+                      gpsStatus.active
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                        : 'bg-amber-50 border-amber-200 text-amber-800'
+                    }`}
+                  >
+                    <span className="font-semibold">
+                      {gpsStatus.active
+                        ? 'Live GPS sharing active for this trip'
+                        : gpsStatus.error || 'Waiting for GPS signal...'}
+                    </span>
+                    {gpsStatus.lastSentAt && (
+                      <span className="text-[11px] font-mono">
+                        {new Date(gpsStatus.lastSentAt).toLocaleTimeString('en-IN', {
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })}
+                      </span>
+                    )}
+                  </div>
                 )}
 
                 {/* Field Action Controls */}

@@ -9,6 +9,7 @@ import PhlebotomistManagement from '../../components/admin/PhlebotomistManagemen
 import AssignmentModal from '../../components/admin/AssignmentModal';
 import ReassignmentModal from '../../components/admin/ReassignmentModal';
 import JobDetailsModal from '../../components/admin/JobDetailsModal';
+import FleetMapPanel from '../../components/admin/FleetMapPanel';
 import { useAuth } from '../../context/AuthContext';
 
 // Simple guard – assumes useAuth provides user and role information
@@ -48,6 +49,7 @@ const DispatchDashboard: React.FC = () => {
         <UnassignedJobs onAssign={openAssignment} onReassign={openReassignment} />
         <PhlebotomistManagement />
       </div>
+      <FleetMapPanel />
 
       {/* Modals */}
       {showAssignment && selectedJob && (
