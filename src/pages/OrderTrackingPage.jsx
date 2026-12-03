@@ -1,20 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { 
-  CheckCircle2, Clock, MapPin, Calendar, FileText, Download, 
-  ExternalLink, MessageSquare, Phone, ShieldCheck, AlertCircle, 
-  RefreshCw, Search, ArrowLeft, Truck, Package, Activity, User, Share2
+import {
+  CheckCircle2, Clock, MapPin, Calendar, FileText, Download,
+  ExternalLink, MessageSquare, Phone, ShieldCheck, AlertCircle,
+  RefreshCw, Search, ArrowLeft, Truck, Package, Activity, User, Share2, KeyRound
 } from 'lucide-react';
 import { fetchOrderTrackingDetails } from '../services/adminService';
+import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
+import {
+  buildPatientMilestones,
+  fetchPatientCollectionOtp,
+  fetchPatientCollectionTracking,
+  getPatientJobStatusLabel
+} from '../services/patientTrackingService';
 import { openWhatsApp } from '../utils/whatsapp';
 
 export default function OrderTrackingPage() {
   const { orderCode: routeOrderCode } = useParams();
   const navigate = useNavigate();
+  const { session } = useAuth();
 
   const [orderCodeInput, setOrderCodeInput] = useState(routeOrderCode || '');
   const [activeOrderCode, setActiveOrderCode] = useState(routeOrderCode || '');
   const [trackingData, setTrackingData] = useState(null);
+  const [logisticsTracking, setLogisticsTracking] = useState(null);
+  const [collectionOtp, setCollectionOtp] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -61,80 +72,61 @@ export default function OrderTrackingPage() {
     };
   }, [activeOrderCode]);
 
+  // Load authenticated Phase 5 collection job & OTP details + subscribe to Realtime updates
+  useEffect(() => {
+    const orderId = trackingData?.id;
+    if (!orderId || !session?.user) {
+      setLogisticsTracking(null);
+      setCollectionOtp(null);
+      return undefined;
+    }
+
+    let isMounted = true;
+    const loadLogistics = async () => {
+      const [logistics, otp] = await Promise.all([
+        fetchPatientCollectionTracking(orderId),
+        fetchPatientCollectionOtp(orderId)
+      ]);
+      if (!isMounted) return;
+      setLogisticsTracking(logistics);
+      setCollectionOtp(otp);
+    };
+
+    loadLogistics();
+
+    if (!supabase) {
+      return () => {
+        isMounted = false;
+      };
+    }
+
+    const channel = supabase
+      .channel(`patient-track-${orderId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'collection_jobs',
+          filter: `order_id=eq.${orderId}`
+        },
+        () => {
+          loadLogistics();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      isMounted = false;
+      supabase.removeChannel(channel);
+    };
+  }, [trackingData?.id, session?.user]);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (!orderCodeInput.trim()) return;
     const cleaned = orderCodeInput.trim().toUpperCase();
     navigate(`/track/${cleaned}`);
-  };
-
-  // Determine milestone stages
-  const getMilestones = (order) => {
-    if (!order) return [];
-
-    const status = (order.order_status || 'PENDING').toUpperCase();
-    const hasReport = Boolean(order.report_url);
-
-    // Milestones definitions
-    // Stage 1: Order Confirmed
-    // Stage 2: Phlebotomist Assigned
-    // Stage 3: Sample Collected
-    // Stage 4: Lab Processing
-    // Stage 5: Report Ready
-
-    let currentStep = 1;
-    if (hasReport || status === 'COMPLETED') {
-      currentStep = 5;
-    } else if (status === 'PROCESSING' || status === 'IN_LAB') {
-      currentStep = 4;
-    } else if (status === 'COLLECTED' || status === 'EN_ROUTE_TO_LAB') {
-      currentStep = 3;
-    } else if (status === 'ASSIGNED' || status === 'EN_ROUTE' || status === 'CONFIRMED') {
-      currentStep = 2;
-    }
-
-    return [
-      {
-        id: 1,
-        title: 'Booking Confirmed',
-        desc: 'Order received & scheduled in slot',
-        time: order.created_at ? new Date(order.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }) : 'Confirmed',
-        completed: currentStep >= 1,
-        active: currentStep === 1
-      },
-      {
-        id: 2,
-        title: 'Phlebotomist Assigned',
-        desc: 'Vaccinated specialist with sterile kit',
-        time: currentStep >= 2 ? 'Assigned' : 'Scheduled',
-        completed: currentStep >= 2,
-        active: currentStep === 2
-      },
-      {
-        id: 3,
-        title: 'Home Sample Collection',
-        desc: 'Vacutainer barcoded & cold-chain sealed',
-        time: currentStep >= 3 ? 'Completed' : 'Pending visit',
-        completed: currentStep >= 3,
-        active: currentStep === 3
-      },
-      {
-        id: 4,
-        title: 'Lab Analysis',
-        desc: 'NABL-accredited diagnostic analysis',
-        time: currentStep >= 4 ? 'Under Processing' : 'Pending sample',
-        completed: currentStep >= 4,
-        active: currentStep === 4
-      },
-      {
-        id: 5,
-        title: 'Diagnostic Report Ready',
-        desc: 'Digital report verified by pathologist',
-        time: hasReport ? 'Ready to Download' : 'Within 6-24 hrs',
-        completed: currentStep >= 5,
-        active: currentStep === 5
-      }
-    ];
   };
 
   const handleShareLink = () => {
@@ -145,7 +137,10 @@ export default function OrderTrackingPage() {
     }
   };
 
-  const milestones = getMilestones(trackingData);
+  const latestJob = logisticsTracking?.collection_jobs?.length
+    ? logisticsTracking.collection_jobs[logisticsTracking.collection_jobs.length - 1]
+    : null;
+  const milestones = buildPatientMilestones(trackingData, latestJob);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
@@ -357,6 +352,86 @@ export default function OrderTrackingPage() {
                 </div>
               )}
             </div>
+
+            {/* LIVE PHLEBOTOMIST & COLLECTION OTP CARD (PHASE 5) */}
+            {latestJob ? (
+              <div className="bg-white rounded-3xl p-5 shadow-lg border border-purple-100 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-900">
+                    <Truck className="w-4 h-4 text-purple-700" />
+                    <span>Live Home Collection Visit ({latestJob.job_code})</span>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-bold self-start sm:self-auto">
+                    {getPatientJobStatusLabel(latestJob.status)}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1.5 text-xs">
+                    <span className="font-extrabold text-slate-900 block">Assigned Phlebotomist</span>
+                    {latestJob.phlebotomist ? (
+                      <>
+                        <p className="text-sm font-black text-purple-950">{latestJob.phlebotomist.display_name}</p>
+                        <p className="text-slate-600">
+                          {latestJob.phlebotomist.vehicle_type?.replace('_', ' ') || 'Field Specialist'}
+                          {latestJob.phlebotomist.vehicle_number ? ` • ${latestJob.phlebotomist.vehicle_number}` : ''}
+                        </p>
+                        {latestJob.phlebotomist.phone && (
+                          <a
+                            href={`tel:${latestJob.phlebotomist.phone}`}
+                            className="inline-flex items-center gap-1.5 text-purple-700 font-bold hover:underline pt-1"
+                          >
+                            <Phone className="w-3.5 h-3.5" />
+                            <span>Call Phlebotomist</span>
+                          </a>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-slate-600">
+                        Dispatch team is assigning a certified phlebotomist for your slot.
+                      </p>
+                    )}
+                  </div>
+
+                  {collectionOtp?.otp_code ? (
+                    <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-1.5 text-xs">
+                      <span className="font-extrabold text-purple-950 flex items-center gap-1.5">
+                        <KeyRound className="w-4 h-4 text-purple-700" />
+                        <span>Collection Verification OTP</span>
+                      </span>
+                      <div className="text-2xl font-black tracking-[0.25em] text-purple-900 font-mono">
+                        {collectionOtp.otp_code}
+                      </div>
+                      <p className="text-[11px] text-purple-800">
+                        Share this OTP with your phlebotomist when they arrive to start sample collection.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1 text-xs flex flex-col justify-center">
+                      <span className="font-extrabold text-slate-900">Collection Verification</span>
+                      <p className="text-slate-600">
+                        Your one-time collection OTP appears here while your phlebotomist is on the way or at your doorstep.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : !session?.user ? (
+              <div className="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2.5 text-slate-700">
+                  <KeyRound className="w-4 h-4 text-purple-700 shrink-0" />
+                  <span>
+                    Sign in with your registered mobile number to view your assigned phlebotomist and live collection OTP.
+                  </span>
+                </div>
+                <Link
+                  to={`/auth?redirect=${encodeURIComponent(`/track/${trackingData.order_code}`)}`}
+                  className="px-4 py-2 rounded-xl bg-purple-700 text-white font-bold shrink-0 hover:bg-purple-800"
+                >
+                  Sign In
+                </Link>
+              </div>
+            ) : null}
 
             {/* DETAILS 2-COLUMN GRID */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
