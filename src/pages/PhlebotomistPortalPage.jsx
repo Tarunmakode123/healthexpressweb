@@ -38,6 +38,13 @@ import {
   pushActiveJourneyLocation,
   stopJourneyLocationSharing
 } from '../services/gpsTrackingService';
+import {
+  SAMPLE_TUBE_TYPES,
+  SAMPLE_TYPES,
+  fetchJobSamples,
+  getSampleStatusMeta,
+  registerCollectedSample
+} from '../services/sampleLogisticsService';
 
 export default function PhlebotomistPortalPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -66,12 +73,26 @@ export default function PhlebotomistPortalPage() {
   const [declineReason, setDeclineReason] = useState('');
   const [gpsStatus, setGpsStatus] = useState({ active: false, error: null, lastSentAt: null });
 
+  // Phase 7: Sample barcode capture per job
+  const [samplesByJob, setSamplesByJob] = useState({});
+  const [sampleForms, setSampleForms] = useState({});
+  const [savingSampleJobId, setSavingSampleJobId] = useState(null);
+
   const loadJobs = useCallback(async (phlebId) => {
     if (!phlebId) return;
     setIsLoadingJobs(true);
     try {
       const data = await getAssignedCollectionJobs(phlebId);
       setJobs(data);
+      const sampleTargets = data.filter((job) =>
+        ['IN_PROGRESS', 'SAMPLE_COLLECTED', 'HANDED_OVER', 'COMPLETED'].includes(job.status)
+      );
+      if (sampleTargets.length > 0) {
+        const entries = await Promise.all(
+          sampleTargets.map(async (job) => [job.id, await fetchJobSamples(job.id)])
+        );
+        setSamplesByJob(Object.fromEntries(entries));
+      }
     } catch (err) {
       toast.error(err?.message || 'Could not load assigned jobs.');
     } finally {
@@ -260,6 +281,34 @@ export default function PhlebotomistPortalPage() {
       toast.error(err?.message || 'Could not update job status.');
     } finally {
       setBusyJobId(null);
+    }
+  };
+
+  const handleRegisterSample = async (jobId) => {
+    const form = sampleForms[jobId] || {
+      barcode: '',
+      sampleType: SAMPLE_TYPES[0].value,
+      tubeType: SAMPLE_TUBE_TYPES[0].value
+    };
+    setSavingSampleJobId(jobId);
+    try {
+      await registerCollectedSample({
+        collectionJobId: jobId,
+        barcode: form.barcode,
+        sampleType: form.sampleType,
+        tubeType: form.tubeType
+      });
+      toast.success('Sample barcode recorded.');
+      setSampleForms((prev) => ({
+        ...prev,
+        [jobId]: { ...form, barcode: '' }
+      }));
+      const updatedSamples = await fetchJobSamples(jobId);
+      setSamplesByJob((prev) => ({ ...prev, [jobId]: updatedSamples }));
+    } catch (err) {
+      toast.error(err?.message || 'Could not register sample barcode.');
+    } finally {
+      setSavingSampleJobId(null);
     }
   };
 
@@ -649,6 +698,93 @@ export default function PhlebotomistPortalPage() {
                           minute: '2-digit'
                         })}
                       </span>
+                    )}
+                  </div>
+                )}
+
+                {/* Phase 7: Sample Barcode Capture & List */}
+                {['IN_PROGRESS', 'SAMPLE_COLLECTED', 'HANDED_OVER', 'COMPLETED'].includes(job.status) && (
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-slate-800 uppercase tracking-wider text-[11px]">
+                        Barcoded Samples ({(samplesByJob[job.id] || []).length})
+                      </span>
+                    </div>
+
+                    {(samplesByJob[job.id] || []).length > 0 && (
+                      <ul className="space-y-1.5">
+                        {(samplesByJob[job.id] || []).map((sample) => {
+                          const sMeta = getSampleStatusMeta(sample.status);
+                          return (
+                            <li
+                              key={sample.id}
+                              className="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2"
+                            >
+                              <div>
+                                <span className="font-mono font-bold text-slate-900">
+                                  {sample.barcode || 'NO-BARCODE'}
+                                </span>
+                                <span className="text-slate-600 ml-2">
+                                  {sample.sample_type}
+                                  {sample.tube_type ? ` • ${sample.tube_type}` : ''}
+                                </span>
+                              </div>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${sMeta.badge}`}>
+                                {sMeta.label}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+
+                    {['IN_PROGRESS', 'SAMPLE_COLLECTED'].includes(job.status) && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+                        <input
+                          type="text"
+                          placeholder="Scan / enter barcode"
+                          value={(sampleForms[job.id]?.barcode) || ''}
+                          onChange={(e) =>
+                            setSampleForms((prev) => ({
+                              ...prev,
+                              [job.id]: {
+                                sampleType: prev[job.id]?.sampleType || SAMPLE_TYPES[0].value,
+                                tubeType: prev[job.id]?.tubeType || SAMPLE_TUBE_TYPES[0].value,
+                                barcode: e.target.value.toUpperCase()
+                              }
+                            }))
+                          }
+                          className="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono font-semibold"
+                        />
+                        <select
+                          value={(sampleForms[job.id]?.tubeType) || SAMPLE_TUBE_TYPES[0].value}
+                          onChange={(e) =>
+                            setSampleForms((prev) => ({
+                              ...prev,
+                              [job.id]: {
+                                barcode: prev[job.id]?.barcode || '',
+                                sampleType: prev[job.id]?.sampleType || SAMPLE_TYPES[0].value,
+                                tubeType: e.target.value
+                              }
+                            }))
+                          }
+                          className="bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs"
+                        >
+                          {SAMPLE_TUBE_TYPES.map((t) => (
+                            <option key={t.value} value={t.value}>
+                              {t.label}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={savingSampleJobId === job.id}
+                          onClick={() => handleRegisterSample(job.id)}
+                          className="py-1.5 px-3 rounded-lg bg-teal-700 text-white font-bold hover:bg-teal-800 disabled:opacity-50"
+                        >
+                          {savingSampleJobId === job.id ? 'Saving...' : 'Add Sample'}
+                        </button>
+                      </div>
                     )}
                   </div>
                 )}

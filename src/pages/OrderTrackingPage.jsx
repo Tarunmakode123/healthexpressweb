@@ -21,6 +21,10 @@ import {
   formatLocationAge,
   isLocationStale
 } from '../services/gpsTrackingService';
+import {
+  fetchPatientOrderSamples,
+  getSampleStatusMeta
+} from '../services/sampleLogisticsService';
 import { openWhatsApp } from '../utils/whatsapp';
 
 export default function OrderTrackingPage() {
@@ -34,6 +38,7 @@ export default function OrderTrackingPage() {
   const [logisticsTracking, setLogisticsTracking] = useState(null);
   const [collectionOtp, setCollectionOtp] = useState(null);
   const [tripLocation, setTripLocation] = useState(null);
+  const [orderSamples, setOrderSamples] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -86,18 +91,21 @@ export default function OrderTrackingPage() {
     if (!orderId || !session?.user) {
       setLogisticsTracking(null);
       setCollectionOtp(null);
+      setOrderSamples([]);
       return undefined;
     }
 
     let isMounted = true;
     const loadLogistics = async () => {
-      const [logistics, otp] = await Promise.all([
+      const [logistics, otp, samples] = await Promise.all([
         fetchPatientCollectionTracking(orderId),
-        fetchPatientCollectionOtp(orderId)
+        fetchPatientCollectionOtp(orderId),
+        fetchPatientOrderSamples(orderId)
       ]);
       if (!isMounted) return;
       setLogisticsTracking(logistics);
       setCollectionOtp(otp);
+      setOrderSamples(samples);
     };
 
     loadLogistics();
@@ -504,6 +512,44 @@ export default function OrderTrackingPage() {
                         Live GPS coordinates will appear here as soon as the phlebotomist&apos;s device sends a location update.
                       </p>
                     )}
+                  </div>
+                )}
+
+                {/* Phase 7: Individual Barcoded Sample Statuses */}
+                {orderSamples.length > 0 && (
+                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+                    <span className="font-extrabold text-slate-900 block">
+                      Collected Samples ({orderSamples.length})
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {orderSamples.map((sample) => {
+                        const sMeta = getSampleStatusMeta(sample.status);
+                        return (
+                          <div
+                            key={sample.id}
+                            className="bg-white rounded-xl border border-slate-200 p-2.5 flex items-center justify-between gap-2"
+                          >
+                            <div>
+                              <div className="font-mono font-bold text-slate-900">
+                                {sample.barcode || 'Pending Barcode'}
+                              </div>
+                              <div className="text-[11px] text-slate-600">
+                                {sample.sample_type}
+                                {sample.tube_type ? ` • ${sample.tube_type}` : ''}
+                              </div>
+                              {sample.rejection_reason && (
+                                <div className="text-[11px] text-rose-700 font-semibold mt-0.5">
+                                  Note: {sample.rejection_reason}
+                                </div>
+                              )}
+                            </div>
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${sMeta.badge}`}>
+                              {sMeta.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
               </div>
