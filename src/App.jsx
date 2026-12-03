@@ -36,6 +36,7 @@ import GenericDashboardPage from './pages/GenericDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import DispatchDashboard from './pages/admin/Dispatch';
 import OrderTrackingPage from './pages/OrderTrackingPage';
+import PhlebotomistPortalPage from './pages/PhlebotomistPortalPage';
 
 // Protected Route Component for Authenticated User Session
 function ProtectedRoute({ children }) {
@@ -172,7 +173,8 @@ function MainLayout() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isDashboardRoute = location.pathname.startsWith('/dashboard');
-  const isStandaloneApp = isAdminRoute || isDashboardRoute;
+  const isPhlebotomistRoute = location.pathname.startsWith('/phlebotomist');
+  const isStandaloneApp = isAdminRoute || isDashboardRoute || isPhlebotomistRoute;
 
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isCalcModalOpen, setIsCalcModalOpen] = useState(false);
@@ -254,6 +256,7 @@ function MainLayout() {
             <Route path="/track/:orderCode" element={<OrderTrackingPage />} />
             <Route path="/account" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<ProtectedRoute><GenericDashboardPage /></ProtectedRoute>} />
+            <Route path="/phlebotomist" element={<PhlebotomistPortalPage />} />
             <Route path="/admin/dispatch" element={<DispatchDashboard />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/*" element={<AdminDashboardPage />} />

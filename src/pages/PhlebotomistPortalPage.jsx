@@ -1,0 +1,749 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  KeyRound,
+  MapPin,
+  Navigation,
+  Phone,
+  RefreshCw,
+  ShieldAlert,
+  TestTube2,
+  UserCheck
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
+import {
+  ACTIVE_JOB_STATUSES,
+  PHLEBOTOMIST_AVAILABILITY,
+  PHLEBOTOMIST_ISSUE_TYPES,
+  buildNavigationUrl,
+  getAssignedCollectionJobs,
+  getJobStatusMeta,
+  getNextPhlebotomistAction,
+  getOptionalCoordinates,
+  getPhlebotomistProfile,
+  reportPhlebotomistIssue,
+  transitionCollectionJob,
+  updatePhlebotomistAvailability,
+  verifyCollectionOtp
+} from '../services/phlebotomistService';
+
+export default function PhlebotomistPortalPage() {
+  const { user, isLoading: authLoading } = useAuth();
+  const navigate = useNavigate();
+
+  const [profile, setProfile] = useState(null);
+  const [profileError, setProfileError] = useState(null);
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
+  const [jobs, setJobs] = useState([]);
+  const [isLoadingJobs, setIsLoadingJobs] = useState(false);
+  const [activeTab, setActiveTab] = useState('active');
+  const [isUpdatingDuty, setIsUpdatingDuty] = useState(false);
+  const [busyJobId, setBusyJobId] = useState(null);
+
+  // OTP verification state per job
+  const [otpInputs, setOtpInputs] = useState({});
+
+  // Issue / Decline / Fail modal state
+  const [issueModalJob, setIssueModalJob] = useState(null);
+  const [issueType, setIssueType] = useState('PATIENT_UNAVAILABLE');
+  const [issueDescription, setIssueDescription] = useState('');
+  const [markJobFailed, setMarkJobFailed] = useState(false);
+  const [isSubmittingIssue, setIsSubmittingIssue] = useState(false);
+
+  const [declineModalJob, setDeclineModalJob] = useState(null);
+  const [declineReason, setDeclineReason] = useState('');
+
+  const loadJobs = useCallback(async (phlebId) => {
+    if (!phlebId) return;
+    setIsLoadingJobs(true);
+    try {
+      const data = await getAssignedCollectionJobs(phlebId);
+      setJobs(data);
+    } catch (err) {
+      toast.error(err?.message || 'Could not load assigned jobs.');
+    } finally {
+      setIsLoadingJobs(false);
+    }
+  }, []);
+
+  const loadProfileAndJobs = useCallback(async () => {
+    if (!user) {
+      setProfile(null);
+      setProfileError(null);
+      setIsLoadingProfile(false);
+      return;
+    }
+
+    setIsLoadingProfile(true);
+    setProfileError(null);
+    try {
+      const prof = await getPhlebotomistProfile();
+      setProfile(prof);
+      await loadJobs(prof.id);
+    } catch (err) {
+      setProfile(null);
+      setProfileError(err?.message || 'Phlebotomist access required.');
+    } finally {
+      setIsLoadingProfile(false);
+    }
+  }, [user, loadJobs]);
+
+  useEffect(() => {
+    if (!authLoading) {
+      loadProfileAndJobs();
+    }
+  }, [authLoading, loadProfileAndJobs]);
+
+  useEffect(() => {
+    if (!supabase || !profile?.id) return undefined;
+    const channel = supabase
+      .channel(`phleb-jobs-${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'collection_jobs',
+          filter: `phlebotomist_id=eq.${profile.id}`
+        },
+        () => {
+          loadJobs(profile.id);
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [profile?.id, loadJobs]);
+
+  const activeJobs = useMemo(
+    () => jobs.filter((job) => ACTIVE_JOB_STATUSES.has(job.status)),
+    [jobs]
+  );
+
+  const historyJobs = useMemo(
+    () => jobs.filter((job) => !ACTIVE_JOB_STATUSES.has(job.status)),
+    [jobs]
+  );
+
+  const displayedJobs = activeTab === 'active' ? activeJobs : historyJobs;
+
+  const handleAvailabilityChange = async (newStatus) => {
+    if (!profile || profile.availability_status === newStatus) return;
+    setIsUpdatingDuty(true);
+    try {
+      const updated = await updatePhlebotomistAvailability(newStatus);
+      setProfile((prev) => ({ ...prev, availability_status: updated.availability_status }));
+      toast.success(`Duty status updated to ${newStatus.replace('_', ' ')}`);
+    } catch (err) {
+      toast.error(err?.message || 'Could not update duty status.');
+    } finally {
+      setIsUpdatingDuty(false);
+    }
+  };
+
+  const handleAdvanceJob = async (job) => {
+    const action = getNextPhlebotomistAction(job.status);
+    if (!action) return;
+
+    setBusyJobId(job.id);
+    try {
+      if (action.requiresOtp) {
+        const otpCode = (otpInputs[job.id] || '').trim();
+        if (!/^\d{4,8}$/.test(otpCode)) {
+          toast.error('Enter the patient collection OTP before starting collection.');
+          setBusyJobId(null);
+          return;
+        }
+        const verified = await verifyCollectionOtp(job.id, otpCode);
+        if (!verified) {
+          toast.error('Invalid or expired collection OTP.');
+          setBusyJobId(null);
+          return;
+        }
+      }
+
+      const coords = await getOptionalCoordinates();
+      await transitionCollectionJob({
+        jobId: job.id,
+        newStatus: action.nextStatus,
+        latitude: coords.latitude,
+        longitude: coords.longitude
+      });
+
+      toast.success(`Job ${job.job_code} moved to ${action.nextStatus.replace('_', ' ')}`);
+      if (action.requiresOtp) {
+        setOtpInputs((prev) => ({ ...prev, [job.id]: '' }));
+      }
+      await loadJobs(profile.id);
+    } catch (err) {
+      toast.error(err?.message || 'Could not update job status.');
+    } finally {
+      setBusyJobId(null);
+    }
+  };
+
+  const handleDeclineSubmit = async (e) => {
+    e.preventDefault();
+    if (!declineModalJob) return;
+    const remarks = declineReason.trim();
+    if (remarks.length < 5) {
+      toast.error('Please enter a short reason (at least 5 characters).');
+      return;
+    }
+
+    setBusyJobId(declineModalJob.id);
+    try {
+      await transitionCollectionJob({
+        jobId: declineModalJob.id,
+        newStatus: 'PENDING_ASSIGNMENT',
+        remarks
+      });
+      toast.success(`Job ${declineModalJob.job_code} returned to dispatch queue.`);
+      setDeclineModalJob(null);
+      setDeclineReason('');
+      await loadJobs(profile.id);
+    } catch (err) {
+      toast.error(err?.message || 'Could not return job to queue.');
+    } finally {
+      setBusyJobId(null);
+    }
+  };
+
+  const handleIssueSubmit = async (e) => {
+    e.preventDefault();
+    if (!issueModalJob || !user) return;
+    const trimmed = issueDescription.trim();
+    if (trimmed.length < 5) {
+      toast.error('Please describe the issue (minimum 5 characters).');
+      return;
+    }
+
+    setIsSubmittingIssue(true);
+    try {
+      await reportPhlebotomistIssue({
+        jobId: issueModalJob.id,
+        userId: user.id,
+        issueType,
+        description: trimmed
+      });
+
+      if (markJobFailed) {
+        const coords = await getOptionalCoordinates();
+        await transitionCollectionJob({
+          jobId: issueModalJob.id,
+          newStatus: 'FAILED',
+          remarks: `${issueType}: ${trimmed}`,
+          latitude: coords.latitude,
+          longitude: coords.longitude
+        });
+      }
+
+      toast.success(markJobFailed ? 'Issue logged and visit marked failed.' : 'Issue reported to operations.');
+      setIssueModalJob(null);
+      setIssueDescription('');
+      setMarkJobFailed(false);
+      await loadJobs(profile.id);
+    } catch (err) {
+      toast.error(err?.message || 'Could not submit issue.');
+    } finally {
+      setIsSubmittingIssue(false);
+    }
+  };
+
+  if (authLoading || isLoadingProfile) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+        <div className="flex flex-col items-center gap-3 text-slate-600">
+          <div className="w-8 h-8 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm font-medium">Loading Phlebotomist Workspace...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mx-auto">
+            <UserCheck className="w-6 h-6" />
+          </div>
+          <h1 className="text-xl font-bold text-slate-900">Phlebotomist Partner Portal</h1>
+          <p className="text-sm text-slate-600">
+            Sign in with your registered staff mobile number to view your assigned sample collections.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/auth?redirect=/phlebotomist')}
+            className="w-full py-3 rounded-xl bg-purple-700 text-white font-semibold hover:bg-purple-800 transition"
+          >
+            Sign In to Continue
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (profileError || !profile) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-rose-200 shadow-sm p-6 text-center space-y-4">
+          <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-6 h-6" />
+          </div>
+          <h1 className="text-xl font-bold text-slate-900">Phlebotomist Access Required</h1>
+          <p className="text-sm text-slate-600">
+            {profileError || 'Your account is not linked to an active phlebotomist profile.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition"
+          >
+            Back to Home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const currentDutyMeta =
+    PHLEBOTOMIST_AVAILABILITY.find((item) => item.value === profile.availability_status) ||
+    PHLEBOTOMIST_AVAILABILITY[0];
+
+  return (
+    <div className="min-h-screen bg-slate-50 pb-12">
+      {/* Top Partner Header */}
+      <div className="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div className="max-w-3xl mx-auto px-4 py-4 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-700">
+                Partner Workspace
+              </p>
+              <h1 className="text-lg font-extrabold text-slate-900">{profile.full_name}</h1>
+              <p className="text-xs text-slate-500">
+                {profile.active_city}
+                {profile.vehicle_number ? ` • ${profile.vehicle_number}` : ''}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${currentDutyMeta.tone}`}>
+                {currentDutyMeta.label}
+              </span>
+              <button
+                type="button"
+                onClick={() => loadJobs(profile.id)}
+                disabled={isLoadingJobs}
+                aria-label="Refresh jobs"
+                className="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${isLoadingJobs ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+          </div>
+
+          {/* Duty Status Switcher */}
+          <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl">
+            {PHLEBOTOMIST_AVAILABILITY.map((item) => {
+              const isSelected = profile.availability_status === item.value;
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  disabled={isUpdatingDuty}
+                  onClick={() => handleAvailabilityChange(item.value)}
+                  className={`py-1.5 px-2 rounded-lg text-xs font-semibold transition ${
+                    isSelected
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Queue / History Tabs */}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('active')}
+              className={`flex-1 py-2 rounded-xl text-sm font-bold transition ${
+                activeTab === 'active'
+                  ? 'bg-purple-700 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              Active Queue ({activeJobs.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('history')}
+              className={`flex-1 py-2 rounded-xl text-sm font-bold transition ${
+                activeTab === 'history'
+                  ? 'bg-purple-700 text-white'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              }`}
+            >
+              Completed / History ({historyJobs.length})
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Job Cards */}
+      <div className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+        {displayedJobs.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+            <ClipboardList className="w-8 h-8 text-slate-400 mx-auto" />
+            <p className="text-sm font-semibold text-slate-700">
+              {activeTab === 'active' ? 'No active collection jobs assigned' : 'No completed or past jobs yet'}
+            </p>
+            <p className="text-xs text-slate-500">
+              {activeTab === 'active'
+                ? 'Keep your status Online to receive new sample collection assignments.'
+                : 'Completed handovers and past visits will appear here.'}
+            </p>
+          </div>
+        ) : (
+          displayedJobs.map((job) => {
+            const statusMeta = getJobStatusMeta(job.status);
+            const nextAction = getNextPhlebotomistAction(job.status);
+            const navUrl = buildNavigationUrl({
+              deliveryAddress: job.delivery_address,
+              landmark: job.landmark,
+              city: job.city,
+              pincode: job.pincode
+            });
+            const items = Array.isArray(job.items) ? job.items : [];
+            const isBusy = busyJobId === job.id;
+
+            return (
+              <div
+                key={job.id}
+                className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3"
+              >
+                {/* Card Header */}
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-extrabold text-slate-900">{job.job_code}</span>
+                      {job.order_code && (
+                        <span className="text-xs font-medium text-slate-500">({job.order_code})</span>
+                      )}
+                      {job.priority && job.priority !== 'NORMAL' && (
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                          {job.priority}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-slate-600 mt-1">
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="w-3.5 h-3.5 text-purple-600" />
+                        {job.scheduled_date}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-purple-600" />
+                        {job.scheduled_slot}
+                      </span>
+                    </div>
+                  </div>
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${statusMeta.badge}`}>
+                    {statusMeta.label}
+                  </span>
+                </div>
+
+                {/* Patient & Address */}
+                <div className="bg-slate-50 rounded-xl p-3 space-y-2 text-sm">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-slate-900">
+                      {job.customer_name || 'Assigned Patient'}
+                    </span>
+                    {job.customer_phone && (
+                      <a
+                        href={`tel:${job.customer_phone}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 hover:underline"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        Call Patient
+                      </a>
+                    )}
+                  </div>
+
+                  {job.delivery_address && (
+                    <div className="flex items-start justify-between gap-2 text-xs text-slate-600">
+                      <span className="inline-flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
+                        <span>
+                          {job.delivery_address}
+                          {job.landmark ? `, ${job.landmark}` : ''}
+                          {job.pincode ? ` - ${job.pincode}` : ''}
+                        </span>
+                      </span>
+                      {navUrl && (
+                        <a
+                          href={navUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-800 font-semibold shrink-0 hover:bg-slate-100"
+                        >
+                          <Navigation className="w-3.5 h-3.5 text-purple-700" />
+                          Navigate
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Approved Test Checklist */}
+                {items.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                      <TestTube2 className="w-3.5 h-3.5 text-purple-600" />
+                      Approved Tests ({items.length})
+                    </p>
+                    <ul className="space-y-1">
+                      {items.map((item, idx) => (
+                        <li
+                          key={item.id || item.service_code || idx}
+                          className="text-xs text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1.5 flex items-center justify-between"
+                        >
+                          <span className="font-medium">{item.name || item.service_name}</span>
+                          {item.quantity > 1 && (
+                            <span className="text-slate-500 font-semibold">×{item.quantity}</span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Payment & Clinical Instructions */}
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {job.payment_method && (
+                    <span
+                      className={`px-2.5 py-1 rounded-lg font-semibold ${
+                        job.payment_method === 'COD' && job.payment_status !== 'PAID'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                          : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      }`}
+                    >
+                      {job.payment_method === 'COD' && job.payment_status !== 'PAID'
+                        ? `Collect COD: ₹${Number(job.total_amount || 0).toFixed(0)}`
+                        : `Paid (${job.payment_method})`}
+                    </span>
+                  )}
+                  {job.is_recollection && (
+                    <span className="px-2.5 py-1 rounded-lg font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                      Recollection Visit
+                    </span>
+                  )}
+                </div>
+
+                {job.special_instructions && (
+                  <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    <span className="font-bold">Instructions:</span> {job.special_instructions}
+                  </p>
+                )}
+
+                {/* Field Action Controls */}
+                {nextAction && (
+                  <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                    {nextAction.requiresOtp && (
+                      <div className="flex items-center gap-2 bg-purple-50 border border-purple-200 rounded-xl p-2.5">
+                        <KeyRound className="w-4 h-4 text-purple-700 shrink-0" />
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={8}
+                          placeholder="Enter patient collection OTP"
+                          value={otpInputs[job.id] || ''}
+                          onChange={(e) =>
+                            setOtpInputs((prev) => ({ ...prev, [job.id]: e.target.value.replace(/\D/g, '') }))
+                          }
+                          className="w-full bg-white border border-purple-200 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleAdvanceJob(job)}
+                        className="flex-1 min-w-[180px] py-2.5 px-4 rounded-xl bg-purple-700 text-white text-sm font-bold hover:bg-purple-800 disabled:opacity-50 inline-flex items-center justify-center gap-2 transition"
+                      >
+                        <span>{isBusy ? 'Updating...' : nextAction.label}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+
+                      {nextAction.canDecline && (
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setDeclineModalJob(job)}
+                          className="py-2.5 px-3 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50"
+                        >
+                          Return to Queue
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => {
+                          setIssueModalJob(job);
+                          setMarkJobFailed(false);
+                        }}
+                        className="py-2.5 px-3 rounded-xl border border-rose-200 text-rose-700 text-xs font-semibold hover:bg-rose-50 inline-flex items-center gap-1"
+                      >
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        Report Issue
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {!nextAction && job.status === 'HANDED_OVER' && (
+                  <div className="pt-2 border-t border-slate-100 flex items-center gap-2 text-xs text-emerald-700 font-semibold">
+                    <CheckCircle2 className="w-4 h-4" />
+                    Sample handed over — awaiting laboratory receipt acknowledgement.
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Decline / Return Job Modal */}
+      {declineModalJob && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-4">
+          <form
+            onSubmit={handleDeclineSubmit}
+            className="w-full max-w-md bg-white rounded-2xl p-5 space-y-4 shadow-xl"
+          >
+            <h2 className="text-base font-extrabold text-slate-900">
+              Return {declineModalJob.job_code} to Dispatch Queue
+            </h2>
+            <textarea
+              rows={3}
+              required
+              placeholder="Explain why you cannot take this visit (e.g., distance or slot conflict)..."
+              value={declineReason}
+              onChange={(e) => setDeclineReason(e.target.value)}
+              className="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeclineModalJob(null);
+                  setDeclineReason('');
+                }}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={busyJobId === declineModalJob.id}
+                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold disabled:opacity-50"
+              >
+                Confirm Return
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Report Issue Modal */}
+      {issueModalJob && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-4">
+          <form
+            onSubmit={handleIssueSubmit}
+            className="w-full max-w-md bg-white rounded-2xl p-5 space-y-4 shadow-xl"
+          >
+            <h2 className="text-base font-extrabold text-slate-900">
+              Report Issue — {issueModalJob.job_code}
+            </h2>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">Issue Type</label>
+              <select
+                value={issueType}
+                onChange={(e) => setIssueType(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                {PHLEBOTOMIST_ISSUE_TYPES.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-bold text-slate-700">Details</label>
+              <textarea
+                rows={3}
+                required
+                placeholder="Describe what happened at the visit..."
+                value={issueDescription}
+                onChange={(e) => setIssueDescription(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+              />
+            </div>
+
+            {getNextPhlebotomistAction(issueModalJob.status)?.canFail && (
+              <label className="flex items-start gap-2 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={markJobFailed}
+                  onChange={(e) => setMarkJobFailed(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>
+                  Also mark this visit as <strong>FAILED</strong> (use only if collection cannot be completed today).
+                </span>
+              </label>
+            )}
+
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIssueModalJob(null);
+                  setIssueDescription('');
+                  setMarkJobFailed(false);
+                }}
+                className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmittingIssue}
+                className="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold disabled:opacity-50"
+              >
+                {isSubmittingIssue ? 'Submitting...' : 'Submit Report'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
