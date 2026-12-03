@@ -31,14 +31,15 @@ async function createRazorpayOrder({ amount, itemCount, promoCode, promoDiscount
       }
     })
   });
-  const result = await response.json();
+  const result = await response.json().catch(() => null);
 
-  if (!response.ok || !result.id?.startsWith('order_')) {
+  if (!response.ok || !result?.id?.startsWith('order_')) {
     const errorDetails = [
       `HTTP ${response.status}`,
       result?.error?.code,
       result?.error?.reason,
-      result?.error?.field
+      result?.error?.field,
+      result?.error?.description
     ].filter((value) => typeof value === 'string' && value).join(', ');
     throw new Error(`Razorpay order request failed (${errorDetails || 'invalid response'}).`);
   }

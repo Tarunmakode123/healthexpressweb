@@ -78,8 +78,8 @@ export function applyPaymentCors(req, res) {
 }
 
 export function getRazorpayCredentials() {
-  const keyId = getServerEnv('RAZORPAY_KEY_ID');
-  const keySecret = getServerEnv('RAZORPAY_KEY_SECRET');
+  const keyId = getServerEnv('RAZORPAY_KEY_ID')?.trim() || null;
+  const keySecret = getServerEnv('RAZORPAY_KEY_SECRET')?.trim() || null;
   if (!keyId || !keySecret || !/^rzp_(test|live)_/.test(keyId)) {
     throw new Error('Razorpay server credentials are not configured.');
   }

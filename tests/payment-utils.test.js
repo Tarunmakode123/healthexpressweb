@@ -6,6 +6,7 @@ import {
   createRazorpaySignature,
   ensureRazorpayPaymentCaptured,
   findOwnedPatientProfilesForPhone,
+  getRazorpayCredentials,
   isMatchingCapturedPayment
 } from '../src/server/payment-utils.js';
 import { validateCartTotal } from '../src/services/catalogPriceValidator.js';
@@ -195,4 +196,22 @@ test('server-side promo validation never accepts demo-only codes', async () => {
 
   assert.equal(result.valid, false);
   assert.equal(result.error_code, 'PROMO_NOT_FOUND');
+});
+
+test('getRazorpayCredentials trims accidental whitespace around secrets', () => {
+  const prevId = process.env.RAZORPAY_KEY_ID;
+  const prevSecret = process.env.RAZORPAY_KEY_SECRET;
+  process.env.RAZORPAY_KEY_ID = '  rzp_test_abc123 \n';
+  process.env.RAZORPAY_KEY_SECRET = ' secret_xyz \r\n';
+  try {
+    assert.deepEqual(getRazorpayCredentials(), {
+      keyId: 'rzp_test_abc123',
+      keySecret: 'secret_xyz'
+    });
+  } finally {
+    if (prevId === undefined) delete process.env.RAZORPAY_KEY_ID;
+    else process.env.RAZORPAY_KEY_ID = prevId;
+    if (prevSecret === undefined) delete process.env.RAZORPAY_KEY_SECRET;
+    else process.env.RAZORPAY_KEY_SECRET = prevSecret;
+  }
 });

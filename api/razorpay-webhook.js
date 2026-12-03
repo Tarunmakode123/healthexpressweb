@@ -50,7 +50,7 @@ export async function handleRazorpayWebhook(req, res) {
     return res.status(405).json({ error: 'Method Not Allowed' });
   }
 
-  const webhookSecret = getServerEnv('RAZORPAY_WEBHOOK_SECRET');
+  const webhookSecret = getServerEnv('RAZORPAY_WEBHOOK_SECRET')?.trim() || null;
   if (!webhookSecret) {
     console.error('Razorpay webhook secret is not configured.');
     return res.status(503).json({ error: 'Webhook processing is not configured.' });
