@@ -145,10 +145,18 @@ export async function createAdminPhlebotomist(payload) {
   });
 
   if (error) {
-    throw new Error(
-      error.message ||
-        'Could not reach admin-create-phlebotomist Edge Function. Ensure it is deployed in Supabase.'
-    );
+    let detailedMessage = error.message || 'Could not reach admin-create-phlebotomist Edge Function.';
+    try {
+      if (error.context && typeof error.context.json === 'function') {
+        const errBody = await error.context.json();
+        if (errBody?.error) {
+          detailedMessage = errBody.error;
+        }
+      }
+    } catch {
+      // Keep fallback message
+    }
+    throw new Error(detailedMessage);
   }
   if (data?.error) {
     throw new Error(data.error);
