@@ -3,12 +3,14 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Menu, X, MessageSquare, ArrowRight, Upload, User, LogOut, 
   ShoppingBag, ShieldAlert, MapPin, ChevronDown,
-  Package, FileText, Navigation, Loader2, AlertCircle, Phone 
+  Package, FileText, Navigation, Loader2, AlertCircle, Phone, Bell 
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import { HEALTH_MANAGER_PHONE, HEALTH_MANAGER_DISPLAY_PHONE } from '../../config/constants';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { fetchUserNotifications, subscribeUserNotifications } from '../../services/notificationService';
+import { unsubscribeChannel } from '../../services/realtimeService';
 import WaitlistModal from '../common/WaitlistModal';
 import LanguageSelector from '../common/LanguageSelector';
 
@@ -46,6 +48,7 @@ export default function Navbar({ onOpenUploadModal }) {
   const navigate = useNavigate();
   const { user, isLoggedIn, logout } = useAuth();
   const { itemCount, openCart } = useCart();
+  const [unreadNotifCount, setUnreadNotifCount] = useState(0);
 
   const isAdminUser = Boolean(
     user && (
@@ -54,6 +57,31 @@ export default function Navbar({ onOpenUploadModal }) {
       user.role === 'admin'
     )
   );
+
+  useEffect(() => {
+    if (!isLoggedIn || !user?.id || isAdminUser) {
+      setUnreadNotifCount(0);
+      return;
+    }
+
+    let isMounted = true;
+    const refreshCount = async () => {
+      try {
+        const { unreadCount } = await fetchUserNotifications(user.id);
+        if (isMounted) setUnreadNotifCount(unreadCount);
+      } catch {
+        // Silent fail so navbar stays clean if migration not yet applied
+      }
+    };
+
+    refreshCount();
+    const channel = subscribeUserNotifications(user.id, refreshCount);
+
+    return () => {
+      isMounted = false;
+      if (channel) unsubscribeChannel(channel);
+    };
+  }, [isLoggedIn, user?.id, isAdminUser]);
 
   const showCustomerAccount = isLoggedIn && !isAdminUser;
 
@@ -416,6 +444,23 @@ export default function Navbar({ onOpenUploadModal }) {
                 </Link>
               )}
 
+              {/* Notification Bell (Signed-in Users) */}
+              {isLoggedIn && !isAdminUser && (
+                <Link
+                  to="/dashboard?tab=notifications"
+                  className="relative p-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200/80 transition-all flex items-center justify-center"
+                  aria-label="Notifications"
+                  title="Notifications"
+                >
+                  <Bell className="w-4 h-4" />
+                  {unreadNotifCount > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-purple-950 text-[10px] font-black flex items-center justify-center border border-purple-900 shadow-2xs">
+                      {unreadNotifCount > 99 ? '99+' : unreadNotifCount}
+                    </span>
+                  )}
+                </Link>
+              )}
+
               {/* Cart Icon Button */}
               <button
                 onClick={openCart}
@@ -444,6 +489,21 @@ export default function Navbar({ onOpenUploadModal }) {
               >
                 <Phone className="w-4 h-4 text-purple-700" />
               </a>
+
+              {isLoggedIn && !isAdminUser && (
+                <Link
+                  to="/dashboard?tab=notifications"
+                  className="relative p-2.5 min-w-[40px] min-h-[40px] rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 flex items-center justify-center active:scale-95 transition-transform"
+                  aria-label="Notifications"
+                >
+                  <Bell className="w-4 h-4 text-purple-700" />
+                  {unreadNotifCount > 0 && (
+                    <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-purple-950 text-[10px] font-black flex items-center justify-center border border-purple-900 shadow-2xs">
+                      {unreadNotifCount > 99 ? '99+' : unreadNotifCount}
+                    </span>
+                  )}
+                </Link>
+              )}
 
               <button
                 onClick={openCart}

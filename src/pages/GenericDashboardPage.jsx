@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { 
   User, Phone, ShieldCheck, Calendar, FileText, ShoppingBag, 
   HelpCircle, LogOut, ArrowRight, Activity, PlusCircle, CheckCircle2,
   Clock, Coins, RefreshCw, MessageSquare, ExternalLink, Filter, ChevronDown,
   Sparkles, CreditCard, Eye, Calculator, Globe, Hospital, Compass, ChevronRight, Settings,
   Zap, ArrowUpRight, Check, AlertCircle, Folder, UploadCloud, Download, Share2, Search,
-  FileCheck, X, HardDrive, Headphones, PhoneCall, Stethoscope, Shield, Bookmark, Gift, Trash2, MapPin
+  FileCheck, X, HardDrive, Headphones, PhoneCall, Stethoscope, Shield, Bookmark, Gift, Trash2, MapPin, Bell
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
@@ -15,9 +15,17 @@ import { classifyMemberActivity } from '../services/memberActivityClassifier';
 import { validatePrescriptionFile } from '../services/prescriptionService';
 import { fetchWalletSettings, DEFAULT_WALLET_SETTINGS } from '../services/walletService';
 import { subscribeUserDashboard, unsubscribeChannel } from '../services/realtimeService';
+import NotificationCenter from '../components/notifications/NotificationCenter';
+import {
+  fetchUserNotifications,
+  markNotificationRead,
+  markAllUserNotificationsRead,
+  subscribeUserNotifications,
+} from '../services/notificationService';
 
 export default function GenericDashboardPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { user, session, logout, isLoading: isAuthLoading } = useAuth();
   
   // Dashboard Core State
@@ -39,8 +47,21 @@ export default function GenericDashboardPage() {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
 
-  // Patient Workspace Main Tab State: 'vault' | 'orders' | 'prescriptions' | 'activity'
+  // Patient Workspace Main Tab State: 'vault' | 'orders' | 'prescriptions' | 'activity' | 'notifications'
   const [activeWorkspaceTab, setActiveWorkspaceTab] = useState('vault');
+
+  // Notifications State
+  const [notificationsList, setNotificationsList] = useState([]);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+  const [isLoadingNotifications, setIsLoadingNotifications] = useState(false);
+
+  // Sync URL ?tab=... parameter
+  useEffect(() => {
+    const tabParam = searchParams.get('tab');
+    if (tabParam && ['vault', 'orders', 'prescriptions', 'activity', 'notifications'].includes(tabParam)) {
+      setActiveWorkspaceTab(tabParam);
+    }
+  }, [searchParams]);
 
   // Health Vault Records Search & Filter
   const [vaultSearchQuery, setVaultSearchQuery] = useState('');
@@ -235,6 +256,62 @@ export default function GenericDashboardPage() {
       }
     };
   }, [session?.user?.id, user?.id]);
+
+  // Load & Subscribe to User Notifications (Type 1 Action + Type 2 Broadcast)
+  const loadNotifications = useCallback(async () => {
+    const userId = session?.user?.id || user?.id;
+    if (!userId) return;
+    setIsLoadingNotifications(true);
+    try {
+      const { notifications, unreadCount } = await fetchUserNotifications(userId);
+      setNotificationsList(notifications);
+      setUnreadNotificationsCount(unreadCount);
+    } catch (err) {
+      console.error('Failed to load notifications:', err);
+    } finally {
+      setIsLoadingNotifications(false);
+    }
+  }, [session?.user?.id, user?.id]);
+
+  useEffect(() => {
+    const userId = session?.user?.id || user?.id;
+    if (!userId) return;
+    loadNotifications();
+    const notifChannel = subscribeUserNotifications(userId, () => {
+      loadNotifications();
+    });
+    return () => {
+      if (notifChannel) {
+        unsubscribeChannel(notifChannel);
+      }
+    };
+  }, [session?.user?.id, user?.id, loadNotifications]);
+
+  const handleMarkNotificationRead = async (item) => {
+    const userId = session?.user?.id || user?.id;
+    if (!userId || !item || item.is_read) return;
+    setNotificationsList((prev) =>
+      prev.map((n) => (n.id === item.id && n.source === item.source ? { ...n, is_read: true } : n))
+    );
+    setUnreadNotificationsCount((prev) => Math.max(0, prev - 1));
+    try {
+      await markNotificationRead(userId, item);
+    } catch (err) {
+      console.error('Failed to mark notification read:', err);
+      loadNotifications();
+    }
+  };
+
+  const handleMarkAllNotificationsRead = async () => {
+    setNotificationsList((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    setUnreadNotificationsCount(0);
+    try {
+      await markAllUserNotificationsRead();
+    } catch (err) {
+      console.error('Failed to mark all notifications read:', err);
+      loadNotifications();
+    }
+  };
 
   // React State Observer
   useEffect(() => {
@@ -704,6 +781,30 @@ export default function GenericDashboardPage() {
               >
                 <Clock className="w-4 h-4" />
                 <span>Activity Audit</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setActiveWorkspaceTab('notifications');
+                  setSearchParams({ tab: 'notifications' });
+                }}
+                className={`px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
+                  activeWorkspaceTab === 'notifications'
+                    ? 'bg-purple-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Bell className="w-4 h-4" />
+                <span>Notifications</span>
+                {unreadNotificationsCount > 0 && (
+                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                    activeWorkspaceTab === 'notifications'
+                      ? 'bg-amber-400 text-slate-900'
+                      : 'bg-purple-700 text-white'
+                  }`}>
+                    {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
+                  </span>
+                )}
               </button>
 
             </div>
@@ -1184,6 +1285,23 @@ export default function GenericDashboardPage() {
                 )}
 
               </div>
+            )}
+
+            {/* ==============================================================
+                TAB 5: NOTIFICATIONS CENTER
+                ============================================================== */}
+            {activeWorkspaceTab === 'notifications' && (
+              <NotificationCenter
+                notifications={notificationsList}
+                unreadCount={unreadNotificationsCount}
+                isLoading={isLoadingNotifications}
+                onMarkRead={handleMarkNotificationRead}
+                onMarkAllRead={handleMarkAllNotificationsRead}
+                onNavigateTab={(targetTab) => {
+                  setActiveWorkspaceTab(targetTab);
+                  setSearchParams({ tab: targetTab });
+                }}
+              />
             )}
 
           </div>

@@ -9,6 +9,7 @@ import {
   Upload, Paperclip, Copy
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import AdminNotificationsPanel from '../components/admin/AdminNotificationsPanel';
 import { 
   verifyAdminAuth,
   fetchAdminOrders, 
@@ -2141,6 +2142,7 @@ function AdminDashboardPage() {
             { id: 'payments', label: 'Payments', icon: PaymentIcon },
             { id: 'analytics', label: 'Revenue Analytics', icon: BarChart2 },
             { id: 'activity', label: 'Activity Logs', icon: Layers },
+            { id: 'notifications', label: 'Notifications', icon: Bell },
             { id: 'settings', label: 'System Settings', icon: Settings },
           ].map((item) => {
             const IconComponent = item.icon;
@@ -2209,6 +2211,7 @@ function AdminDashboardPage() {
                 {activeNav === 'payments' && 'Payment Gateway Transactions'}
                 {activeNav === 'analytics' && 'Revenue & Order Analytics'}
                 {activeNav === 'activity' && 'Event Logs'}
+                {activeNav === 'notifications' && 'Notifications & Broadcasts'}
                 {activeNav === 'settings' && 'System Configuration'}
               </h1>
               <p className="text-xs text-purple-300/80 font-medium">Real-time Supabase Production Data</p>
@@ -3966,6 +3969,11 @@ function AdminDashboardPage() {
         
 
 {/* NAV SECTION 8: SYSTEM SETTINGS */}
+        {/* NAV SECTION: NOTIFICATIONS & BROADCASTS */}
+        {activeNav === 'notifications' && (
+          <AdminNotificationsPanel />
+        )}
+
         {activeNav === 'settings' && (
           <div className="bg-slate-800/90 border border-slate-700/80 rounded-3xl p-6 text-left space-y-6 shadow-xl">
             {/* HEX AI AGENT PROVIDER & KEY MANAGEMENT CARD */}
