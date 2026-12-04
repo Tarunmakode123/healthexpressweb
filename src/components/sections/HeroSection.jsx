@@ -105,25 +105,6 @@ export default function HeroSection({ onOpenUploadModal }) {
       <div className="absolute bottom-0 left-10 w-80 h-80 bg-indigo-100/25 rounded-full blur-3xl pointer-events-none -z-10" />
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        
-        {/* 1. TOP NOTICE: UP TO 70% OFF & CARE MANAGER WHATSAPP LINK */}
-        <div className="mb-4 bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 sm:px-5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2.5 text-xs font-medium">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
-              OFFER
-            </span>
-            <span className="font-extrabold text-amber-300 text-xs sm:text-sm">Upto 70% off</span>
-            <span className="text-slate-300">on select services.</span>
-          </div>
-
-          <button
-            onClick={() => openWhatsApp("Hello Health Express, I would like to connect with my Care Manager today for the up to 70% discount offer.")}
-            className="text-amber-300 hover:text-white font-bold underline transition-colors cursor-pointer inline-flex items-center gap-1 active:scale-95"
-          >
-            <span>Connect with your Care Manager Today</span>
-            <span>→</span>
-          </button>
-        </div>
 
         <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
           
@@ -311,12 +292,32 @@ export default function HeroSection({ onOpenUploadModal }) {
 
           </div>
 
-          {/* RIGHT COLUMN: AUTO-SLIDING PROMO BANNER CAROUSEL (3s) */}
+          {/* RIGHT COLUMN: OFFER STRIP + AUTO-SLIDING PROMO BANNER CAROUSEL (3s) */}
           <div
-            className="lg:col-span-6 relative"
+            className="lg:col-span-6 relative space-y-2.5"
             onMouseEnter={() => setIsSliderPaused(true)}
             onMouseLeave={() => setIsSliderPaused(false)}
           >
+            {/* OFFER STRIP ON TOP OF SLIDER */}
+            <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-medium">
+              <div className="flex items-center gap-1.5">
+                <span className="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
+                  OFFER
+                </span>
+                <span className="font-extrabold text-amber-300">Upto 70% off</span>
+                <span className="text-slate-300">on select services.</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openWhatsApp("Hello Health Express, I would like to connect with my Care Manager today for the up to 70% discount offer.")}
+                className="text-amber-300 hover:text-white font-bold underline transition-colors cursor-pointer inline-flex items-center gap-1 active:scale-95"
+              >
+                <span>Connect with Care Manager</span>
+                <span>→</span>
+              </button>
+            </div>
+
             <div className="relative overflow-hidden rounded-2xl border border-purple-100/90 bg-white shadow-lg shadow-purple-900/10">
               <div
                 className="flex transition-transform duration-500 ease-out"
