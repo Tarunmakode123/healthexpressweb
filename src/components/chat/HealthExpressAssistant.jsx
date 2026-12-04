@@ -199,13 +199,13 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
   };
 
   return (
-    <div className="fixed z-50 bottom-20 right-4 sm:bottom-6 sm:right-6 flex flex-col items-end">
+    <div className="fixed z-50 bottom-[108px] right-3 md:bottom-6 md:right-6 flex flex-col items-end">
       
       {/* Floating Circular Avatar Trigger Button */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full border-0 transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer shrink-0"
+          className="group relative w-12 h-12 md:w-16 md:h-16 rounded-full border-0 transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer shrink-0"
           aria-label="Open HEX AI Agent"
         >
           <span aria-hidden="true" className="absolute -inset-2 rounded-full bg-purple-400/30 blur-xl transition-opacity group-hover:bg-purple-500/40"></span>

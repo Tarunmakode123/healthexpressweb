@@ -35,7 +35,7 @@ export default function CallbackBottomStrip({ onOpenCallbackModal }) {
   return (
     <aside 
       aria-label="Request Callback from Health Advisor"
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 w-[94%] sm:w-auto sm:min-w-[540px] md:min-w-[620px] max-w-xl bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 text-white shadow-2xl rounded-t-2xl sm:rounded-t-3xl border-t-2 border-x border-purple-400/30 px-5 pt-3 pb-3 backdrop-blur-md animate-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 w-[96%] sm:w-auto sm:min-w-[540px] md:min-w-[620px] max-w-xl bg-gradient-to-r from-purple-950 via-purple-900 to-indigo-950 text-white shadow-2xl rounded-t-2xl sm:rounded-t-3xl border-t-2 border-x border-purple-400/30 px-3 sm:px-5 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md animate-in slide-in-from-bottom-5 duration-300"
     >
       <div className="relative flex flex-col items-center justify-center gap-2 text-center">
         
@@ -66,14 +66,15 @@ export default function CallbackBottomStrip({ onOpenCallbackModal }) {
               maxLength={10}
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, ''))}
-              placeholder="Enter your 10 digit mobile no."
-              className="flex-1 min-w-0 px-3.5 py-2 sm:py-2.5 text-slate-900 text-xs sm:text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal outline-none bg-white"
+              placeholder="10-digit mobile number"
+              className="flex-1 min-w-0 px-3 py-2 sm:py-2.5 text-slate-900 text-xs sm:text-sm font-semibold placeholder:text-slate-400 placeholder:font-normal outline-none bg-white"
             />
             <button
               type="submit"
-              className="px-4 sm:px-6 py-2 sm:py-2.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-black text-xs sm:text-sm shrink-0 flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              className="px-3 sm:px-6 py-2 sm:py-2.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white font-black text-xs sm:text-sm shrink-0 flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Get a Call Back</span>
+              <span className="sm:hidden">Call Me</span>
+              <span className="hidden sm:inline">Get a Call Back</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
             </button>
           </div>

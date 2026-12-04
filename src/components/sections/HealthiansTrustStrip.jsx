@@ -48,10 +48,10 @@ export default function HealthiansTrustStrip() {
                   <img src={item.image} alt={item.title} className="w-full h-full object-contain filter drop-shadow-2xs select-none pointer-events-none" />
                 </div>
                 <div className="space-y-0.5 text-left min-w-0">
-                  <div className="text-xs sm:text-[13px] font-bold text-slate-900 leading-tight truncate">
+                  <div className="text-xs sm:text-[13px] font-bold text-slate-900 leading-tight">
                     {item.title}
                   </div>
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-500 leading-snug">
                     {item.subtitle}
                   </div>
                 </div>

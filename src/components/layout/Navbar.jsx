@@ -472,7 +472,11 @@ export default function Navbar({ onOpenUploadModal }) {
       </div>
 
       {/* ================= 2. SECOND LEVEL MENU / SERVICES BAR ================= */}
-      <div className="bg-slate-50/90 border-t border-slate-100 py-1.5 overflow-x-auto no-scrollbar">
+      <div className="relative bg-slate-50/90 border-t border-slate-100 py-1.5 overflow-x-auto no-scrollbar">
+        <div
+          aria-hidden="true"
+          className="md:hidden pointer-events-none fixed right-0 h-8 w-8 bg-gradient-to-l from-slate-50 to-transparent z-10"
+        />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-700 whitespace-nowrap">
             {menuBarLinks.map((item) => {

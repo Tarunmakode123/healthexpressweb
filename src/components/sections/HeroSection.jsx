@@ -8,11 +8,11 @@ import { openWhatsApp } from '../../utils/whatsapp';
 import { searchServicesQuery } from '../../services/serviceSearchEngine';
 
 const ROTATING_PLACEHOLDERS = [
-  "Search a healthcare service...",
-  "Search a diagnostic test (e.g. CBC, HbA1c)...",
-  "Search home healthcare & nursing...",
-  "Search a surgery or procedure...",
-  "Search a health package or checkup..."
+  "Search healthcare services...",
+  "Search lab tests (CBC, HbA1c)...",
+  "Search home nursing care...",
+  "Search surgeries & procedures...",
+  "Search health checkup packages..."
 ];
 
 const POPULAR_CHIPS = [
@@ -338,14 +338,14 @@ export default function HeroSection({ onOpenUploadModal }) {
                 ))}
               </div>
 
-              {/* Previous / Next Controls */}
+              {/* Previous / Next Controls (hidden on mobile to avoid covering banner copy) */}
               <button
                 type="button"
                 aria-label="Previous slide"
                 onClick={() =>
                   setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
                 }
-                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center transition cursor-pointer"
+                className="hidden sm:flex absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md items-center justify-center transition cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -353,7 +353,7 @@ export default function HeroSection({ onOpenUploadModal }) {
                 type="button"
                 aria-label="Next slide"
                 onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center transition cursor-pointer"
+                className="hidden sm:flex absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md items-center justify-center transition cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
