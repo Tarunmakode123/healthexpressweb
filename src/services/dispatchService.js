@@ -136,28 +136,27 @@ export function subscribeAdminDispatch(onUpdate) {
 }
 
 /**
- * Admin: creates a new phlebotomist login + profile via /api/admin-create-phlebotomist.
+ * Admin: creates a new phlebotomist login + profile via Supabase Edge Function.
  */
 export async function createAdminPhlebotomist(payload) {
   if (!isSupabaseConfigured) throw new Error('Supabase not configured');
-  const { data: sessionData } = await supabase.auth.getSession();
-  const accessToken = sessionData?.session?.access_token;
-  if (!accessToken) throw new Error('Admin session expired. Please sign in again.');
-
-  const response = await fetch('/api/admin-create-phlebotomist', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${accessToken}`,
-    },
-    body: JSON.stringify(payload),
+  const { data, error } = await supabase.functions.invoke('admin-create-phlebotomist', {
+    body: payload,
   });
 
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(result.error || 'Failed to create phlebotomist.');
+  if (error) {
+    throw new Error(
+      error.message ||
+        'Could not reach admin-create-phlebotomist Edge Function. Ensure it is deployed in Supabase.'
+    );
   }
-  return result.phlebotomist;
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+  if (!data?.phlebotomist) {
+    throw new Error('Unexpected response from server while creating phlebotomist.');
+  }
+  return data.phlebotomist;
 }
 
 /**

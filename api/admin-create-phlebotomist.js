@@ -3,12 +3,13 @@ import {
   applyPaymentCors,
   createServiceRoleClient,
   getAuthenticatedUser,
+  getServerEnv,
 } from '../src/server/payment-utils.js';
 import { validateAndNormalizeInternationalPhone } from '../src/utils/phone.js';
 
 function getAnonAuthClient(authHeader) {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  const url = getServerEnv('SUPABASE_URL') || getServerEnv('VITE_SUPABASE_URL');
+  const anonKey = getServerEnv('SUPABASE_ANON_KEY') || getServerEnv('VITE_SUPABASE_ANON_KEY');
   if (!url || !anonKey) return null;
   return createClient(url, anonKey, {
     global: { headers: { Authorization: authHeader } },

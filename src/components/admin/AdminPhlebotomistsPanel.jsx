@@ -126,7 +126,7 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
         const created = await createAdminPhlebotomist(form);
         setFeedback({
           type: 'success',
-          text: `Added ${created.full_name} (${created.employee_code}). They can now log in via OTP at /phlebotomist.`,
+          text: `Added ${created?.full_name || form.fullName}${created?.employee_code ? ` (${created.employee_code})` : ''}. They can now log in via OTP at /phlebotomist.`,
         });
       }
       setIsModalOpen(false);
