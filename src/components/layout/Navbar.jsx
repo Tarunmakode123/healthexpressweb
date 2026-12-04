@@ -355,29 +355,6 @@ export default function Navbar({ onOpenUploadModal }) {
                 </span>
               </Link>
 
-              {/* Logged-In User Actions (Orders & Health Records) */}
-              {showCustomerAccount && (
-                <>
-                  <Link
-                    to="/dashboard"
-                    onClick={(e) => handleLinkClick(e, '/dashboard')}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-slate-700 hover:text-purple-900 hover:bg-purple-50 font-bold transition-colors"
-                  >
-                    <Package className="w-3.5 h-3.5 text-purple-700" />
-                    <span>Orders</span>
-                  </Link>
-
-                  <Link
-                    to="/dashboard"
-                    onClick={(e) => handleLinkClick(e, '/dashboard')}
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-slate-700 hover:text-purple-900 hover:bg-purple-50 font-bold transition-colors"
-                  >
-                    <FileText className="w-3.5 h-3.5 text-purple-700" />
-                    <span>Health Records</span>
-                  </Link>
-                </>
-              )}
-
               {/* Customer Support Phone Display (Healthians Style - Image 3) */}
               <a
                 href={`tel:${HEALTH_MANAGER_PHONE}`}
@@ -422,6 +399,38 @@ export default function Navbar({ onOpenUploadModal }) {
                         <User className="w-3.5 h-3.5 text-purple-600" />
                         <span>My Dashboard</span>
                       </Link>
+                      <Link
+                        to="/dashboard?tab=orders"
+                        onClick={() => setShowProfileMenu(false)}
+                        className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-900 flex items-center gap-2"
+                      >
+                        <Package className="w-3.5 h-3.5 text-purple-600" />
+                        <span>My Orders</span>
+                      </Link>
+                      <Link
+                        to="/dashboard?tab=vault"
+                        onClick={() => setShowProfileMenu(false)}
+                        className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-900 flex items-center gap-2"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-purple-600" />
+                        <span>Health Records</span>
+                      </Link>
+                      <Link
+                        to="/dashboard?tab=notifications"
+                        onClick={() => setShowProfileMenu(false)}
+                        className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-purple-900 flex items-center justify-between gap-2"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Bell className="w-3.5 h-3.5 text-purple-600" />
+                          <span>Notifications</span>
+                        </span>
+                        {unreadNotifCount > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-purple-700 text-white text-[10px] font-black">
+                            {unreadNotifCount > 99 ? '99+' : unreadNotifCount}
+                          </span>
+                        )}
+                      </Link>
+                      <div className="my-1 border-t border-slate-100" />
                       <button
                         onClick={() => {
                           logout();
