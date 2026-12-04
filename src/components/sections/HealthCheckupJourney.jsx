@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveVideoUrl } from '../../utils/mediaUrl';
 import { Upload, MessageSquare } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 
@@ -83,7 +84,7 @@ export default function HealthCheckupJourney({ onOpenUploadModal }) {
               aria-label="Health Express care journey"
               className="absolute inset-0 h-full w-full object-cover"
             >
-              <source src="/videos/healthexpress.mp4" type="video/mp4" />
+              <source src={resolveVideoUrl('/videos/healthexpress.mp4')} type="video/mp4" />
             </video>
           </div>
         </div>

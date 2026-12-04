@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { CheckCircle2, Sparkles } from 'lucide-react';
+import { resolveVideoUrl } from '../../utils/mediaUrl';
 
 export default function WhyHealthExpressSection() {
   const videoRef = useRef(null);
@@ -78,7 +79,7 @@ export default function WhyHealthExpressSection() {
             style={{ objectPosition: 'left' }}
             className="w-full h-full object-cover opacity-60 lg:opacity-100"
           >
-            <source src="/videos/fineltest.mp4" type="video/mp4" />
+            <source src={resolveVideoUrl('/videos/fineltest.mp4')} type="video/mp4" />
             Your browser does not support video playback.
           </video>
           {/* Smooth gradient blend on the left so cards text remains completely readable */}
