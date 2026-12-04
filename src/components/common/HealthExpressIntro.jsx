@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { resolveVideoUrl } from '../../utils/mediaUrl';
 
 export default function HealthExpressIntro() {
   const [state, setState] = useState('INITIALIZING'); // 'INITIALIZING', 'PLAYING', 'FADING_OUT', 'HIDDEN'
@@ -77,7 +78,7 @@ export default function HealthExpressIntro() {
       <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
         <video
           ref={videoRef}
-          src="/videos/health-express-logo-intro.mp4"
+          src={resolveVideoUrl('/videos/health-express-logo-intro.mp4')}
           autoPlay
           muted
           playsInline
