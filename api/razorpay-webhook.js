@@ -112,7 +112,7 @@ export async function handleRazorpayWebhook(req, res) {
   if (payments.length !== 1) return res.status(409).json({ error: 'Razorpay order is linked to multiple payment records.' });
 
   const storedPayment = payments[0];
-  if (storedPayment.payment_mode !== 'LIVE' || storedPayment.payment_method !== 'ONLINE') {
+  if (storedPayment.payment_mode !== 'LIVE' || String(storedPayment.payment_method || '').toUpperCase() === 'COD') {
     return res.status(200).json({ status: 'ignored', reason: 'Not a live online payment.' });
   }
 

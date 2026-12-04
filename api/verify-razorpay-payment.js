@@ -66,7 +66,7 @@ export async function handleVerifyRazorpayPayment(req, res) {
   }
 
   const storedPayment = payments[0];
-  if (storedPayment.payment_mode !== 'LIVE' || storedPayment.payment_method !== 'ONLINE') {
+  if (storedPayment.payment_mode !== 'LIVE' || String(storedPayment.payment_method || '').toUpperCase() === 'COD') {
     return res.status(400).json({ error: 'This order is not a live online payment.' });
   }
 
