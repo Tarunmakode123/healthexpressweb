@@ -1,21 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
 import {
   applyPaymentCors,
   createServiceRoleClient,
   getAuthenticatedUser,
-  getServerEnv,
 } from '../src/server/payment-utils.js';
 import { validateAndNormalizeInternationalPhone } from '../src/utils/phone.js';
-
-function getAnonAuthClient(authHeader) {
-  const url = getServerEnv('SUPABASE_URL') || getServerEnv('VITE_SUPABASE_URL');
-  const anonKey = getServerEnv('SUPABASE_ANON_KEY') || getServerEnv('VITE_SUPABASE_ANON_KEY');
-  if (!url || !anonKey) return null;
-  return createClient(url, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
 
 export default async function handler(req, res) {
   applyPaymentCors(req, res);
@@ -39,14 +27,10 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Authentication required.' });
   }
 
-  // Verify admin privileges using caller's JWT via check_is_admin() + patients fallback
-  let isAdmin = false;
-  const authHeader = req.headers.authorization || '';
-  const userClient = getAnonAuthClient(authHeader);
-  if (userClient) {
-    const { data: rpcAdmin } = await userClient.rpc('check_is_admin');
-    if (rpcAdmin === true) isAdmin = true;
-  }
+  // Verify admin privileges via patients.is_admin or auth role metadata
+  let isAdmin =
+    user.app_metadata?.role === 'admin' ||
+    user.user_metadata?.role === 'admin';
   if (!isAdmin) {
     const { data: patientRow } = await supabase
       .from('patients')
