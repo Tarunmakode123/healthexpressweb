@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import AdminNotificationsPanel from '../components/admin/AdminNotificationsPanel';
+import AdminDispatchPanel from '../components/admin/AdminDispatchPanel';
 import { 
   verifyAdminAuth,
   fetchAdminOrders, 
@@ -2135,6 +2136,7 @@ function AdminDashboardPage() {
             { id: 'catalog', label: 'Service Catalog', icon: Layers3, badge: catalogTotalMatches > 0 ? catalogTotalMatches.toLocaleString('en-IN') : '2,207' },
             { id: 'categories', label: 'Category Manager', icon: FolderTree, badge: categoriesTotalMatches > 0 ? categoriesTotalMatches : (adminCategories.length || 5) },
             { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: (orders || []).length },
+            { id: 'dispatch', label: 'Dispatch & Fleet', icon: Truck },
             { id: 'customers', label: 'Customers', icon: Users, badge: (patients || []).length },
             { id: 'prescriptions', label: 'Prescriptions', icon: FileText, badge: pendingReviewsCount > 0 ? pendingReviewsCount : null },
             { id: 'promotions', label: 'Offers & Promotions', icon: Tag, badge: (promoCodes || []).length },
@@ -2205,6 +2207,7 @@ function AdminDashboardPage() {
                 {activeNav === 'catalog' && 'Service Catalog Manager'}
                 {activeNav === 'categories' && 'Category Manager'}
                 {activeNav === 'orders' && 'Orders & Transactions'}
+                {activeNav === 'dispatch' && 'Dispatch & Phlebotomist Fleet'}
                 {activeNav === 'customers' && 'Customer Directory (360°)'}
                 {activeNav === 'prescriptions' && 'Guest Prescriptions'}
                 {activeNav === 'promotions' && 'Offers & Promotions Management'}
@@ -3969,6 +3972,11 @@ function AdminDashboardPage() {
         
 
 {/* NAV SECTION 8: SYSTEM SETTINGS */}
+        {/* NAV SECTION: DISPATCH & PHLEBOTOMIST FLEET */}
+        {activeNav === 'dispatch' && (
+          <AdminDispatchPanel />
+        )}
+
         {/* NAV SECTION: NOTIFICATIONS & BROADCASTS */}
         {activeNav === 'notifications' && (
           <AdminNotificationsPanel />
