@@ -1,0 +1,22 @@
+{
+  "appId": "care.healthexpress.app",
+  "appName": "HealthExpress",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "backgroundColor": "#581c87",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "backgroundColor": "#581c87",
+      "style": "LIGHT"
+    }
+  }
+}
