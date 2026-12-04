@@ -49,7 +49,7 @@ import {
 } from '../services/adminCategoryService';
 import { subscribeAdminOps, unsubscribeChannel } from '../services/realtimeService';
 import { CATEGORIES, ALL_SERVICES } from '../data/services';
-import { openWhatsApp } from '../utils/whatsapp';
+import { openWhatsAppToNumber } from '../utils/whatsapp';
 import { getGeminiEngineStatus, testAiConnection, getEffectiveApiKey } from '../services/geminiService';
 
 /**
@@ -3426,7 +3426,11 @@ function AdminDashboardPage() {
                             <button
                               onClick={() => {
                                 const msg = `Namaste ${pat.full_name || 'Patient'}! Health Express team received your prescription upload (Ref: ${enq.enquiry_code}). We are ready to assist with your lab tests/medicines.`;
-                                openWhatsApp(msg);
+                                const targetPhone = pat.phone_e164 || pat.phone || '';
+                                const opened = openWhatsAppToNumber(targetPhone, msg);
+                                if (!opened) {
+                                  showToast('No valid WhatsApp phone number found for this patient.', 'error');
+                                }
                               }}
                               className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
                             >

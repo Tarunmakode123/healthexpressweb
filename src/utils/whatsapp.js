@@ -36,3 +36,22 @@ export const openWhatsApp = (categoryOrMessage = DEFAULT_MESSAGES.general, maybe
   // Open in new tab/window or native WhatsApp app on mobile
   window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
 };
+
+/**
+ * Open WhatsApp directly to a specific patient/customer phone number with a prefilled message.
+ * Normalizes 10-digit Indian numbers to 91XXXXXXXXXX.
+ * @param {string} phone - Patient phone number
+ * @param {string} message - Prefilled WhatsApp message
+ * @returns {boolean} true if opened, false if phone number is missing/invalid
+ */
+export const openWhatsAppToNumber = (phone, message = '') => {
+  let digits = String(phone || '').replace(/[^0-9]/g, '');
+  if (!digits || digits.length < 10) return false;
+  if (digits.length === 10) {
+    digits = `91${digits}`;
+  }
+  const encodedMsg = encodeURIComponent(String(message || '').trim());
+  const whatsappUrl = `https://wa.me/${digits}${encodedMsg ? `?text=${encodedMsg}` : ''}`;
+  window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  return true;
+};
