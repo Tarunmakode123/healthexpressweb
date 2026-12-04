@@ -24,15 +24,10 @@ export async function fetchAdminDispatchData() {
     return { jobs: [], phlebotomists: [], unqueuedOrders: [] };
   }
 
-  const [jobsRes, phlebsRes, ordersRes] = await Promise.all([
+  const [jobsRes, phlebsRes, ordersRes, patientsRes] = await Promise.all([
     supabase
       .from('collection_jobs')
-      .select(`
-        *,
-        order:orders(id, order_code, order_status, payment_status, payment_method, total_amount, delivery_address, scheduled_date, scheduled_slot),
-        patient:patients(id, full_name, phone, city),
-        phlebotomist:phlebotomists(id, employee_code, full_name, phone, availability_status, city)
-      `)
+      .select('*')
       .order('created_at', { ascending: false })
       .limit(200),
     supabase
@@ -42,21 +37,42 @@ export async function fetchAdminDispatchData() {
     supabase
       .from('orders')
       .select('id, order_code, patient_id, order_status, payment_status, payment_method, total_amount, delivery_address, scheduled_date, scheduled_slot, created_at')
-      .in('order_status', ['PENDING', 'CONFIRMED'])
       .order('created_at', { ascending: false })
-      .limit(100),
+      .limit(200),
+    supabase
+      .from('patients')
+      .select('id, full_name, phone, city')
+      .limit(500),
   ]);
 
   if (jobsRes.error) throw jobsRes.error;
   if (phlebsRes.error) throw phlebsRes.error;
 
-  const jobs = jobsRes.data || [];
+  const phlebs = phlebsRes.data || [];
+  const orders = ordersRes.data || [];
+  const patients = patientsRes.data || [];
+
+  const phlebMap = new Map(phlebs.map((p) => [p.id, p]));
+  const orderMap = new Map(orders.map((o) => [o.id, o]));
+  const patientMap = new Map(patients.map((pt) => [pt.id, pt]));
+
+  const jobs = (jobsRes.data || []).map((job) => ({
+    ...job,
+    order: job.order_id ? orderMap.get(job.order_id) || null : null,
+    patient: job.patient_id ? patientMap.get(job.patient_id) || null : null,
+    phlebotomist: job.phlebotomist_id ? phlebMap.get(job.phlebotomist_id) || null : null,
+  }));
+
   const jobOrderIds = new Set(jobs.map((j) => j.order_id));
-  const unqueuedOrders = (ordersRes.data || []).filter((o) => !jobOrderIds.has(o.id));
+  const unqueuedOrders = orders.filter(
+    (o) =>
+      ['PENDING', 'CONFIRMED'].includes(String(o.order_status || '').toUpperCase()) &&
+      !jobOrderIds.has(o.id)
+  );
 
   return {
     jobs,
-    phlebotomists: phlebsRes.data || [],
+    phlebotomists: phlebs,
     unqueuedOrders,
   };
 }
