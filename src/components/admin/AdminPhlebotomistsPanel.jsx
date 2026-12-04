@@ -57,6 +57,7 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPhleb, setEditingPhleb] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [modalError, setModalError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -95,11 +96,13 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
   const openAddModal = () => {
     setEditingPhleb(null);
     setForm(EMPTY_FORM);
+    setModalError('');
     setIsModalOpen(true);
   };
 
   const openEditModal = (phleb) => {
     setEditingPhleb(phleb);
+    setModalError('');
     setForm({
       fullName: phleb.full_name || '',
       phone: phleb.phone || '',
@@ -116,8 +119,26 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    setIsSaving(true);
+    setModalError('');
     setFeedback(null);
+
+    if (!editingPhleb) {
+      const inputDigits = String(form.phone || '').replace(/\D/g, '').slice(-10);
+      const inputEmail = String(form.email || '').trim().toLowerCase();
+      const duplicate = phlebotomists.find((p) => {
+        const pDigits = String(p.phone || '').replace(/\D/g, '').slice(-10);
+        const pEmail = String(p.email || '').trim().toLowerCase();
+        return (inputDigits && pDigits === inputDigits) || (inputEmail && pEmail === inputEmail);
+      });
+      if (duplicate) {
+        setModalError(
+          `A phlebotomist with this phone number or email is already registered (${duplicate.full_name} • ${duplicate.employee_code}). Please use a different phone number and email.`
+        );
+        return;
+      }
+    }
+
+    setIsSaving(true);
     try {
       if (editingPhleb) {
         await updateAdminPhlebotomist(editingPhleb.id, form);
@@ -132,7 +153,9 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
       setIsModalOpen(false);
       await loadData();
     } catch (err) {
-      setFeedback({ type: 'error', text: err.message || 'Could not save phlebotomist.' });
+      const msg = err.message || 'Could not save phlebotomist.';
+      setModalError(msg);
+      setFeedback({ type: 'error', text: msg });
     } finally {
       setIsSaving(false);
     }
@@ -392,6 +415,12 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
             </div>
 
             <form onSubmit={handleSave} className="p-6 space-y-4">
+              {modalError && (
+                <div className="p-3 rounded-xl border border-rose-700/70 bg-rose-950/70 text-rose-200 text-xs font-bold flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                  <span>{modalError}</span>
+                </div>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-extrabold text-slate-300 mb-1">Full Name *</label>
