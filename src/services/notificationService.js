@@ -13,6 +13,34 @@ export {
   filterNotificationsByTab,
 };
 
+const BROADCAST_CACHE_TTL_MS = 60_000;
+let cachedBroadcasts = null;
+let cachedBroadcastsAt = 0;
+
+export function invalidateBroadcastCache() {
+  cachedBroadcasts = null;
+  cachedBroadcastsAt = 0;
+}
+
+async function getActiveBroadcastsCached() {
+  const now = Date.now();
+  if (cachedBroadcasts && now - cachedBroadcastsAt < BROADCAST_CACHE_TTL_MS) {
+    return { data: cachedBroadcasts, error: null };
+  }
+  const res = await supabase
+    .from('broadcast_notifications')
+    .select('*')
+    .eq('is_active', true)
+    .order('created_at', { ascending: false })
+    .limit(50);
+
+  if (!res.error) {
+    cachedBroadcasts = res.data || [];
+    cachedBroadcastsAt = now;
+  }
+  return res;
+}
+
 /**
  * Fetches personal notifications + active broadcasts + broadcast reads for the signed-in user.
  * Returns normalized sorted notifications and unread count.
@@ -29,12 +57,7 @@ export async function fetchUserNotifications(userId) {
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(100),
-    supabase
-      .from('broadcast_notifications')
-      .select('*')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false })
-      .limit(50),
+    getActiveBroadcastsCached(),
     supabase
       .from('broadcast_notification_reads')
       .select('broadcast_id')
@@ -120,7 +143,10 @@ export function subscribeUserNotifications(userId, onUpdate) {
         schema: 'public',
         table: 'broadcast_notifications',
       },
-      () => onUpdate()
+      () => {
+        invalidateBroadcastCache();
+        onUpdate();
+      }
     )
     .subscribe();
 

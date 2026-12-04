@@ -57,6 +57,7 @@ export default function AdminDispatchPanel() {
   const [counts, setCounts] = useState({ pending: 0, active: 0, completed: 0, all: 0 });
   const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
+  const [cityFilter, setCityFilter] = useState('ALL');
   const [activeTab, setActiveTab] = useState(DISPATCH_TABS.PENDING);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -77,6 +78,7 @@ export default function AdminDispatchPanel() {
         pageSize: PAGE_SIZE,
         tab: activeTab,
         search: searchQuery,
+        city: cityFilter,
       });
       setJobs(data.jobs);
       setTotalCount(data.totalCount);
@@ -90,17 +92,17 @@ export default function AdminDispatchPanel() {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, activeTab, searchQuery]);
+  }, [currentPage, activeTab, searchQuery, cityFilter]);
 
   useEffect(() => {
     loadDispatchData();
     const channel = subscribeAdminDispatch(() => {
       loadDispatchData();
-    });
+    }, cityFilter);
     return () => {
       if (channel) unsubscribeChannel(channel);
     };
-  }, [loadDispatchData]);
+  }, [loadDispatchData, cityFilter]);
 
   const handleSyncOrders = async () => {
     setIsSyncing(true);
@@ -282,18 +284,40 @@ export default function AdminDispatchPanel() {
               ))}
             </div>
 
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={searchQuery}
+            <div className="flex items-center gap-2 flex-wrap">
+              <select
+                value={cityFilter}
                 onChange={(e) => {
-                  setSearchQuery(e.target.value);
+                  setCityFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search job code, city, address..."
-                className="pl-9 pr-3 py-1.5 rounded-xl border border-slate-700 text-xs text-white placeholder-slate-400 bg-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full sm:w-56"
-              />
+                aria-label="Filter Dispatch by City"
+                className="px-3 py-1.5 rounded-xl border border-slate-700 text-xs font-bold text-white bg-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              >
+                <option value="ALL">All Cities</option>
+                <option value="Bengaluru">Bengaluru</option>
+                <option value="Delhi NCR">Delhi NCR</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Hyderabad">Hyderabad</option>
+                <option value="Chennai">Chennai</option>
+                <option value="Kolkata">Kolkata</option>
+                <option value="Pune">Pune</option>
+                <option value="Indore">Indore</option>
+              </select>
+
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Search job code, city, address..."
+                  className="pl-9 pr-3 py-1.5 rounded-xl border border-slate-700 text-xs text-white placeholder-slate-400 bg-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full sm:w-52"
+                />
+              </div>
             </div>
           </div>
 

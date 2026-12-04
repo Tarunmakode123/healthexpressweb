@@ -2,6 +2,9 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { ALL_SERVICES, CATEGORIES, PROVIDERS } from '../data/services';
 import { fetchCategories } from './categoryService';
 
+const CATALOG_META_TTL_MS = 60_000;
+let catalogMetaCache = null;
+
 const PRICE_RANGES = [
   { id: 'all', label: 'All Prices' },
   { id: 'under-500', label: 'Under ₹500', min: 0, max: 500 },
@@ -87,46 +90,69 @@ export async function fetchServices({
       // Pagination range
       query = query.range(offset, offset + pageSize - 1);
 
-      const [{ data, count, error }, categoriesRes, totalActiveRes] = await Promise.all([
+      const now = Date.now();
+      const cacheValid =
+        catalogMetaCache && now - catalogMetaCache.ts < CATALOG_META_TTL_MS;
+
+      const [{ data, count, error }, metaResult] = await Promise.all([
         query,
-        fetchCategories(),
-        supabase.from('services').select('id', { count: 'exact', head: true }).eq('active', true)
+        cacheValid
+          ? Promise.resolve(catalogMetaCache)
+          : (async () => {
+              const [categoriesRes, totalActiveRes] = await Promise.all([
+                fetchCategories(),
+                supabase
+                  .from('services')
+                  .select('id', { count: 'exact', head: true })
+                  .eq('active', true),
+              ]);
+
+              const activeCategories = (categoriesRes.categories || CATEGORIES).map((cat) => ({
+                ...cat,
+                name:
+                  cat.slug === 'imaging' ||
+                  cat.id === 'imaging' ||
+                  cat.name === 'Imaging & Radiology'
+                    ? 'Radiology'
+                    : cat.slug === 'genetics' ||
+                      cat.id === 'genetics' ||
+                      cat.name === 'Genomics & Genetics'
+                    ? 'Genomics'
+                    : cat.name,
+              }));
+
+              const enrichedCategories = await Promise.all(
+                activeCategories.map(async (cat) => {
+                  const categoryKey = cat.slug || cat.id;
+                  const { count: catCount, error: catCountErr } = await supabase
+                    .from('services')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('active', true)
+                    .eq('category_id', categoryKey);
+
+                  if (catCountErr) {
+                    console.warn('[catalogService] Failed to fetch category count', {
+                      category: categoryKey,
+                      error: catCountErr,
+                    });
+                    return { ...cat, count: 0 };
+                  }
+                  return { ...cat, count: catCount ?? 0 };
+                })
+              );
+
+              const freshMeta = {
+                ts: Date.now(),
+                totalActiveCount: totalActiveRes?.count ?? null,
+                enrichedCategories,
+              };
+              catalogMetaCache = freshMeta;
+              return freshMeta;
+            })(),
       ]);
 
-      const activeCategories = (categoriesRes.categories || CATEGORIES).map(cat => ({
-        ...cat,
-        name: (cat.slug === 'imaging' || cat.id === 'imaging' || cat.name === 'Imaging & Radiology') ? 'Radiology' :
-              (cat.slug === 'genetics' || cat.id === 'genetics' || cat.name === 'Genomics & Genetics') ? 'Genomics' : cat.name
-      }));
-
-      const enrichedCategories = await Promise.all(
-        activeCategories.map(async (cat) => {
-          const categoryKey = cat.slug || cat.id;
-
-          const { count: catCount, error: catCountErr } = await supabase
-            .from('services')
-            .select('id', { count: 'exact', head: true })
-            .eq('active', true)
-            .eq('category_id', categoryKey);
-
-          if (catCountErr) {
-            console.warn('[catalogService] Failed to fetch category count', {
-              category: categoryKey,
-              error: catCountErr
-            });
-
-            return {
-              ...cat,
-              count: 0
-            };
-          }
-
-          return {
-            ...cat,
-            count: catCount ?? 0
-          };
-        })
-      );
+      const totalActiveRes = { count: metaResult.totalActiveCount };
+      const enrichedCategories = metaResult.enrichedCategories;
 
       if (!error && data) {
         return {

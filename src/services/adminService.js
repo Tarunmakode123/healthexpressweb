@@ -68,26 +68,32 @@ export async function verifyAdminAuth(email, password) {
 /**
  * Fetch all orders and payments for Admin Panel from Supabase
  */
-export async function fetchAdminOrders() {
+export async function fetchAdminOrders({ page = 1, pageSize = 500 } = {}) {
   if (!isSupabaseConfigured || !supabase) {
     return { success: false, error: 'Supabase connection is not configured.' };
   }
 
+  const validPage = Math.max(1, parseInt(page, 10) || 1);
+  const validSize = Math.min(1000, Math.max(10, parseInt(pageSize, 10) || 500));
+  const from = (validPage - 1) * validSize;
+  const to = from + validSize - 1;
+
   try {
-    const { data: orders, error } = await supabase
+    const { data: orders, count, error } = await supabase
       .from('orders')
       .select(`
         *,
         payments (*)
-      `)
-      .order('created_at', { ascending: false });
+      `, { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(from, to);
 
     if (error) {
       console.error('Fetch admin orders database error:', error.message);
       return { success: false, error: `Failed to load orders: ${error.message}` };
     }
 
-    return { success: true, data: orders || [] };
+    return { success: true, data: orders || [], totalCount: count ?? (orders || []).length };
   } catch (err) {
     console.error('Fetch admin orders exception:', err);
     return { success: false, error: err.message || 'Database connection error.' };
@@ -127,27 +133,33 @@ export async function fetchAdminSingleOrder(orderId) {
 /**
  * Fetch all payment records for dedicated Admin Payments module
  */
-export async function fetchAdminPayments() {
+export async function fetchAdminPayments({ page = 1, pageSize = 500 } = {}) {
   if (!isSupabaseConfigured || !supabase) {
     return { success: false, error: 'Supabase connection is not configured.' };
   }
 
+  const validPage = Math.max(1, parseInt(page, 10) || 1);
+  const validSize = Math.min(1000, Math.max(10, parseInt(pageSize, 10) || 500));
+  const from = (validPage - 1) * validSize;
+  const to = from + validSize - 1;
+
   try {
-    const { data: payments, error } = await supabase
+    const { data: payments, count, error } = await supabase
       .from('payments')
       .select(`
         *,
         orders (*),
         patients (*)
-      `)
-      .order('created_at', { ascending: false });
+      `, { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(from, to);
 
     if (error) {
       console.error('Fetch admin payments database error:', error.message);
       return { success: false, error: `Failed to load payments: ${error.message}` };
     }
 
-    return { success: true, data: payments || [] };
+    return { success: true, data: payments || [], totalCount: count ?? (payments || []).length };
   } catch (err) {
     console.error('Fetch admin payments exception:', err);
     return { success: false, error: err.message || 'Database connection error.' };
@@ -403,17 +415,23 @@ export async function updateAdminEnquiryStatus(enquiryId, nextStatus) {
 /**
  * Fetch all patients for Admin Patient Directory
  */
-export async function fetchAdminPatients() {
+export async function fetchAdminPatients({ page = 1, pageSize = 500 } = {}) {
   if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
 
+  const validPage = Math.max(1, parseInt(page, 10) || 1);
+  const validSize = Math.min(1000, Math.max(10, parseInt(pageSize, 10) || 500));
+  const from = (validPage - 1) * validSize;
+  const to = from + validSize - 1;
+
   try {
-    const { data, error } = await supabase
+    const { data, count, error } = await supabase
       .from('patients')
-      .select('*')
-      .order('created_at', { ascending: false });
+      .select('*', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(from, to);
 
     if (error) return { success: false, error: `Failed to load patients: ${error.message}` };
-    return { success: true, data: data || [] };
+    return { success: true, data: data || [], totalCount: count ?? (data || []).length };
   } catch (err) {
     return { success: false, error: err.message || 'Database connection error.' };
   }

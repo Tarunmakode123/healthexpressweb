@@ -99,6 +99,7 @@ export async function fetchPaginatedDispatchJobs({
   pageSize = 25,
   tab = DISPATCH_TABS.PENDING,
   search = '',
+  city = 'ALL',
 } = {}) {
   if (!isSupabaseConfigured) {
     return {
@@ -113,11 +114,16 @@ export async function fetchPaginatedDispatchJobs({
   const safeSize = Math.min(100, Math.max(5, Number(pageSize) || 25));
   const from = (safePage - 1) * safeSize;
   const to = from + safeSize - 1;
+  const hasCityFilter = city && city !== 'ALL';
 
   let jobsQuery = supabase
     .from('collection_jobs')
     .select('*', { count: 'exact' })
     .order('created_at', { ascending: false });
+
+  if (hasCityFilter) {
+    jobsQuery = jobsQuery.eq('city', city);
+  }
 
   if (tab === DISPATCH_TABS.PENDING) {
     jobsQuery = jobsQuery.in('status', PENDING_STATUSES);
@@ -136,6 +142,29 @@ export async function fetchPaginatedDispatchJobs({
 
   jobsQuery = jobsQuery.range(from, to);
 
+  let pendingCountQuery = supabase
+    .from('collection_jobs')
+    .select('id', { count: 'exact', head: true })
+    .in('status', PENDING_STATUSES);
+  let activeCountQuery = supabase
+    .from('collection_jobs')
+    .select('id', { count: 'exact', head: true })
+    .in('status', ACTIVE_STATUSES);
+  let completedCountQuery = supabase
+    .from('collection_jobs')
+    .select('id', { count: 'exact', head: true })
+    .in('status', COMPLETED_STATUSES);
+  let allCountQuery = supabase
+    .from('collection_jobs')
+    .select('id', { count: 'exact', head: true });
+
+  if (hasCityFilter) {
+    pendingCountQuery = pendingCountQuery.eq('city', city);
+    activeCountQuery = activeCountQuery.eq('city', city);
+    completedCountQuery = completedCountQuery.eq('city', city);
+    allCountQuery = allCountQuery.eq('city', city);
+  }
+
   const [
     jobsRes,
     phlebsRes,
@@ -146,19 +175,10 @@ export async function fetchPaginatedDispatchJobs({
   ] = await Promise.all([
     jobsQuery,
     supabase.from('phlebotomists').select('*').order('full_name', { ascending: true }),
-    supabase
-      .from('collection_jobs')
-      .select('id', { count: 'exact', head: true })
-      .in('status', PENDING_STATUSES),
-    supabase
-      .from('collection_jobs')
-      .select('id', { count: 'exact', head: true })
-      .in('status', ACTIVE_STATUSES),
-    supabase
-      .from('collection_jobs')
-      .select('id', { count: 'exact', head: true })
-      .in('status', COMPLETED_STATUSES),
-    supabase.from('collection_jobs').select('id', { count: 'exact', head: true }),
+    pendingCountQuery,
+    activeCountQuery,
+    completedCountQuery,
+    allCountQuery,
   ]);
 
   if (jobsRes.error) throw jobsRes.error;
@@ -240,18 +260,24 @@ export async function assignPhlebotomistToJob({ jobId, phlebotomistId, reason = 
 }
 
 /**
- * Subscribes to realtime updates on collection_jobs and phlebotomists for the Admin Dispatch tab.
+ * Subscribes to realtime updates on collection_jobs (optionally sharded by city)
+ * and phlebotomists for the Admin Dispatch tab.
  */
-export function subscribeAdminDispatch(onUpdate) {
+export function subscribeAdminDispatch(onUpdate, city = 'ALL') {
   if (!isSupabaseConfigured || typeof onUpdate !== 'function') return null;
 
+  const hasCity = city && city !== 'ALL';
+  const channelName = hasCity
+    ? `admin-dispatch-live-${city.toLowerCase().replace(/\s+/g, '-')}`
+    : 'admin-dispatch-live';
+
+  const jobsFilter = hasCity
+    ? { event: '*', schema: 'public', table: 'collection_jobs', filter: `city=eq.${city}` }
+    : { event: '*', schema: 'public', table: 'collection_jobs' };
+
   return supabase
-    .channel('admin-dispatch-live')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'collection_jobs' },
-      () => onUpdate()
-    )
+    .channel(channelName)
+    .on('postgres_changes', jobsFilter, () => onUpdate())
     .on(
       'postgres_changes',
       { event: '*', schema: 'public', table: 'phlebotomists' },
