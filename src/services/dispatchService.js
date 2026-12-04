@@ -134,3 +134,65 @@ export function subscribeAdminDispatch(onUpdate) {
     )
     .subscribe();
 }
+
+/**
+ * Admin: creates a new phlebotomist login + profile via /api/admin-create-phlebotomist.
+ */
+export async function createAdminPhlebotomist(payload) {
+  if (!isSupabaseConfigured) throw new Error('Supabase not configured');
+  const { data: sessionData } = await supabase.auth.getSession();
+  const accessToken = sessionData?.session?.access_token;
+  if (!accessToken) throw new Error('Admin session expired. Please sign in again.');
+
+  const response = await fetch('/api/admin-create-phlebotomist', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.error || 'Failed to create phlebotomist.');
+  }
+  return result.phlebotomist;
+}
+
+/**
+ * Admin: updates an existing phlebotomist's details.
+ */
+export async function updateAdminPhlebotomist(phlebotomistId, updates) {
+  if (!isSupabaseConfigured) throw new Error('Supabase not configured');
+  const { data, error } = await supabase
+    .from('phlebotomists')
+    .update({
+      full_name: updates.fullName,
+      phone: updates.phone,
+      email: updates.email,
+      active_city: updates.activeCity,
+      vehicle_type: updates.vehicleType,
+      vehicle_number: updates.vehicleNumber || null,
+      max_active_jobs: Number(updates.maxActiveJobs) || 5,
+      is_active: updates.isActive !== undefined ? Boolean(updates.isActive) : true,
+      notes: updates.notes || null,
+    })
+    .eq('id', phlebotomistId)
+    .select('*')
+    .single();
+  if (error) throw error;
+  return data;
+}
+
+/**
+ * Admin: toggles active/inactive status of a phlebotomist.
+ */
+export async function togglePhlebotomistActive(phlebotomistId, nextActive) {
+  if (!isSupabaseConfigured) throw new Error('Supabase not configured');
+  const { error } = await supabase
+    .from('phlebotomists')
+    .update({ is_active: Boolean(nextActive) })
+    .eq('id', phlebotomistId);
+  if (error) throw error;
+}

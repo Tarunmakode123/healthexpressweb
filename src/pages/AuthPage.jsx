@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Phone, ArrowRight, CheckCircle2, ShieldCheck,
   Sparkles, AlertCircle, RefreshCw, ChevronLeft, Gift,
@@ -12,8 +12,26 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
 export default function AuthPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { isLoggedIn, user, session } = useAuth();
   const { walletSettings } = useCart();
+
+  const resolvePostLoginRoute = useCallback(async () => {
+    const rawRedirect = searchParams.get('redirect');
+    if (rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')) {
+      return rawRedirect;
+    }
+    try {
+      const { getPhlebotomistProfile } = await import('../services/phlebotomistService');
+      const phlebProfile = await getPhlebotomistProfile();
+      if (phlebProfile?.id) {
+        return '/phlebotomist';
+      }
+    } catch {
+      // Not a phlebotomist or lookup unavailable — default to /dashboard
+    }
+    return '/dashboard';
+  }, [searchParams]);
 
   // Form Fields for Mobile OTP
   const [countryCode, setCountryCode] = useState('+91');
@@ -31,12 +49,18 @@ export default function AuthPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // If already logged in, redirect directly to /dashboard
+  // If already logged in, redirect to ?redirect=..., /phlebotomist (if partner), or /dashboard
   useEffect(() => {
+    let active = true;
     if (session?.user || (isLoggedIn && user)) {
-      navigate('/dashboard', { replace: true });
+      resolvePostLoginRoute().then((target) => {
+        if (active) navigate(target, { replace: true });
+      });
     }
-  }, [session, isLoggedIn, user, navigate]);
+    return () => {
+      active = false;
+    };
+  }, [session, isLoggedIn, user, navigate, resolvePostLoginRoute]);
 
   // OTP Timer countdown (60s)
   useEffect(() => {
@@ -184,7 +208,8 @@ export default function AuthPage() {
       } catch (e) {}
 
       setIsSubmitting(false);
-      navigate('/dashboard', { replace: true });
+      const targetRoute = await resolvePostLoginRoute();
+      navigate(targetRoute, { replace: true });
     } catch (err) {
       console.error('OTP verification exception:', err);
       setError(err.message || 'Authentication error. Please try again.');
