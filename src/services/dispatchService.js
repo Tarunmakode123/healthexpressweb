@@ -32,16 +32,16 @@ export async function fetchAdminDispatchData() {
       .limit(200),
     supabase
       .from('phlebotomists')
-      .select('id, employee_code, full_name, phone, city, availability_status, is_active, max_concurrent_jobs')
+      .select('*')
       .order('full_name', { ascending: true }),
     supabase
       .from('orders')
-      .select('id, order_code, patient_id, order_status, payment_status, payment_method, total_amount, delivery_address, scheduled_date, scheduled_slot, created_at')
+      .select('*')
       .order('created_at', { ascending: false })
       .limit(200),
     supabase
       .from('patients')
-      .select('id, full_name, phone, city')
+      .select('*')
       .limit(500),
   ]);
 
