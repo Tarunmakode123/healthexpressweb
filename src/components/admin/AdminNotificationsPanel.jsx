@@ -131,14 +131,14 @@ export default function AdminNotificationsPanel() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
+      <div className="bg-slate-800/80 rounded-3xl border border-slate-700/80 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xl">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-purple-900 text-white flex items-center justify-center shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-purple-700 text-white flex items-center justify-center shadow-md">
             <Bell className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-lg font-extrabold text-slate-900">Notification Composer & Logs</h2>
-            <p className="text-xs text-slate-500 font-medium">
+            <h2 className="text-lg font-extrabold text-white">Notification Composer & Logs</h2>
+            <p className="text-xs text-slate-400 font-medium">
               Push global marketing promo notifications to everyone or send custom action alerts to individual customers
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function AdminNotificationsPanel() {
         <button
           onClick={loadData}
           disabled={isLoading}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer shrink-0"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-700 text-xs font-extrabold text-slate-200 cursor-pointer shrink-0"
         >
           <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -158,29 +158,29 @@ export default function AdminNotificationsPanel() {
         <div
           className={`p-4 rounded-2xl border flex items-center gap-3 text-xs font-bold ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
+              ? 'bg-emerald-950/60 border-emerald-700/70 text-emerald-200'
+              : 'bg-rose-950/60 border-rose-700/70 text-rose-200'
           }`}
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
           )}
           <span>{feedback.text}</span>
         </div>
       )}
 
       {/* Composer Card */}
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center gap-2">
+      <div className="bg-slate-800/80 rounded-3xl border border-slate-700/80 shadow-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-slate-700/80 bg-slate-900/60 flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setMode('broadcast')}
             className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all cursor-pointer ${
               mode === 'broadcast'
-                ? 'bg-purple-900 text-white shadow-xs'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                ? 'bg-purple-700 text-white shadow-sm'
+                : 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700'
             }`}
           >
             <Megaphone className="w-4 h-4" />
@@ -192,8 +192,8 @@ export default function AdminNotificationsPanel() {
             onClick={() => setMode('direct')}
             className={`px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-2 transition-all cursor-pointer ${
               mode === 'direct'
-                ? 'bg-purple-900 text-white shadow-xs'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                ? 'bg-purple-700 text-white shadow-sm'
+                : 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700'
             }`}
           >
             <UserCheck className="w-4 h-4" />
@@ -205,7 +205,7 @@ export default function AdminNotificationsPanel() {
           <form onSubmit={handleBroadcastSubmit} className="p-6 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                   Campaign Title *
                 </label>
                 <input
@@ -214,12 +214,12 @@ export default function AdminNotificationsPanel() {
                   value={bTitle}
                   onChange={(e) => setBTitle(e.target.value)}
                   placeholder="e.g., Flat 30% Off Full Body Checkup!"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                   Promo Code (Optional)
                 </label>
                 <input
@@ -227,13 +227,13 @@ export default function AdminNotificationsPanel() {
                   value={bPromoCode}
                   onChange={(e) => setBPromoCode(e.target.value.toUpperCase())}
                   placeholder="e.g., HEALTH30"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+              <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                 Message *
               </label>
               <textarea
@@ -242,13 +242,13 @@ export default function AdminNotificationsPanel() {
                 value={bMessage}
                 onChange={(e) => setBMessage(e.target.value)}
                 placeholder="Write the promotional offer or announcement shown to all users..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                   Destination Link (CTA URL)
                 </label>
                 <input
@@ -256,19 +256,19 @@ export default function AdminNotificationsPanel() {
                   value={bCtaUrl}
                   onChange={(e) => setBCtaUrl(e.target.value)}
                   placeholder="/services"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                   Expires At (Optional)
                 </label>
                 <input
                   type="datetime-local"
                   value={bExpiresAt}
                   onChange={(e) => setBExpiresAt(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                 />
               </div>
             </div>
@@ -277,7 +277,7 @@ export default function AdminNotificationsPanel() {
               <button
                 type="submit"
                 disabled={isSendingBroadcast}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-xs font-extrabold shadow-xs disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>{isSendingBroadcast ? 'Publishing...' : 'Push Broadcast to All Users'}</span>
@@ -288,14 +288,14 @@ export default function AdminNotificationsPanel() {
           <form onSubmit={handleDirectSubmit} className="p-6 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                   Target Customer *
                 </label>
                 <select
                   required
                   value={dUserId}
                   onChange={(e) => setDUserId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                 >
                   {users.length === 0 ? (
                     <option value="">No registered customers found</option>
@@ -310,13 +310,13 @@ export default function AdminNotificationsPanel() {
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                   Notification Type
                 </label>
                 <select
                   value={dType}
                   onChange={(e) => setDType(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
                 >
                   <option value="admin_custom">Custom Admin Update</option>
                   <option value="order">Order Update</option>
@@ -329,7 +329,7 @@ export default function AdminNotificationsPanel() {
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+              <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                 Title *
               </label>
               <input
@@ -338,12 +338,12 @@ export default function AdminNotificationsPanel() {
                 value={dTitle}
                 onChange={(e) => setDTitle(e.target.value)}
                 placeholder="e.g., Refund Initiated for Order #HE1024"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+              <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                 Message *
               </label>
               <textarea
@@ -352,12 +352,12 @@ export default function AdminNotificationsPanel() {
                 value={dMessage}
                 onChange={(e) => setDMessage(e.target.value)}
                 placeholder="Enter custom notification message..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+              <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                 Action Link (Optional)
               </label>
               <input
@@ -365,7 +365,7 @@ export default function AdminNotificationsPanel() {
                 value={dActionUrl}
                 onChange={(e) => setDActionUrl(e.target.value)}
                 placeholder="/dashboard?tab=orders"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
             </div>
 
@@ -373,7 +373,7 @@ export default function AdminNotificationsPanel() {
               <button
                 type="submit"
                 disabled={isSendingDirect || !dUserId}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-xs font-extrabold shadow-xs disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold shadow-sm disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>{isSendingDirect ? 'Sending...' : 'Send Custom Notification'}</span>
@@ -386,38 +386,38 @@ export default function AdminNotificationsPanel() {
       {/* Sent Broadcasts & Recent Action Logs */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Global Broadcasts */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <Megaphone className="w-4 h-4 text-amber-600" />
+        <div className="bg-slate-800/80 rounded-3xl border border-slate-700/80 shadow-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-700/80 bg-slate-900/60 flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+              <Megaphone className="w-4 h-4 text-amber-400" />
               <span>Marketing Broadcasts ({broadcasts.length})</span>
             </h3>
           </div>
-          <div className="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+          <div className="divide-y divide-slate-700/70 max-h-[420px] overflow-y-auto">
             {broadcasts.length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 text-center">No broadcasts published yet.</p>
+              <p className="p-6 text-xs text-slate-400 text-center">No broadcasts published yet.</p>
             ) : (
               broadcasts.map((b) => (
                 <div key={b.id} className="p-4 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-extrabold text-slate-900">{b.title}</span>
+                      <span className="text-xs font-extrabold text-white">{b.title}</span>
                       {b.promo_code && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[10px] font-extrabold">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold">
                           <Tag className="w-3 h-3" /> {b.promo_code}
                         </span>
                       )}
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
                           b.is_active
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-slate-100 text-slate-600'
+                            ? 'bg-emerald-500/20 text-emerald-300'
+                            : 'bg-slate-700 text-slate-300'
                         }`}
                       >
                         {b.is_active ? 'Active' : 'Paused'}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 mt-1">{b.message}</p>
+                    <p className="text-xs text-slate-300 mt-1">{b.message}</p>
                     <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {new Date(b.created_at).toLocaleString('en-IN')}
@@ -429,8 +429,8 @@ export default function AdminNotificationsPanel() {
                     onClick={() => handleToggleBroadcast(b)}
                     className={`p-2 rounded-xl border text-xs font-bold cursor-pointer shrink-0 ${
                       b.is_active
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                        ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30'
+                        : 'border-slate-600 bg-slate-700 text-slate-300 hover:bg-slate-600'
                     }`}
                     title={b.is_active ? 'Pause broadcast' : 'Activate broadcast'}
                   >
@@ -443,31 +443,31 @@ export default function AdminNotificationsPanel() {
         </div>
 
         {/* Recent Direct / Action Notifications */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <Bell className="w-4 h-4 text-purple-700" />
+        <div className="bg-slate-800/80 rounded-3xl border border-slate-700/80 shadow-xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-700/80 bg-slate-900/60 flex items-center justify-between">
+            <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+              <Bell className="w-4 h-4 text-purple-400" />
               <span>Recent Action & Custom Alerts ({directNotifications.length})</span>
             </h3>
           </div>
-          <div className="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+          <div className="divide-y divide-slate-700/70 max-h-[420px] overflow-y-auto">
             {directNotifications.length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 text-center">
+              <p className="p-6 text-xs text-slate-400 text-center">
                 No platform action or custom notifications yet.
               </p>
             ) : (
               directNotifications.map((n) => (
                 <div key={n.id} className="p-4 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[10px] font-extrabold uppercase">
+                    <span className="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/40 text-[10px] font-extrabold uppercase">
                       {n.type}
                     </span>
                     <span className="text-[11px] text-slate-400">
                       {new Date(n.created_at).toLocaleString('en-IN')}
                     </span>
                   </div>
-                  <p className="text-xs font-extrabold text-slate-900">{n.title}</p>
-                  <p className="text-xs text-slate-600">{n.message}</p>
+                  <p className="text-xs font-extrabold text-white">{n.title}</p>
+                  <p className="text-xs text-slate-300">{n.message}</p>
                 </div>
               ))
             )}

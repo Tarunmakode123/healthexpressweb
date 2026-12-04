@@ -16,7 +16,6 @@ DECLARE
   v_job_id uuid := gen_random_uuid();
   v_job_code text;
 BEGIN
-  -- Skip cancelled/completed/refunded orders or explicit walk-in centre visits
   IF UPPER(COALESCE(NEW.order_status, 'PENDING')) NOT IN ('PENDING', 'CONFIRMED') THEN
     RETURN NEW;
   END IF;
@@ -30,9 +29,21 @@ BEGIN
   FROM public.patients p
   WHERE p.id = NEW.patient_id;
 
-  v_city := COALESCE(v_city, 'Bengaluru');
-  v_sched_date := COALESCE(NULLIF(trim(NEW.scheduled_date), ''), to_char(now(), 'YYYY-MM-DD'));
-  v_sched_slot := COALESCE(NULLIF(trim(NEW.scheduled_slot), ''), '08:00 AM - 10:00 AM');
+  v_city := COALESCE(NULLIF(trim(v_city), ''), 'Bengaluru');
+  IF char_length(v_city) < 2 THEN
+    v_city := 'Bengaluru';
+  END IF;
+
+  v_sched_date := trim(COALESCE(NEW.scheduled_date, ''));
+  IF v_sched_date !~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' THEN
+    v_sched_date := to_char(now(), 'YYYY-MM-DD');
+  END IF;
+
+  v_sched_slot := trim(COALESCE(NEW.scheduled_slot, ''));
+  IF char_length(v_sched_slot) < 3 THEN
+    v_sched_slot := '08:00 AM - 10:00 AM';
+  END IF;
+
   v_job_code := 'JOB-' || to_char(now(), 'YYYYMMDD') || '-' || upper(substring(replace(v_job_id::text, '-', ''), 1, 6));
 
   INSERT INTO public.collection_jobs (
@@ -69,7 +80,6 @@ BEGIN
 
   RETURN NEW;
 EXCEPTION WHEN OTHERS THEN
-  -- Never block order checkout if collection job auto-creation encounters an unexpected error
   RETURN NEW;
 END;
 $$;
@@ -80,7 +90,6 @@ CREATE TRIGGER trg_auto_create_collection_job_on_order
   FOR EACH ROW
   EXECUTE FUNCTION public.auto_create_collection_job_on_order();
 
--- RPC for Admin Portal: sync any orders missing a collection_jobs row
 CREATE OR REPLACE FUNCTION public.admin_sync_missing_collection_jobs()
 RETURNS integer
 LANGUAGE plpgsql
@@ -92,6 +101,9 @@ DECLARE
   v_rec record;
   v_job_id uuid;
   v_job_code text;
+  v_city text;
+  v_sched_date text;
+  v_sched_slot text;
 BEGIN
   IF auth.role() IS DISTINCT FROM 'service_role'
      AND public.check_is_admin() IS NOT TRUE
@@ -103,9 +115,10 @@ BEGIN
     SELECT
       o.id AS order_id,
       o.patient_id,
-      COALESCE(NULLIF(trim(p.city), ''), 'Bengaluru') AS city,
-      COALESCE(NULLIF(trim(o.scheduled_date), ''), to_char(o.created_at, 'YYYY-MM-DD')) AS scheduled_date,
-      COALESCE(NULLIF(trim(o.scheduled_slot), ''), '08:00 AM - 10:00 AM') AS scheduled_slot,
+      o.created_at,
+      p.city AS patient_city,
+      o.scheduled_date,
+      o.scheduled_slot,
       COALESCE(o.delivery_address, '') AS delivery_address
     FROM public.orders o
     LEFT JOIN public.patients p ON p.id = o.patient_id
@@ -117,6 +130,21 @@ BEGIN
     v_job_id := gen_random_uuid();
     v_job_code := 'JOB-' || to_char(now(), 'YYYYMMDD') || '-' || upper(substring(replace(v_job_id::text, '-', ''), 1, 6));
 
+    v_city := COALESCE(NULLIF(trim(v_rec.patient_city), ''), 'Bengaluru');
+    IF char_length(v_city) < 2 THEN
+      v_city := 'Bengaluru';
+    END IF;
+
+    v_sched_date := trim(COALESCE(v_rec.scheduled_date, ''));
+    IF v_sched_date !~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' THEN
+      v_sched_date := to_char(COALESCE(v_rec.created_at, now()), 'YYYY-MM-DD');
+    END IF;
+
+    v_sched_slot := trim(COALESCE(v_rec.scheduled_slot, ''));
+    IF char_length(v_sched_slot) < 3 THEN
+      v_sched_slot := '08:00 AM - 10:00 AM';
+    END IF;
+
     INSERT INTO public.collection_jobs (
       id, job_code, order_id, patient_id, phlebotomist_id,
       status, priority, city, scheduled_date, scheduled_slot,
@@ -124,7 +152,7 @@ BEGIN
     )
     VALUES (
       v_job_id, v_job_code, v_rec.order_id, v_rec.patient_id, NULL,
-      'PENDING_ASSIGNMENT', 'NORMAL', v_rec.city, v_rec.scheduled_date, v_rec.scheduled_slot,
+      'PENDING_ASSIGNMENT', 'NORMAL', v_city, v_sched_date, v_sched_slot,
       1, false, v_rec.delivery_address
     )
     ON CONFLICT (order_id, visit_number) DO NOTHING;
@@ -139,20 +167,23 @@ $$;
 REVOKE EXECUTE ON FUNCTION public.admin_sync_missing_collection_jobs() FROM public;
 GRANT EXECUTE ON FUNCTION public.admin_sync_missing_collection_jobs() TO authenticated, service_role;
 
--- One-time backfill for existing eligible orders (e.g. HX-204956)
 DO $$
 DECLARE
   v_rec record;
   v_job_id uuid;
   v_job_code text;
+  v_city text;
+  v_sched_date text;
+  v_sched_slot text;
 BEGIN
   FOR v_rec IN
     SELECT
       o.id AS order_id,
       o.patient_id,
-      COALESCE(NULLIF(trim(p.city), ''), 'Bengaluru') AS city,
-      COALESCE(NULLIF(trim(o.scheduled_date), ''), to_char(o.created_at, 'YYYY-MM-DD')) AS scheduled_date,
-      COALESCE(NULLIF(trim(o.scheduled_slot), ''), '08:00 AM - 10:00 AM') AS scheduled_slot,
+      o.created_at,
+      p.city AS patient_city,
+      o.scheduled_date,
+      o.scheduled_slot,
       COALESCE(o.delivery_address, '') AS delivery_address
     FROM public.orders o
     LEFT JOIN public.patients p ON p.id = o.patient_id
@@ -164,6 +195,21 @@ BEGIN
     v_job_id := gen_random_uuid();
     v_job_code := 'JOB-' || to_char(now(), 'YYYYMMDD') || '-' || upper(substring(replace(v_job_id::text, '-', ''), 1, 6));
 
+    v_city := COALESCE(NULLIF(trim(v_rec.patient_city), ''), 'Bengaluru');
+    IF char_length(v_city) < 2 THEN
+      v_city := 'Bengaluru';
+    END IF;
+
+    v_sched_date := trim(COALESCE(v_rec.scheduled_date, ''));
+    IF v_sched_date !~ '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$' THEN
+      v_sched_date := to_char(COALESCE(v_rec.created_at, now()), 'YYYY-MM-DD');
+    END IF;
+
+    v_sched_slot := trim(COALESCE(v_rec.scheduled_slot, ''));
+    IF char_length(v_sched_slot) < 3 THEN
+      v_sched_slot := '08:00 AM - 10:00 AM';
+    END IF;
+
     INSERT INTO public.collection_jobs (
       id, job_code, order_id, patient_id, phlebotomist_id,
       status, priority, city, scheduled_date, scheduled_slot,
@@ -171,7 +217,7 @@ BEGIN
     )
     VALUES (
       v_job_id, v_job_code, v_rec.order_id, v_rec.patient_id, NULL,
-      'PENDING_ASSIGNMENT', 'NORMAL', v_rec.city, v_rec.scheduled_date, v_rec.scheduled_slot,
+      'PENDING_ASSIGNMENT', 'NORMAL', v_city, v_sched_date, v_sched_slot,
       1, false, v_rec.delivery_address
     )
     ON CONFLICT (order_id, visit_number) DO NOTHING;

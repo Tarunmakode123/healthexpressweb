@@ -28,27 +28,27 @@ import { unsubscribeChannel } from '../../services/realtimeService';
 
 function getJobStatusBadge(status = '') {
   const s = String(status || '').toUpperCase();
-  if (s === 'PENDING_ASSIGNMENT' || s === 'REASSIGNMENT_REQUIRED') {
-    return 'bg-amber-100 text-amber-900 border-amber-200';
+  if (s === 'PENDING_ASSIGNMENT' || s === 'REASSIGNMENT_REQUIRED' || s === 'RESCHEDULED') {
+    return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
   }
-  if (['ASSIGNED', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED'].includes(s)) {
-    return 'bg-sky-100 text-sky-900 border-sky-200';
+  if (['ASSIGNED', 'ACCEPTED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS'].includes(s)) {
+    return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
   }
   if (['OTP_VERIFIED', 'SAMPLE_COLLECTED', 'HANDED_OVER'].includes(s)) {
-    return 'bg-purple-100 text-purple-900 border-purple-200';
+    return 'bg-purple-500/20 text-purple-300 border-purple-500/40';
   }
   if (['LAB_RECEIVED', 'COMPLETED'].includes(s)) {
-    return 'bg-emerald-100 text-emerald-900 border-emerald-200';
+    return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
   }
-  return 'bg-rose-100 text-rose-900 border-rose-200';
+  return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
 }
 
 function getPhlebStatusBadge(status = '') {
   const s = String(status || '').toUpperCase();
-  if (s === 'AVAILABLE') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-  if (s === 'BUSY') return 'bg-sky-100 text-sky-800 border-sky-200';
-  if (s === 'ON_BREAK') return 'bg-amber-100 text-amber-800 border-amber-200';
-  return 'bg-slate-100 text-slate-600 border-slate-200';
+  if (s === 'AVAILABLE') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+  if (s === 'BUSY') return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+  if (s === 'ON_BREAK') return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+  return 'bg-slate-700 text-slate-300 border-slate-600';
 }
 
 export default function AdminDispatchPanel() {
@@ -157,16 +157,16 @@ export default function AdminDispatchPanel() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
+      <div className="bg-slate-800/80 rounded-3xl border border-slate-700/80 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xl">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-purple-900 text-white flex items-center justify-center shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-purple-700 text-white flex items-center justify-center shadow-md">
             <Truck className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-lg font-extrabold text-slate-900">
+            <h2 className="text-lg font-extrabold text-white">
               Dispatch & Phlebotomist Assignment
             </h2>
-            <p className="text-xs text-slate-500 font-medium">
+            <p className="text-xs text-slate-400 font-medium">
               Assign home-collection orders to online phlebotomists and track live field progress
             </p>
           </div>
@@ -177,7 +177,7 @@ export default function AdminDispatchPanel() {
             type="button"
             onClick={handleSyncOrders}
             disabled={isSyncing}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4" />
             <span>
@@ -193,7 +193,7 @@ export default function AdminDispatchPanel() {
             type="button"
             onClick={loadDispatchData}
             disabled={isLoading}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-extrabold text-slate-700 cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-700 text-xs font-extrabold text-slate-200 cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -203,23 +203,23 @@ export default function AdminDispatchPanel() {
 
       {/* KPI Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <p className="text-xs font-bold text-slate-500">Pending Assignment</p>
-          <p className="text-2xl font-black text-amber-600 mt-1">{summary.pending}</p>
+        <div className="bg-slate-800/80 rounded-2xl border border-slate-700/80 p-4 shadow-md">
+          <p className="text-xs font-bold text-slate-400">Pending Assignment</p>
+          <p className="text-2xl font-black text-amber-400 mt-1">{summary.pending}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <p className="text-xs font-bold text-slate-500">Active in Field</p>
-          <p className="text-2xl font-black text-sky-600 mt-1">{summary.active}</p>
+        <div className="bg-slate-800/80 rounded-2xl border border-slate-700/80 p-4 shadow-md">
+          <p className="text-xs font-bold text-slate-400">Active in Field</p>
+          <p className="text-2xl font-black text-sky-400 mt-1">{summary.active}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <p className="text-xs font-bold text-slate-500">Completed / Lab Received</p>
-          <p className="text-2xl font-black text-emerald-600 mt-1">{summary.completed}</p>
+        <div className="bg-slate-800/80 rounded-2xl border border-slate-700/80 p-4 shadow-md">
+          <p className="text-xs font-bold text-slate-400">Completed / Lab Received</p>
+          <p className="text-2xl font-black text-emerald-400 mt-1">{summary.completed}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-slate-200 p-4">
-          <p className="text-xs font-bold text-slate-500">Online Phlebotomists</p>
-          <p className="text-2xl font-black text-purple-800 mt-1">
+        <div className="bg-slate-800/80 rounded-2xl border border-slate-700/80 p-4 shadow-md">
+          <p className="text-xs font-bold text-slate-400">Online Phlebotomists</p>
+          <p className="text-2xl font-black text-purple-300 mt-1">
             {summary.onlinePhlebs}{' '}
-            <span className="text-xs font-bold text-slate-400">/ {summary.totalPhlebs}</span>
+            <span className="text-xs font-bold text-slate-500">/ {summary.totalPhlebs}</span>
           </p>
         </div>
       </div>
@@ -228,14 +228,14 @@ export default function AdminDispatchPanel() {
         <div
           className={`p-4 rounded-2xl border flex items-center gap-3 text-xs font-bold ${
             feedback.type === 'success'
-              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-              : 'bg-rose-50 border-rose-200 text-rose-900'
+              ? 'bg-emerald-950/60 border-emerald-700/70 text-emerald-200'
+              : 'bg-rose-950/60 border-rose-700/70 text-rose-200'
           }`}
         >
           {feedback.type === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
           )}
           <span>{feedback.text}</span>
         </div>
@@ -244,8 +244,8 @@ export default function AdminDispatchPanel() {
       {/* Main Split: Jobs Queue + Phlebotomist Fleet */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Left 2 cols: Collection Jobs Queue */}
-        <div className="xl:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/70">
+        <div className="xl:col-span-2 bg-slate-800/80 rounded-3xl border border-slate-700/80 shadow-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/60">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               {[
                 { id: DISPATCH_TABS.PENDING, label: `Pending (${summary.pending})` },
@@ -259,8 +259,8 @@ export default function AdminDispatchPanel() {
                   onClick={() => setActiveTab(t.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer ${
                     activeTab === t.id
-                      ? 'bg-purple-900 text-white'
-                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                      ? 'bg-purple-700 text-white'
+                      : 'bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700'
                   }`}
                 >
                   {t.label}
@@ -275,23 +275,23 @@ export default function AdminDispatchPanel() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search order, job, patient..."
-                className="pl-9 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 w-full sm:w-56"
+                className="pl-9 pr-3 py-1.5 rounded-xl border border-slate-700 text-xs text-white placeholder-slate-400 bg-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full sm:w-56"
               />
             </div>
           </div>
 
-          <div className="divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
+          <div className="divide-y divide-slate-700/70 max-h-[600px] overflow-y-auto">
             {isLoading ? (
               <div className="p-6 space-y-3">
                 {[1, 2, 3].map((n) => (
-                  <div key={n} className="h-24 rounded-2xl bg-slate-100 animate-pulse" />
+                  <div key={n} className="h-24 rounded-2xl bg-slate-900/70 animate-pulse" />
                 ))}
               </div>
             ) : filteredJobs.length === 0 ? (
-              <div className="py-12 px-6 text-center text-slate-500 text-xs">
+              <div className="py-12 px-6 text-center text-slate-400 text-xs">
                 No collection jobs in this view.
                 {unqueuedOrders.length > 0 && (
-                  <div className="mt-2 font-bold text-amber-700">
+                  <div className="mt-2 font-bold text-amber-400">
                     {unqueuedOrders.length} pending order(s) found — click “Sync Missing Order(s)” above.
                   </div>
                 )}
@@ -302,11 +302,11 @@ export default function AdminDispatchPanel() {
                   String(job.status || '').toUpperCase()
                 );
                 return (
-                  <div key={job.id} className="p-5 hover:bg-slate-50/60 transition-colors space-y-3">
+                  <div key={job.id} className="p-5 hover:bg-slate-900/40 transition-colors space-y-3">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-black text-slate-900">
+                          <span className="text-sm font-black text-white">
                             {job.order?.order_code || job.job_code}
                           </span>
                           <span className="text-[11px] font-bold text-slate-400">
@@ -320,31 +320,31 @@ export default function AdminDispatchPanel() {
                             {String(job.status || '').replaceAll('_', ' ')}
                           </span>
                           {job.order?.payment_method && (
-                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-extrabold uppercase">
+                            <span className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-extrabold uppercase">
                               {job.order.payment_method} • {job.order.payment_status}
                             </span>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                          <span className="font-bold text-slate-800">
+                        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+                          <span className="font-bold text-white">
                             {job.patient?.full_name || 'Patient'}
                           </span>
                           {job.patient?.phone && (
-                            <span className="inline-flex items-center gap-1">
+                            <span className="inline-flex items-center gap-1 text-slate-300">
                               <Phone className="w-3 h-3 text-slate-400" />
                               {job.patient.phone}
                             </span>
                           )}
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-1 text-slate-400">
                             <Clock className="w-3 h-3 text-slate-400" />
                             {job.scheduled_date} • {job.scheduled_slot}
                           </span>
                         </div>
 
                         {(job.special_instructions || job.order?.delivery_address) && (
-                          <p className="text-xs text-slate-500 flex items-start gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-purple-600 shrink-0 mt-0.5" />
+                          <p className="text-xs text-slate-400 flex items-start gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-purple-400 shrink-0 mt-0.5" />
                             <span>
                               {job.special_instructions || job.order?.delivery_address} ({job.city})
                             </span>
@@ -354,19 +354,19 @@ export default function AdminDispatchPanel() {
 
                       <div className="flex flex-col items-end gap-2">
                         {job.phlebotomist ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-extrabold">
-                            <UserCheck className="w-3.5 h-3.5 text-purple-700" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-purple-900/60 border border-purple-700/70 text-purple-200 text-xs font-extrabold">
+                            <UserCheck className="w-3.5 h-3.5 text-purple-300" />
                             {job.phlebotomist.full_name}
                           </span>
                         ) : (
-                          <span className="text-xs font-bold text-amber-700">Unassigned</span>
+                          <span className="text-xs font-bold text-amber-400">Unassigned</span>
                         )}
 
                         {!isCompleted && (
                           <button
                             type="button"
                             onClick={() => openAssignModal(job)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-xs font-extrabold cursor-pointer shadow-2xs"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold cursor-pointer shadow-sm"
                           >
                             {job.phlebotomist ? (
                               <>
@@ -391,23 +391,23 @@ export default function AdminDispatchPanel() {
         </div>
 
         {/* Right col: Live Phlebotomist Fleet */}
-        <div className="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden h-fit">
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-            <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-              <Users className="w-4 h-4 text-purple-700" />
+        <div className="bg-slate-800/80 rounded-3xl border border-slate-700/80 shadow-xl overflow-hidden h-fit">
+          <div className="px-5 py-4 border-b border-slate-700/80 flex items-center justify-between bg-slate-900/60">
+            <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
+              <Users className="w-4 h-4 text-purple-400" />
               <span>Phlebotomist Fleet ({phlebotomists.length})</span>
             </h3>
           </div>
-          <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+          <div className="divide-y divide-slate-700/70 max-h-[540px] overflow-y-auto">
             {phlebotomists.length === 0 ? (
-              <p className="p-6 text-xs text-slate-500 text-center">No phlebotomists registered.</p>
+              <p className="p-6 text-xs text-slate-400 text-center">No phlebotomists registered.</p>
             ) : (
               phlebotomists.map((p) => (
                 <div key={p.id} className="p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-xs font-extrabold text-slate-900 truncate">{p.full_name}</p>
-                    <p className="text-[11px] text-slate-500">
-                      {p.employee_code} • {p.city || 'Bengaluru'}
+                    <p className="text-xs font-extrabold text-white truncate">{p.full_name}</p>
+                    <p className="text-[11px] text-slate-400">
+                      {p.employee_code} • {p.active_city || p.city || 'Bengaluru'}
                     </p>
                   </div>
                   <span
@@ -426,12 +426,12 @@ export default function AdminDispatchPanel() {
 
       {/* Assign Phlebotomist Modal */}
       {assignModalJob && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-slate-900 rounded-3xl border border-slate-700 shadow-2xl w-full max-w-md overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-black text-slate-900">Assign Phlebotomist</h3>
-                <p className="text-xs text-slate-500">
+                <h3 className="text-sm font-black text-white">Assign Phlebotomist</h3>
+                <p className="text-xs text-slate-400">
                   {assignModalJob.order?.order_code || assignModalJob.job_code} •{' '}
                   {assignModalJob.patient?.full_name}
                 </p>
@@ -439,7 +439,7 @@ export default function AdminDispatchPanel() {
               <button
                 type="button"
                 onClick={() => setAssignModalJob(null)}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -447,14 +447,14 @@ export default function AdminDispatchPanel() {
 
             <form onSubmit={handleAssignSubmit} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                   Select Phlebotomist *
                 </label>
                 <select
                   required
                   value={selectedPhlebId}
                   onChange={(e) => setSelectedPhlebId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 text-sm text-white bg-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
                 >
                   <option value="">-- Choose a phlebotomist --</option>
                   {phlebotomists.map((p) => {
@@ -467,15 +467,15 @@ export default function AdminDispatchPanel() {
                     );
                   })}
                 </select>
-                <p className="text-[11px] text-slate-500 mt-1.5">
-                  Note: Phlebotomists must switch their status to <strong>Online</strong> in{' '}
-                  <code>/phlebotomist</code> to receive assignments.
+                <p className="text-[11px] text-slate-400 mt-1.5">
+                  Note: Phlebotomists must switch their status to <strong className="text-slate-200">Online</strong> in{' '}
+                  <code className="text-purple-300">/phlebotomist</code> to receive assignments.
                 </p>
               </div>
 
               {assignModalJob.phlebotomist_id && (
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-extrabold text-slate-300 mb-1.5">
                     Reassignment Reason (Optional)
                   </label>
                   <input
@@ -483,7 +483,7 @@ export default function AdminDispatchPanel() {
                     value={assignReason}
                     onChange={(e) => setAssignReason(e.target.value)}
                     placeholder="e.g., Closer to patient pincode"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-700 text-sm text-white bg-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
                 </div>
               )}
@@ -492,14 +492,14 @@ export default function AdminDispatchPanel() {
                 <button
                   type="button"
                   onClick={() => setAssignModalJob(null)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-slate-700 text-xs font-bold text-slate-300 hover:bg-slate-800 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isAssigning || !selectedPhlebId}
-                  className="px-5 py-2 rounded-xl bg-purple-900 hover:bg-purple-800 text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold disabled:opacity-50 cursor-pointer"
                 >
                   {isAssigning ? 'Assigning...' : 'Confirm Assignment'}
                 </button>

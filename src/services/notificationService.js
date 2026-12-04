@@ -148,7 +148,7 @@ export async function fetchAdminNotificationsData() {
       .limit(100),
     supabase
       .from('patients')
-      .select('user_id, full_name, phone, email')
+      .select('*')
       .not('user_id', 'is', null)
       .order('created_at', { ascending: false })
       .limit(200),
