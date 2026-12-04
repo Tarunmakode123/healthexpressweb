@@ -16,11 +16,12 @@ export function AuthProvider({ children }) {
       const { data: { session: activeSession } } = await supabase.auth.getSession();
       if (!activeSession?.user) return;
 
-      // Zero-argument call: Server derives verified phone number from auth.users for auth.uid()
-      const { error } = await supabase.rpc('link_guest_records_on_otp_login');
-
-      if (error) {
-        console.warn('Guest record linking notice:', error.message);
+      // Only invoke phone-based guest record linking when the user has a verified phone
+      if (activeSession.user.phone) {
+        const { error } = await supabase.rpc('link_guest_records_on_otp_login');
+        if (error) {
+          console.warn('Guest record linking notice:', error.message);
+        }
       }
 
       // Automatically claim idempotent signup reward for patient

@@ -108,18 +108,21 @@ export async function getMemberOverview(userId) {
     };
   }
 
-  // 1. ISOLATED OPTIONAL GUEST LINKING RPC (Failure must NEVER block prescription loading)
+  // 1. ISOLATED OPTIONAL GUEST LINKING RPC (Only when user has a verified phone)
   try {
-    const { data: linkData, error: linkErr } = await supabase.rpc('link_guest_records_on_otp_login');
-    if (linkErr) {
-      console.warn('[HEALTH FORENSIC] LINK RPC ERROR:', {
-        message: linkErr.message,
-        code: linkErr.code,
-        details: linkErr.details,
-        hint: linkErr.hint
-      });
-    } else {
-      console.info('[HEALTH FORENSIC] LINK RPC SUCCESS:', linkData);
+    const { data: authUserData } = await supabase.auth.getUser();
+    if (authUserData?.user?.phone) {
+      const { data: linkData, error: linkErr } = await supabase.rpc('link_guest_records_on_otp_login');
+      if (linkErr) {
+        console.warn('[HEALTH FORENSIC] LINK RPC ERROR:', {
+          message: linkErr.message,
+          code: linkErr.code,
+          details: linkErr.details,
+          hint: linkErr.hint
+        });
+      } else {
+        console.info('[HEALTH FORENSIC] LINK RPC SUCCESS:', linkData);
+      }
     }
   } catch (linkEx) {
     console.warn('[HEALTH FORENSIC] LINK RPC EXCEPTION:', linkEx);
