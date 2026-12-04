@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -16,27 +16,39 @@ import HealthExpressIntro from './components/common/HealthExpressIntro';
 import { getSeoMetadata } from './seo/metadata';
 
 import HomePage from './pages/HomePage';
-import ServicesPage from './pages/ServicesPage';
-import HomeNursingCarePage from './pages/HomeNursingCarePage';
-import ServiceDetailPage from './pages/ServiceDetailPage';
-import HealthLibraryPage from './pages/HealthLibraryPage';
-import ArticleDetailPage from './pages/ArticleDetailPage';
-import HealthCalculatorsPage from './pages/HealthCalculatorsPage';
-import CalculatorDetailPage from './pages/CalculatorDetailPage';
-import SurgeriesPage from './pages/SurgeriesPage';
-import SurgeryDetailPage from './pages/SurgeryDetailPage';
-import AboutPage from './pages/AboutPage';
-import HowItWorksPage from './pages/HowItWorksPage';
-import ProvidersPage from './pages/ProvidersPage';
-import ContactPage from './pages/ContactPage';
-import TelemedicinePage from './pages/TelemedicinePage';
-import LegalPage from './pages/LegalPage';
-import AuthPage from './pages/AuthPage';
-import GenericDashboardPage from './pages/GenericDashboardPage';
-import AdminDashboardPage from './pages/AdminDashboardPage';
-import DispatchDashboard from './pages/admin/Dispatch';
-import OrderTrackingPage from './pages/OrderTrackingPage';
-import PhlebotomistPortalPage from './pages/PhlebotomistPortalPage';
+
+const ServicesPage = lazy(() => import('./pages/ServicesPage'));
+const HomeNursingCarePage = lazy(() => import('./pages/HomeNursingCarePage'));
+const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
+const HealthLibraryPage = lazy(() => import('./pages/HealthLibraryPage'));
+const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage'));
+const HealthCalculatorsPage = lazy(() => import('./pages/HealthCalculatorsPage'));
+const CalculatorDetailPage = lazy(() => import('./pages/CalculatorDetailPage'));
+const SurgeriesPage = lazy(() => import('./pages/SurgeriesPage'));
+const SurgeryDetailPage = lazy(() => import('./pages/SurgeryDetailPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const HowItWorksPage = lazy(() => import('./pages/HowItWorksPage'));
+const ProvidersPage = lazy(() => import('./pages/ProvidersPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const TelemedicinePage = lazy(() => import('./pages/TelemedicinePage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const GenericDashboardPage = lazy(() => import('./pages/GenericDashboardPage'));
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
+const DispatchDashboard = lazy(() => import('./pages/admin/Dispatch'));
+const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage'));
+const PhlebotomistPortalPage = lazy(() => import('./pages/PhlebotomistPortalPage'));
+
+function PageRouteFallback() {
+  return (
+    <div className="min-h-[55vh] flex items-center justify-center p-6 text-purple-900 font-sans">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-8 h-8 border-4 border-purple-600 border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs font-extrabold tracking-wide text-slate-500">Loading...</span>
+      </div>
+    </div>
+  );
+}
 
 // Protected Route Component for Authenticated User Session
 function ProtectedRoute({ children }) {
@@ -230,6 +242,7 @@ function MainLayout() {
 
         {/* Main Content Area */}
         <main className="flex-1">
+          <Suspense fallback={<PageRouteFallback />}>
           <Routes>
             <Route path="/" element={<HomePage onOpenUploadModal={handleOpenUploadModal} onOpenCalculatorModal={handleOpenCalcModal} />} />
             <Route path="/services" element={<ServicesPage onOpenUploadModal={handleOpenUploadModal} />} />
@@ -261,6 +274,7 @@ function MainLayout() {
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/*" element={<AdminDashboardPage />} />
           </Routes>
+          </Suspense>
         </main>
 
         {/* Public Website Footer & Floating Widgets (Public Consumer Pages Only) */}

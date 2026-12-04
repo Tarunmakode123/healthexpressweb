@@ -118,41 +118,78 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    let targetUserId: string | null = null;
-    const { data: listData, error: listErr } = await adminClient.auth.admin.listUsers({
-      page: 1,
-      perPage: 1000,
-    });
-    if (listErr) {
-      return jsonResponse({ error: listErr.message }, 500);
+    // 1. O(1) duplicate check on phlebotomists table first
+    const { data: existingPhleb } = await adminClient
+      .from("phlebotomists")
+      .select("id, employee_code")
+      .or(`phone.eq.${normalizedPhone},email.eq.${trimmedEmail}`)
+      .limit(1)
+      .maybeSingle();
+
+    if (existingPhleb) {
+      return jsonResponse(
+        { error: `This user is already registered as a phlebotomist (${existingPhleb.employee_code}).` },
+        409
+      );
     }
 
-    const existingAuthUser = (listData?.users || []).find((u) => {
-      const uPhone = (u.phone || "").replace(/^\+/, "");
-      const uEmail = (u.email || "").toLowerCase();
-      return (uPhone && uPhone === phoneDigits) || (uEmail && uEmail === trimmedEmail);
+    // 2. Try creating auth user directly (O(1) for new users)
+    let targetUserId: string | null = null;
+    const { data: createdAuth, error: createAuthErr } = await adminClient.auth.admin.createUser({
+      phone: normalizedPhone,
+      email: trimmedEmail,
+      phone_confirm: true,
+      email_confirm: true,
+      user_metadata: {
+        full_name: trimmedName,
+        role: "phlebotomist",
+      },
     });
 
-    if (existingAuthUser) {
-      targetUserId = existingAuthUser.id;
+    if (createdAuth?.user?.id) {
+      targetUserId = createdAuth.user.id;
     } else {
-      const { data: createdAuth, error: createAuthErr } = await adminClient.auth.admin.createUser({
-        phone: normalizedPhone,
-        email: trimmedEmail,
-        phone_confirm: true,
-        email_confirm: true,
-        user_metadata: {
-          full_name: trimmedName,
-          role: "phlebotomist",
-        },
-      });
-      if (createAuthErr || !createdAuth?.user?.id) {
+      // 3. Fallback if user already exists in auth.users: check indexed patients table first
+      const { data: patientMatch } = await adminClient
+        .from("patients")
+        .select("user_id")
+        .not("user_id", "is", null)
+        .or(`phone_e164.eq.${normalizedPhone},phone.eq.${normalizedPhone},email.eq.${trimmedEmail}`)
+        .limit(1)
+        .maybeSingle();
+
+      if (patientMatch?.user_id) {
+        targetUserId = patientMatch.user_id;
+      } else {
+        // 4. Paginated scan fallback across all auth.users pages
+        for (let page = 1; page <= 100; page += 1) {
+          const { data: listData, error: listErr } = await adminClient.auth.admin.listUsers({
+            page,
+            perPage: 1000,
+          });
+          if (listErr) {
+            return jsonResponse({ error: listErr.message }, 500);
+          }
+          const users = listData?.users || [];
+          const match = users.find((u) => {
+            const uPhone = (u.phone || "").replace(/^\+/, "");
+            const uEmail = (u.email || "").toLowerCase();
+            return (uPhone && uPhone === phoneDigits) || (uEmail && uEmail === trimmedEmail);
+          });
+          if (match?.id) {
+            targetUserId = match.id;
+            break;
+          }
+          if (users.length < 1000) break;
+        }
+      }
+
+      if (!targetUserId) {
         return jsonResponse(
-          { error: createAuthErr?.message || "Could not create phlebotomist auth account." },
+          { error: createAuthErr?.message || "Could not create or locate phlebotomist auth account." },
           400
         );
       }
-      targetUserId = createdAuth.user.id;
     }
 
     const { data: existingProfile } = await adminClient

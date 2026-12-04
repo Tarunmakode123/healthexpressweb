@@ -77,6 +77,131 @@ export async function fetchAdminDispatchData() {
   };
 }
 
+const PENDING_STATUSES = ['PENDING_ASSIGNMENT', 'REASSIGNMENT_REQUIRED', 'RESCHEDULED'];
+const ACTIVE_STATUSES = [
+  'ASSIGNED',
+  'ACCEPTED',
+  'EN_ROUTE',
+  'ARRIVED',
+  'IN_PROGRESS',
+  'OTP_VERIFIED',
+  'SAMPLE_COLLECTED',
+  'HANDED_OVER',
+];
+const COMPLETED_STATUSES = ['LAB_RECEIVED', 'COMPLETED', 'CANCELLED', 'FAILED'];
+
+/**
+ * Scalable server-side paginated fetch for Admin Dispatch.
+ * Fetches only the requested page of collection_jobs + referenced orders/patients.
+ */
+export async function fetchPaginatedDispatchJobs({
+  page = 1,
+  pageSize = 25,
+  tab = DISPATCH_TABS.PENDING,
+  search = '',
+} = {}) {
+  if (!isSupabaseConfigured) {
+    return {
+      jobs: [],
+      totalCount: 0,
+      phlebotomists: [],
+      counts: { pending: 0, active: 0, completed: 0, all: 0 },
+    };
+  }
+
+  const safePage = Math.max(1, Number(page) || 1);
+  const safeSize = Math.min(100, Math.max(5, Number(pageSize) || 25));
+  const from = (safePage - 1) * safeSize;
+  const to = from + safeSize - 1;
+
+  let jobsQuery = supabase
+    .from('collection_jobs')
+    .select('*', { count: 'exact' })
+    .order('created_at', { ascending: false });
+
+  if (tab === DISPATCH_TABS.PENDING) {
+    jobsQuery = jobsQuery.in('status', PENDING_STATUSES);
+  } else if (tab === DISPATCH_TABS.ACTIVE) {
+    jobsQuery = jobsQuery.in('status', ACTIVE_STATUSES);
+  } else if (tab === DISPATCH_TABS.COMPLETED) {
+    jobsQuery = jobsQuery.in('status', COMPLETED_STATUSES);
+  }
+
+  const q = String(search || '').trim();
+  if (q) {
+    jobsQuery = jobsQuery.or(
+      `job_code.ilike.%${q}%,city.ilike.%${q}%,special_instructions.ilike.%${q}%`
+    );
+  }
+
+  jobsQuery = jobsQuery.range(from, to);
+
+  const [
+    jobsRes,
+    phlebsRes,
+    pendingCountRes,
+    activeCountRes,
+    completedCountRes,
+    allCountRes,
+  ] = await Promise.all([
+    jobsQuery,
+    supabase.from('phlebotomists').select('*').order('full_name', { ascending: true }),
+    supabase
+      .from('collection_jobs')
+      .select('id', { count: 'exact', head: true })
+      .in('status', PENDING_STATUSES),
+    supabase
+      .from('collection_jobs')
+      .select('id', { count: 'exact', head: true })
+      .in('status', ACTIVE_STATUSES),
+    supabase
+      .from('collection_jobs')
+      .select('id', { count: 'exact', head: true })
+      .in('status', COMPLETED_STATUSES),
+    supabase.from('collection_jobs').select('id', { count: 'exact', head: true }),
+  ]);
+
+  if (jobsRes.error) throw jobsRes.error;
+  if (phlebsRes.error) throw phlebsRes.error;
+
+  const rawJobs = jobsRes.data || [];
+  const orderIds = Array.from(new Set(rawJobs.map((j) => j.order_id).filter(Boolean)));
+  const patientIds = Array.from(new Set(rawJobs.map((j) => j.patient_id).filter(Boolean)));
+
+  const [ordersRes, patientsRes] = await Promise.all([
+    orderIds.length > 0
+      ? supabase.from('orders').select('*').in('id', orderIds)
+      : Promise.resolve({ data: [], error: null }),
+    patientIds.length > 0
+      ? supabase.from('patients').select('*').in('id', patientIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+
+  const phlebs = phlebsRes.data || [];
+  const phlebMap = new Map(phlebs.map((p) => [p.id, p]));
+  const orderMap = new Map((ordersRes.data || []).map((o) => [o.id, o]));
+  const patientMap = new Map((patientsRes.data || []).map((pt) => [pt.id, pt]));
+
+  const jobs = rawJobs.map((job) => ({
+    ...job,
+    order: job.order_id ? orderMap.get(job.order_id) || null : null,
+    patient: job.patient_id ? patientMap.get(job.patient_id) || null : null,
+    phlebotomist: job.phlebotomist_id ? phlebMap.get(job.phlebotomist_id) || null : null,
+  }));
+
+  return {
+    jobs,
+    totalCount: jobsRes.count ?? jobs.length,
+    phlebotomists: phlebs,
+    counts: {
+      pending: pendingCountRes.count ?? 0,
+      active: activeCountRes.count ?? 0,
+      completed: completedCountRes.count ?? 0,
+      all: allCountRes.count ?? 0,
+    },
+  };
+}
+
 /**
  * Syncs any orders missing a collection_jobs row into the dispatch queue.
  */

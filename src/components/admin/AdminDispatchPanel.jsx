@@ -16,12 +16,10 @@ import {
 } from 'lucide-react';
 import {
   DISPATCH_TABS,
-  fetchAdminDispatchData,
+  fetchPaginatedDispatchJobs,
   syncMissingCollectionJobs,
   assignPhlebotomistToJob,
-  filterDispatchJobs,
   isPhlebotomistAssignable,
-  summarizeDispatchState,
   subscribeAdminDispatch,
 } from '../../services/dispatchService';
 import { unsubscribeChannel } from '../../services/realtimeService';
@@ -51,10 +49,14 @@ function getPhlebStatusBadge(status = '') {
   return 'bg-slate-700 text-slate-300 border-slate-600';
 }
 
+const PAGE_SIZE = 25;
+
 export default function AdminDispatchPanel() {
   const [jobs, setJobs] = useState([]);
   const [phlebotomists, setPhlebotomists] = useState([]);
-  const [unqueuedOrders, setUnqueuedOrders] = useState([]);
+  const [counts, setCounts] = useState({ pending: 0, active: 0, completed: 0, all: 0 });
+  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
   const [activeTab, setActiveTab] = useState(DISPATCH_TABS.PENDING);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -70,10 +72,16 @@ export default function AdminDispatchPanel() {
   const loadDispatchData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const data = await fetchAdminDispatchData();
+      const data = await fetchPaginatedDispatchJobs({
+        page: currentPage,
+        pageSize: PAGE_SIZE,
+        tab: activeTab,
+        search: searchQuery,
+      });
       setJobs(data.jobs);
+      setTotalCount(data.totalCount);
       setPhlebotomists(data.phlebotomists);
-      setUnqueuedOrders(data.unqueuedOrders);
+      setCounts(data.counts);
     } catch (err) {
       setFeedback({
         type: 'error',
@@ -82,7 +90,7 @@ export default function AdminDispatchPanel() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [currentPage, activeTab, searchQuery]);
 
   useEffect(() => {
     loadDispatchData();
@@ -151,8 +159,17 @@ export default function AdminDispatchPanel() {
     }
   };
 
-  const summary = summarizeDispatchState(jobs, phlebotomists);
-  const filteredJobs = filterDispatchJobs(jobs, activeTab, searchQuery);
+  const onlinePhlebs = phlebotomists.filter((p) => isPhlebotomistAssignable(p)).length;
+  const summary = {
+    pending: counts.pending,
+    active: counts.active,
+    completed: counts.completed,
+    all: counts.all,
+    onlinePhlebs,
+    totalPhlebs: phlebotomists.length,
+  };
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const filteredJobs = jobs;
 
   return (
     <div className="space-y-6">
@@ -180,13 +197,7 @@ export default function AdminDispatchPanel() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4" />
-            <span>
-              {isSyncing
-                ? 'Syncing...'
-                : unqueuedOrders.length > 0
-                ? `Sync ${unqueuedOrders.length} Missing Order(s)`
-                : 'Sync Orders to Dispatch'}
-            </span>
+            <span>{isSyncing ? 'Syncing...' : 'Sync Orders to Dispatch'}</span>
           </button>
 
           <button
@@ -251,12 +262,15 @@ export default function AdminDispatchPanel() {
                 { id: DISPATCH_TABS.PENDING, label: `Pending (${summary.pending})` },
                 { id: DISPATCH_TABS.ACTIVE, label: `Active (${summary.active})` },
                 { id: DISPATCH_TABS.COMPLETED, label: `Completed (${summary.completed})` },
-                { id: DISPATCH_TABS.ALL, label: `All (${jobs.length})` },
+                { id: DISPATCH_TABS.ALL, label: `All (${summary.all})` },
               ].map((t) => (
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setActiveTab(t.id)}
+                  onClick={() => {
+                    setActiveTab(t.id);
+                    setCurrentPage(1);
+                  }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap cursor-pointer ${
                     activeTab === t.id
                       ? 'bg-purple-700 text-white'
@@ -273,8 +287,11 @@ export default function AdminDispatchPanel() {
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search order, job, patient..."
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search job code, city, address..."
                 className="pl-9 pr-3 py-1.5 rounded-xl border border-slate-700 text-xs text-white placeholder-slate-400 bg-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full sm:w-56"
               />
             </div>
@@ -290,11 +307,6 @@ export default function AdminDispatchPanel() {
             ) : filteredJobs.length === 0 ? (
               <div className="py-12 px-6 text-center text-slate-400 text-xs">
                 No collection jobs in this view.
-                {unqueuedOrders.length > 0 && (
-                  <div className="mt-2 font-bold text-amber-400">
-                    {unqueuedOrders.length} pending order(s) found — click “Sync Missing Order(s)” above.
-                  </div>
-                )}
               </div>
             ) : (
               filteredJobs.map((job) => {
@@ -388,6 +400,33 @@ export default function AdminDispatchPanel() {
               })
             )}
           </div>
+
+          {totalCount > PAGE_SIZE && (
+            <div className="px-5 py-3.5 border-t border-slate-700/80 bg-slate-900/60 flex items-center justify-between gap-3 text-xs">
+              <span className="text-slate-400 font-semibold">
+                Page <strong className="text-white">{currentPage}</strong> of{' '}
+                <strong className="text-white">{totalPages}</strong> ({totalCount} jobs)
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1 || isLoading}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 font-bold disabled:opacity-40 cursor-pointer hover:bg-slate-700"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages || isLoading}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  className="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-200 font-bold disabled:opacity-40 cursor-pointer hover:bg-slate-700"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right col: Live Phlebotomist Fleet */}
