@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ShieldCheck, ArrowLeft, Calendar, FileText, Lock, Cookie, MessageSquare, RefreshCw, Scale } from 'lucide-react';
+import { ShieldCheck, ArrowLeft, Calendar, FileText, Lock, Cookie, MessageSquare, RefreshCw, Scale, Trash2 } from 'lucide-react';
 import { LEGAL_POLICIES } from '../data/legalPolicies';
 
 export default function LegalPage() {
@@ -15,7 +15,8 @@ export default function LegalPage() {
     { key: 'consent', label: 'Consent & Communications', icon: MessageSquare, href: '/legal/consent' },
     { key: 'privacy', label: 'Privacy Policy', icon: Lock, href: '/legal/privacy' },
     { key: 'refund', label: 'Refund, Shipping & Fees', icon: RefreshCw, href: '/legal/refund' },
-    { key: 'terms', label: 'Terms & Conditions', icon: Scale, href: '/legal/terms' }
+    { key: 'terms', label: 'Terms & Conditions', icon: Scale, href: '/legal/terms' },
+    { key: 'account-deletion', label: 'Account Deletion', icon: Trash2, href: '/legal/account-deletion' }
   ];
 
   return (

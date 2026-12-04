@@ -181,6 +181,35 @@ function ScrollToTop() {
   return null;
 }
 
+function CapacitorBridge() {
+  useEffect(() => {
+    let listenerHandle = null;
+    (async () => {
+      try {
+        const { Capacitor } = await import('@capacitor/core');
+        if (!Capacitor.isNativePlatform()) return;
+        const { App: CapApp } = await import('@capacitor/app');
+        listenerHandle = await CapApp.addListener('backButton', ({ canGoBack }) => {
+          if (canGoBack && window.location.pathname !== '/') {
+            window.history.back();
+          } else {
+            CapApp.exitApp();
+          }
+        });
+      } catch {
+        // Ignore on web
+      }
+    })();
+    return () => {
+      if (listenerHandle && typeof listenerHandle.remove === 'function') {
+        listenerHandle.remove();
+      }
+    };
+  }, []);
+
+  return null;
+}
+
 function MainLayout() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
@@ -234,6 +263,7 @@ function MainLayout() {
       <ScrollToTop />
       {!isStandaloneApp && <HealthExpressIntro />}
       <div className={`min-h-screen flex flex-col font-sans font-healthians selection:bg-purple-100 selection:text-purple-900 antialiased w-full max-w-full overflow-x-hidden ${isAdminRoute ? 'bg-slate-900 text-slate-100' : 'bg-white text-slate-900'}`}>
+        <CapacitorBridge />
         
         {/* Responsive Header Navbar (Public Consumer Pages Only) */}
         {!isStandaloneApp && (

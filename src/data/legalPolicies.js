@@ -964,5 +964,36 @@ export const LEGAL_POLICIES = {
         ]
       }
     ]
+  },
+
+  "account-deletion": {
+    title: "ACCOUNT & DATA DELETION POLICY",
+    effectiveDate: "December 2026",
+    sections: [
+      {
+        heading: "1. HOW TO REQUEST ACCOUNT & DATA DELETION",
+        content: [
+          `Health Express respects your right to control and erase your personal data under the Digital Personal Data Protection (DPDP) Act, 2023 and Google Play / Apple App Store policies.`,
+          `In-App / Website Option: Sign in to your Health Express Dashboard (/dashboard) and use the Privacy & Consent controls to submit an account deletion or consent withdrawal request.`,
+          `Direct Email Request (No Login Required): Send an email from your registered email or with your registered phone number to hello@healthexpress.care with the subject "Account Deletion Request - Health Express".`,
+          `WhatsApp Support: Message +91 76765 58809 from your registered mobile number to verify identity and initiate deletion.`
+        ]
+      },
+      {
+        heading: "2. WHAT DATA IS DELETED VS. RETAINED",
+        content: [
+          `Deleted / Anonymized Within 7–15 Business Days: Your login profile, saved addresses, notification preferences, uploaded personal wellness files, and promotional communication consent.`,
+          `Retained Only Where Legally Mandated: Tax/payment invoices, completed transaction records, and statutory diagnostic records required under Indian healthcare, accounting, or regulatory laws are securely archived and isolated from active processing.`
+        ]
+      },
+      {
+        heading: "3. GRIEVANCE & PRIVACY CONTACT",
+        content: [
+          `Email: hello@healthexpress.care`,
+          `Support Phone / WhatsApp: +91 76765 58809`,
+          `Registered Office: No 9 VMS Tower, Thambu Chetty Palya Main Rd, Opposite Amma’s Pastry, Bengaluru, Karnataka – 560016, India`
+        ]
+      }
+    ]
   }
 };
