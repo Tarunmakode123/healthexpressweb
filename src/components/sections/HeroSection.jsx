@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { 
+import {
   Search, Upload, ArrowRight, Sparkles, MessageSquare,
-  FlaskConical, Scan, Home, Dna, ChevronRight, X
+  FlaskConical, Scan, Home, Dna, ChevronLeft, ChevronRight, X
 } from 'lucide-react';
 import { openWhatsApp } from '../../utils/whatsapp';
 import { searchServicesQuery } from '../../services/serviceSearchEngine';
@@ -23,6 +23,19 @@ const POPULAR_CHIPS = [
   { label: 'Home Nursing', query: 'nursing' }
 ];
 
+const HERO_SLIDES = [
+  {
+    src: '/images/hero-slide-sample-collection.jpg',
+    alt: '30-Minute Home Sample Collection — Book trusted diagnostics from home',
+    href: '/services'
+  },
+  {
+    src: '/images/hero-slide-home-nursing.jpg',
+    alt: 'Home Nursing, With Care — Trusted nursing support at home',
+    href: '/home-nursing-care'
+  }
+];
+
 export default function HeroSection({ onOpenUploadModal }) {
   const navigate = useNavigate();
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
@@ -30,7 +43,18 @@ export default function HeroSection({ onOpenUploadModal }) {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isSliderPaused, setIsSliderPaused] = useState(false);
   const searchContainerRef = useRef(null);
+
+  // Auto-advance right-hand hero slider every 3 seconds
+  useEffect(() => {
+    if (isSliderPaused) return undefined;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [isSliderPaused]);
 
   // Rotating placeholder effect
   useEffect(() => {
@@ -75,7 +99,7 @@ export default function HeroSection({ onOpenUploadModal }) {
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-b from-slate-50 via-purple-50/20 to-white pt-3 pb-8 sm:pt-4 sm:pb-12 lg:flex lg:min-h-[70vh] lg:flex-col lg:justify-center lg:py-6">
+    <section className="relative isolate overflow-hidden bg-gradient-to-b from-slate-50 via-purple-50/20 to-white pt-2 pb-5 sm:pt-3 sm:pb-6 lg:py-4">
       {/* Ambient Lighting Backdrop */}
       <div className="absolute top-0 right-1/4 w-[450px] h-[450px] bg-purple-200/25 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute bottom-0 left-10 w-80 h-80 bg-indigo-100/25 rounded-full blur-3xl pointer-events-none -z-10" />
@@ -83,7 +107,7 @@ export default function HeroSection({ onOpenUploadModal }) {
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         
         {/* 1. TOP NOTICE: UP TO 70% OFF & CARE MANAGER WHATSAPP LINK */}
-        <div className="mb-3 bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 sm:px-5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2.5 text-xs font-medium">
+        <div className="mb-4 bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 sm:px-5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2.5 text-xs font-medium">
           <div className="flex flex-wrap items-center gap-2">
             <span className="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
               OFFER
@@ -101,10 +125,10 @@ export default function HeroSection({ onOpenUploadModal }) {
           </button>
         </div>
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-center">
           
           {/* LEFT COLUMN: POSITIONING, HEADLINE, SEARCH & CTAS */}
-          <div className="relative z-10 lg:col-span-7 space-y-3 lg:space-y-2.5 text-left">
+          <div className="relative z-10 lg:col-span-6 space-y-3 text-left">
             
             {/* EYEBROW */}
             <div>
@@ -281,10 +305,75 @@ export default function HeroSection({ onOpenUploadModal }) {
 
               {/* MICROCOPY UNDER PRIMARY CTA */}
               <div className="text-[11px] text-slate-500 font-medium text-center sm:text-left pl-0.5">
-                ✓ No account required • Private & secure
+                ✓ No account required • Private &amp; secure
               </div>
             </div>
 
+          </div>
+
+          {/* RIGHT COLUMN: AUTO-SLIDING PROMO BANNER CAROUSEL (3s) */}
+          <div
+            className="lg:col-span-6 relative"
+            onMouseEnter={() => setIsSliderPaused(true)}
+            onMouseLeave={() => setIsSliderPaused(false)}
+          >
+            <div className="relative overflow-hidden rounded-2xl border border-purple-100/90 bg-white shadow-lg shadow-purple-900/10">
+              <div
+                className="flex transition-transform duration-500 ease-out"
+                style={{ transform: `translateX(-${activeSlide * 100}%)` }}
+              >
+                {HERO_SLIDES.map((slide) => (
+                  <Link
+                    key={slide.src}
+                    to={slide.href}
+                    className="w-full shrink-0 block aspect-[16/9] bg-slate-50"
+                  >
+                    <img
+                      src={slide.src}
+                      alt={slide.alt}
+                      className="w-full h-full object-cover"
+                    />
+                  </Link>
+                ))}
+              </div>
+
+              {/* Previous / Next Controls */}
+              <button
+                type="button"
+                aria-label="Previous slide"
+                onClick={() =>
+                  setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                }
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center transition cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next slide"
+                onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center transition cursor-pointer"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Pagination Dots */}
+            <div className="flex items-center justify-center gap-2 mt-2.5">
+              {HERO_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.src}
+                  type="button"
+                  aria-label={`Go to slide ${idx + 1}`}
+                  onClick={() => setActiveSlide(idx)}
+                  className={`h-2 rounded-full transition-all cursor-pointer ${
+                    activeSlide === idx
+                      ? 'w-5 bg-purple-700'
+                      : 'w-2 bg-purple-200 hover:bg-purple-400'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
 
         </div>
