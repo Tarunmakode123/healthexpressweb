@@ -547,7 +547,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                   }}
                   className="bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold py-1.5 px-2.5 rounded-xl outline-none cursor-pointer focus:ring-2 focus:ring-purple-600 transition-colors"
                 >
-                  <option value="" disabled hidden>Clear Filter ▾</option>
+                  <option value="" disabled hidden>Clear Filter</option>
                   <option value="all" className="font-extrabold text-purple-900">All Filters</option>
                   {selectedCategory !== 'all' && <option value="category">Category</option>}
                   {selectedLocation !== 'all' && <option value="location">Location</option>}
@@ -569,35 +569,11 @@ export default function ServicesPage({ onOpenUploadModal }) {
             <div className="sticky bottom-6 space-y-4">
               <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 space-y-5 text-xs">
                 
-                {/* Catalog Filters Header with Inline Clear Filter Dropdown */}
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3 gap-1.5">
+                {/* Catalog Filters Header */}
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <span className="font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5 text-xs shrink-0">
                     <Filter className="w-3.5 h-3.5 text-purple-700" /> Catalog Filters
                   </span>
-
-                  <div className="relative shrink-0">
-                    <select
-                      value=""
-                      onChange={(e) => {
-                        handleClearSpecificFilter(e.target.value);
-                        e.target.value = "";
-                      }}
-                      className="bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-[10px] font-extrabold py-1 px-2 rounded-lg outline-none cursor-pointer focus:ring-1 focus:ring-purple-600 transition-colors shadow-2xs"
-                    >
-                      <option value="" disabled hidden>
-                        Clear Filter ▾
-                      </option>
-                      <option value="all" className="font-black text-purple-900">
-                        All Filters
-                      </option>
-                      <option value="category">Category</option>
-                      <option value="location">Location (City)</option>
-                      <option value="speciality">Speciality</option>
-                      <option value="fulfillment">Service Fulfillment</option>
-                      <option value="price">Price Range</option>
-                      {searchQuery && <option value="search">Search Text</option>}
-                    </select>
-                  </div>
                 </div>
 
                 {/* Filter Group 1: Category */}
