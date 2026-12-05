@@ -117,8 +117,7 @@ export default function HeroSection({ onOpenUploadModal }) {
             {/* EDITORIAL HEADLINE & SUBTITLE */}
             <div className="space-y-2">
               <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-black text-[#2e0b4f] tracking-tight leading-[1.08]">
-                Book Diagnostics,
-                <br className="hidden sm:inline" /> Home Nursing &amp; More
+                Your Personal <span className="text-purple-700">Health Manager,</span> for You and Your Family
               </h1>
               <p className="text-sm sm:text-base text-slate-600 font-medium">
                 Quality care at home. Trusted partners. Transparent pricing.
