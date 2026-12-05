@@ -75,17 +75,28 @@ export default function HeroSection({ onOpenUploadModal }) {
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#faf8ff] via-[#f5f0ff] to-[#ede4ff] pt-6 pb-10 sm:pt-8 sm:pb-12 lg:py-10">
-      {/* Subtle Bottom Lavender Wave */}
+    <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#faf8ff] via-[#f5f0ff] to-[#ede4ff] pt-6 pb-14 sm:pt-8 sm:pb-16 lg:pt-10 lg:pb-16">
+      {/* Organic Layered Lavender-to-White Wave Transition */}
       <svg
-        className="pointer-events-none absolute bottom-0 left-0 w-full h-14 sm:h-20 text-[#e7dcff]/70 -z-10"
+        className="pointer-events-none absolute bottom-0 left-0 w-full h-16 sm:h-24 text-[#e9deff]/65 -z-10"
         viewBox="0 0 1440 120"
         preserveAspectRatio="none"
         aria-hidden="true"
       >
         <path
           fill="currentColor"
-          d="M0,64 C240,115 480,15 720,64 C960,112 1200,25 1440,68 L1440,120 L0,120 Z"
+          d="M0,48 C280,104 540,8 840,56 C1100,98 1280,32 1440,52 L1440,120 L0,120 Z"
+        />
+      </svg>
+      <svg
+        className="pointer-events-none absolute bottom-0 left-0 w-full h-12 sm:h-20 text-white -z-10"
+        viewBox="0 0 1440 120"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          fill="currentColor"
+          d="M0,74 C320,18 620,114 960,64 C1180,32 1320,76 1440,62 L1440,120 L0,120 Z"
         />
       </svg>
 
