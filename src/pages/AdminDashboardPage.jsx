@@ -12,6 +12,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import AdminNotificationsPanel from '../components/admin/AdminNotificationsPanel';
 import AdminDispatchPanel from '../components/admin/AdminDispatchPanel';
 import AdminPhlebotomistsPanel from '../components/admin/AdminPhlebotomistsPanel';
+import AdminTrafficExplorer from '../components/admin/AdminTrafficExplorer';
 import { 
   verifyAdminAuth,
   fetchAdminOrders, 
@@ -3947,6 +3948,8 @@ function AdminDashboardPage() {
 
 {/* NAV SECTION 7: ACTIVITY LOGS */}
         {activeNav === 'activity' && (
+          <div className="space-y-6">
+            <AdminTrafficExplorer />
           <div className="bg-slate-800/90 border border-slate-700/80 rounded-3xl p-6 text-left space-y-4 shadow-xl">
             <div className="border-b border-slate-700/80 pb-3">
               <h3 className="text-base font-black text-white flex items-center gap-2">
@@ -3974,9 +3977,8 @@ function AdminDashboardPage() {
               </div>
             )}
           </div>
+          </div>
         )}
-
-        
 
 {/* NAV SECTION 8: SYSTEM SETTINGS */}
         {/* NAV SECTION: DISPATCH & PHLEBOTOMIST FLEET */}
