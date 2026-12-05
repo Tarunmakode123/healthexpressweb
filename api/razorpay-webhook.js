@@ -77,7 +77,7 @@ export async function handleRazorpayWebhook(req, res) {
   }
 
   const event = payload.event;
-  if (!['payment.captured', 'order.paid', 'payment.failed'].includes(event)) {
+  if (!['payment.captured', 'order.paid', 'payment.failed', 'refund.created', 'refund.processed', 'refund.failed'].includes(event)) {
     return res.status(200).json({ status: 'ignored', event });
   }
 
@@ -89,6 +89,51 @@ export async function handleRazorpayWebhook(req, res) {
   } catch (error) {
     console.error('Webhook configuration error:', error.message);
     return res.status(503).json({ error: 'Webhook processing is not configured.' });
+  }
+
+  if (event.startsWith('refund.')) {
+    const refundEntity = payload.payload?.refund?.entity;
+    const razorpayRefundId = refundEntity?.id;
+    const razorpayPaymentId = refundEntity?.payment_id;
+    if (!razorpayRefundId && !razorpayPaymentId) {
+      return res.status(200).json({ status: 'ignored', reason: 'Missing refund identifiers.' });
+    }
+
+    let refundQuery = supabase.from('refund_requests').select('id, order_id, status');
+    refundQuery = razorpayRefundId
+      ? refundQuery.eq('razorpay_refund_id', razorpayRefundId)
+      : refundQuery.eq('razorpay_payment_id', razorpayPaymentId);
+    const { data: refundRow, error: refundLookupErr } = await refundQuery.order('created_at', { ascending: false }).limit(1).maybeSingle();
+
+    if (refundLookupErr || !refundRow) {
+      return res.status(200).json({ status: 'ignored', reason: 'Refund request not found.' });
+    }
+
+    const nowIso = new Date().toISOString();
+    if (event === 'refund.processed') {
+      await Promise.all([
+        supabase.from('refund_requests').update({
+          status: 'PROCESSED',
+          razorpay_refund_id: razorpayRefundId || undefined,
+          processed_at: nowIso
+        }).eq('id', refundRow.id),
+        supabase.from('orders').update({ payment_status: 'REFUNDED', updated_at: nowIso }).eq('id', refundRow.order_id),
+        supabase.from('payments').update({ payment_status: 'REFUNDED', updated_at: nowIso }).eq('order_id', refundRow.order_id).eq('payment_status', 'PAID')
+      ]);
+    } else if (event === 'refund.failed') {
+      const failMsg = refundEntity?.failure_reason || 'Razorpay refund failed.';
+      await supabase.from('refund_requests').update({
+        status: 'FAILED',
+        admin_notes: String(failMsg).slice(0, 500)
+      }).eq('id', refundRow.id);
+    } else if (event === 'refund.created' && refundRow.status === 'REQUESTED') {
+      await supabase.from('refund_requests').update({
+        status: 'PROCESSING',
+        razorpay_refund_id: razorpayRefundId || undefined
+      }).eq('id', refundRow.id);
+    }
+
+    return res.status(200).json({ status: 'processed', event });
   }
 
   const paymentEntity = payload.payload?.payment?.entity;

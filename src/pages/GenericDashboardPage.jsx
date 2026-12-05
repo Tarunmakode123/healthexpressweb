@@ -16,6 +16,9 @@ import { validatePrescriptionFile } from '../services/prescriptionService';
 import { fetchWalletSettings, DEFAULT_WALLET_SETTINGS } from '../services/walletService';
 import { subscribeUserDashboard, unsubscribeChannel } from '../services/realtimeService';
 import NotificationCenter from '../components/notifications/NotificationCenter';
+import CancelRefundModal from '../components/orders/CancelRefundModal';
+import { fetchUserRefundRequests } from '../services/refundService';
+import { getOrderRefundEligibility, formatRefundStatusBadge } from '../utils/refundHelpers';
 import {
   fetchUserNotifications,
   markNotificationRead,
@@ -42,6 +45,8 @@ export default function GenericDashboardPage() {
 
   // Live Wallet Rules Config State (Fetched from Supabase backend)
   const [walletSettings, setWalletSettings] = useState(DEFAULT_WALLET_SETTINGS);
+  const [refundRequestsByOrder, setRefundRequestsByOrder] = useState({});
+  const [cancelModalState, setCancelModalState] = useState(null);
 
   // Profile Menu Dropdown Toggle
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -170,11 +175,22 @@ export default function GenericDashboardPage() {
           return;
         }
 
-        // Fetch patient dashboard data and wallet settings in parallel
-        const [data, walletConfig] = await Promise.all([
+        // Fetch patient dashboard data, wallet settings, and refund requests in parallel
+        const [data, walletConfig, refundRes] = await Promise.all([
           getMemberOverview(activeUserId),
-          fetchWalletSettings().catch(() => null)
+          fetchWalletSettings().catch(() => null),
+          fetchUserRefundRequests().catch(() => ({ requests: [] }))
         ]);
+
+        if (isMounted && Array.isArray(refundRes?.requests)) {
+          const map = {};
+          for (const req of refundRes.requests) {
+            if (req?.order_id && !map[req.order_id]) {
+              map[req.order_id] = req;
+            }
+          }
+          setRefundRequestsByOrder(map);
+        }
 
         console.info('[HEALTH FORENSIC] GET MEMBER OVERVIEW RETURNED', {
           prescriptionsCount: data?.prescriptions?.length,
@@ -996,6 +1012,9 @@ export default function GenericDashboardPage() {
                     {memberData.orders.map((ord, idx) => {
                       const orderCode = ord.order_code || (ord.id ? `HEX-ORD-${String(ord.id).slice(0, 8).toUpperCase()}` : `ORDER-${idx + 1}`);
                       const hasReport = Boolean(ord.report_url);
+                      const existingRefund = refundRequestsByOrder[ord.id] || null;
+                      const eligibility = getOrderRefundEligibility(ord, null, existingRefund);
+                      const refundBadge = existingRefund ? formatRefundStatusBadge(existingRefund.status, existingRefund.refund_type) : null;
 
                       return (
                         <div key={ord.id || idx} className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 hover:border-purple-200 transition-colors">
@@ -1005,16 +1024,18 @@ export default function GenericDashboardPage() {
                                 <ShoppingBag className="w-5 h-5" />
                               </div>
                               <div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
                                   <h4 className="text-sm font-black text-slate-900">
                                     {orderCode}
                                   </h4>
                                   <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                                    ord.payment_status === 'PAID'
-                                      ? 'bg-emerald-100 text-emerald-800'
-                                      : 'bg-amber-100 text-amber-800'
+                                    ord.payment_status === 'REFUNDED'
+                                      ? 'bg-purple-100 text-purple-800'
+                                      : ord.payment_status === 'PAID'
+                                        ? 'bg-emerald-100 text-emerald-800'
+                                        : 'bg-amber-100 text-amber-800'
                                   }`}>
-                                    {ord.payment_status === 'PAID' ? 'PAID' : 'PAY ON VISIT'}
+                                    {ord.payment_status === 'REFUNDED' ? 'REFUNDED' : ord.payment_status === 'PAID' ? 'PAID' : 'PAY ON VISIT'}
                                   </span>
                                 </div>
                                 <p className="text-[11px] text-slate-500 font-medium">
@@ -1024,10 +1045,38 @@ export default function GenericDashboardPage() {
                               </div>
                             </div>
 
-                            <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-black uppercase tracking-wider">
+                            <span className={`self-start sm:self-auto px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
+                              ord.order_status === 'CANCELLED'
+                                ? 'bg-rose-100 text-rose-800'
+                                : 'bg-purple-100 text-purple-900'
+                            }`}>
                               {hasReport ? 'Report Ready' : (ord.order_status || ord.status || 'Confirmed')}
                             </span>
                           </div>
+
+                          {existingRefund && refundBadge && (
+                            <div className="p-3 rounded-xl bg-white border border-purple-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                              <div>
+                                <span className="font-black text-purple-950">{refundBadge.label}</span>
+                                <span className="text-slate-500 ml-2">{refundBadge.description}</span>
+                                {existingRefund.payout_utr && (
+                                  <p className="text-[11px] font-bold text-emerald-700 mt-0.5">
+                                    UPI UTR: {existingRefund.payout_utr}
+                                  </p>
+                                )}
+                                {existingRefund.razorpay_refund_id && (
+                                  <p className="text-[11px] font-bold text-purple-700 mt-0.5">
+                                    Razorpay Refund ID: {existingRefund.razorpay_refund_id}
+                                  </p>
+                                )}
+                              </div>
+                              {Number(existingRefund.approved_amount ?? existingRefund.requested_amount) > 0 && (
+                                <span className="font-black text-slate-900 shrink-0">
+                                  ₹{Number(existingRefund.approved_amount ?? existingRefund.requested_amount).toLocaleString('en-IN')}
+                                </span>
+                              )}
+                            </div>
+                          )}
 
                           {/* Address & Slot Details if present */}
                           {(ord.delivery_address || ord.scheduled_date || ord.scheduled_slot) && (
@@ -1067,6 +1116,17 @@ export default function GenericDashboardPage() {
                                 <Download className="w-3.5 h-3.5" />
                                 <span>Download Lab Report (PDF)</span>
                               </a>
+                            )}
+
+                            {eligibility.canRequest && (
+                              <button
+                                type="button"
+                                onClick={() => setCancelModalState({ order: ord, eligibility })}
+                                className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                                <span>{eligibility.buttonLabel}</span>
+                              </button>
                             )}
 
                             <button
@@ -1652,6 +1712,37 @@ export default function GenericDashboardPage() {
 
           </div>
         </div>
+      )}
+
+      {cancelModalState && (
+        <CancelRefundModal
+          order={cancelModalState.order}
+          eligibility={cancelModalState.eligibility}
+          onClose={() => setCancelModalState(null)}
+          onSuccess={async () => {
+            setCancelModalState(null);
+            const activeUserId = session?.user?.id || user?.id;
+            if (activeUserId) {
+              const [data, refundRes] = await Promise.all([
+                getMemberOverview(activeUserId),
+                fetchUserRefundRequests().catch(() => ({ requests: [] }))
+              ]);
+              if (data) {
+                setMemberData({
+                  ...data,
+                  walletCoins: typeof data?.walletCoins === 'number' ? data.walletCoins : 0
+                });
+              }
+              if (Array.isArray(refundRes?.requests)) {
+                const map = {};
+                for (const req of refundRes.requests) {
+                  if (req?.order_id && !map[req.order_id]) map[req.order_id] = req;
+                }
+                setRefundRequestsByOrder(map);
+              }
+            }
+          }}
+        />
       )}
 
     </div>

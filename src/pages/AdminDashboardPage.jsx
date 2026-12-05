@@ -13,6 +13,7 @@ import AdminNotificationsPanel from '../components/admin/AdminNotificationsPanel
 import AdminDispatchPanel from '../components/admin/AdminDispatchPanel';
 import AdminPhlebotomistsPanel from '../components/admin/AdminPhlebotomistsPanel';
 import AdminTrafficExplorer from '../components/admin/AdminTrafficExplorer';
+import AdminRefundsPanel from '../components/admin/AdminRefundsPanel';
 import { 
   verifyAdminAuth,
   fetchAdminOrders, 
@@ -2138,6 +2139,7 @@ function AdminDashboardPage() {
             { id: 'catalog', label: 'Service Catalog', icon: Layers3, badge: catalogTotalMatches > 0 ? catalogTotalMatches.toLocaleString('en-IN') : '2,207' },
             { id: 'categories', label: 'Category Manager', icon: FolderTree, badge: categoriesTotalMatches > 0 ? categoriesTotalMatches : (adminCategories.length || 5) },
             { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: (orders || []).length },
+            { id: 'refunds', label: 'Refunds & Cancels', icon: RefreshCw },
             { id: 'dispatch', label: 'Dispatch', icon: Truck },
             { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck },
             { id: 'customers', label: 'Customers', icon: Users, badge: (patients || []).length },
@@ -3994,6 +3996,11 @@ function AdminDashboardPage() {
         {/* NAV SECTION: NOTIFICATIONS & BROADCASTS */}
         {activeNav === 'notifications' && (
           <AdminNotificationsPanel />
+        )}
+
+        {/* NAV SECTION: REFUNDS & CANCELLATIONS */}
+        {activeNav === 'refunds' && (
+          <AdminRefundsPanel onToast={(type, text) => showToast(text, type)} />
         )}
 
         {activeNav === 'settings' && (
