@@ -1,4 +1,5 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
+import { sanitizeTelemetryMetadata } from './telemetrySanitizer.js';
 
 function getSessionId() {
   if (typeof window === 'undefined') return 'hex_sess_server';
@@ -23,11 +24,13 @@ export async function logAnalyticsEvent(eventType, { pagePath = null, metadata =
   const currentPath = pagePath || (typeof window !== 'undefined' ? window.location.pathname : '/');
   const session_id = getSessionId();
 
+  const safeMetadata = sanitizeTelemetryMetadata(metadata);
+
   // Automatic deduplication for PAGE_VIEW and LOGIN_SUCCESS to prevent React StrictMode & re-render duplicates
   const isAutoDeduplicated = deduplicate || eventType === 'PAGE_VIEW' || eventType === 'LOGIN_SUCCESS';
 
   if (isAutoDeduplicated) {
-    const cacheKey = `${eventType}_${session_id}_${currentPath}_${JSON.stringify(metadata)}`;
+    const cacheKey = `${eventType}_${session_id}_${currentPath}_${JSON.stringify(safeMetadata)}`;
     const lastLoggedAt = loggedEventsCache.get(cacheKey);
     const now = Date.now();
 
@@ -56,7 +59,7 @@ export async function logAnalyticsEvent(eventType, { pagePath = null, metadata =
     patient_id: patientId,
     event_type: eventType,
     page_path: currentPath,
-    metadata: metadata
+    metadata: safeMetadata
   };
 
   if (isSupabaseConfigured && supabase) {

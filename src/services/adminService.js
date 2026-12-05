@@ -512,6 +512,36 @@ export async function fetchAnalyticsEvents(limit = 100) {
   }
 }
 
+/**
+ * Fetch immutable server-generated audit logs for Admin compliance/audit view
+ */
+export async function fetchAdminAuditLogs({ page = 1, pageSize = 100 } = {}) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+
+  const validPage = Math.max(1, parseInt(page, 10) || 1);
+  const validSize = Math.min(200, Math.max(10, parseInt(pageSize, 10) || 100));
+  const from = (validPage - 1) * validSize;
+  const to = from + validSize - 1;
+
+  try {
+    const { data, count, error } = await supabase
+      .from('audit_logs')
+      .select('*', { count: 'exact' })
+      .order('created_at', { ascending: false })
+      .range(from, to);
+
+    if (error) {
+      return { success: false, error: error.message };
+    }
+
+    return { success: true, data: data || [], totalCount: count ?? (data || []).length };
+  } catch (err) {
+    return { success: false, error: err.message || 'Database connection error.' };
+  }
+}
+
 // ============================================================
 // ADMIN PROMO CODE / COUPON MANAGEMENT SERVICES WITH SCOPE
 // ============================================================
