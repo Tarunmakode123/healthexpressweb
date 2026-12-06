@@ -18,6 +18,7 @@ import { subscribeUserDashboard, unsubscribeChannel } from '../services/realtime
 import NotificationCenter from '../components/notifications/NotificationCenter';
 import CancelRefundModal from '../components/orders/CancelRefundModal';
 import RescheduleSlotModal from '../components/orders/RescheduleSlotModal';
+import SavedProfilesManager from '../components/dashboard/SavedProfilesManager';
 import { fetchUserRefundRequests } from '../services/refundService';
 import { getOrderRefundEligibility, formatRefundStatusBadge } from '../utils/refundHelpers';
 import { getOrderRescheduleEligibility } from '../utils/rescheduleHelpers';
@@ -805,6 +806,21 @@ export default function GenericDashboardPage() {
 
               <button
                 onClick={() => {
+                  setActiveWorkspaceTab('profiles');
+                  setSearchParams({ tab: 'profiles' });
+                }}
+                className={`px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
+                  activeWorkspaceTab === 'profiles'
+                    ? 'bg-purple-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <MapPin className="w-4 h-4" />
+                <span>Family & Addresses</span>
+              </button>
+
+              <button
+                onClick={() => {
                   setActiveWorkspaceTab('notifications');
                   setSearchParams({ tab: 'notifications' });
                 }}
@@ -1390,6 +1406,10 @@ export default function GenericDashboardPage() {
                   setSearchParams({ tab: targetTab });
                 }}
               />
+            )}
+
+            {activeWorkspaceTab === 'profiles' && (
+              <SavedProfilesManager userId={session?.user?.id || user?.id} />
             )}
 
           </div>

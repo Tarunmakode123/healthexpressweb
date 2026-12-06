@@ -13,6 +13,8 @@ import {
   loadRazorpaySDK
 } from '../../services/paymentService';
 import AuthModal from '../common/AuthModal';
+import { fetchSavedAddresses, fetchFamilyMembers } from '../../services/savedProfilesService';
+import { applyAddressToCheckoutForm, applyFamilyMemberToCheckoutForm } from '../../utils/savedProfilesHelpers';
 
 export default function CartDrawer() {
   const { 
@@ -106,6 +108,30 @@ export default function CartDrawer() {
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
+  const [savedAddresses, setSavedAddresses] = useState([]);
+  const [savedMembers, setSavedMembers] = useState([]);
+
+  useEffect(() => {
+    const uid = session?.user?.id || user?.id;
+    if (!uid || checkoutStep !== 'checkout') return;
+    let active = true;
+    Promise.all([
+      fetchSavedAddresses(uid).catch(() => ({ addresses: [] })),
+      fetchFamilyMembers(uid).catch(() => ({ members: [] }))
+    ]).then(([addrRes, memRes]) => {
+      if (!active) return;
+      const addrs = addrRes?.addresses || [];
+      const mems = memRes?.members || [];
+      setSavedAddresses(addrs);
+      setSavedMembers(mems);
+
+      const defaultAddr = addrs.find((a) => a.is_default) || addrs[0];
+      if (defaultAddr) {
+        setPatientData((prev) => (!prev.flatBuilding ? applyAddressToCheckoutForm(prev, defaultAddr) : prev));
+      }
+    });
+    return () => { active = false; };
+  }, [checkoutStep, session?.user?.id, user?.id]);
 
   const handleProceedToCheckout = () => {
     if (session?.user || (isLoggedIn && user)) {
@@ -493,6 +519,28 @@ export default function CartDrawer() {
                     </button>
                   </div>
 
+                  {savedMembers.length > 0 && (
+                    <div className="space-y-1.5">
+                      <span className="block text-[11px] font-bold text-purple-900">Quick Select Family Member:</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {savedMembers.map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => setPatientData((prev) => applyFamilyMemberToCheckoutForm(prev, m))}
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                              patientData.name === m.full_name
+                                ? 'bg-purple-700 text-white border-purple-800'
+                                : 'bg-white text-purple-900 border-purple-200 hover:border-purple-400'
+                            }`}
+                          >
+                            {m.full_name} ({m.relation})
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   <div>
                     <label className="block text-xs font-bold text-slate-800 mb-1">Patient Full Name *</label>
                     <input
@@ -582,6 +630,25 @@ export default function CartDrawer() {
                       <MapPin className="w-4 h-4 text-purple-700" />
                       <span>Home Collection Address (Bengaluru) *</span>
                     </div>
+
+                    {savedAddresses.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {savedAddresses.map((addr) => (
+                          <button
+                            key={addr.id}
+                            type="button"
+                            onClick={() => setPatientData((prev) => applyAddressToCheckoutForm(prev, addr))}
+                            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-colors cursor-pointer ${
+                              patientData.flatBuilding === addr.flat_building && patientData.pincode === addr.pincode
+                                ? 'bg-purple-700 text-white border-purple-800'
+                                : 'bg-white text-purple-900 border-purple-200 hover:border-purple-400'
+                            }`}
+                          >
+                            {addr.label}: {addr.pincode}
+                          </button>
+                        ))}
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
