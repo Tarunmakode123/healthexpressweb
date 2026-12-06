@@ -31,6 +31,10 @@ import {
   markAllUserNotificationsRead,
   subscribeUserNotifications,
 } from '../services/notificationService';
+import {
+  registerDeviceForPushNotifications,
+  getWebNotificationPermissionState
+} from '../services/pushNotificationService';
 
 export default function GenericDashboardPage() {
   const navigate = useNavigate();
@@ -56,6 +60,7 @@ export default function GenericDashboardPage() {
   const [prescriptionQuotesByEnquiry, setPrescriptionQuotesByEnquiry] = useState({});
   const [cancelModalState, setCancelModalState] = useState(null);
   const [rescheduleOrder, setRescheduleOrder] = useState(null);
+  const [pushEnabled, setPushEnabled] = useState(() => getWebNotificationPermissionState() === 'granted');
 
   // Profile Menu Dropdown Toggle
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -1457,6 +1462,19 @@ export default function GenericDashboardPage() {
                 isLoading={isLoadingNotifications}
                 onMarkRead={handleMarkNotificationRead}
                 onMarkAllRead={handleMarkAllNotificationsRead}
+                pushEnabled={pushEnabled}
+                onEnablePush={async () => {
+                  const uid = session?.user?.id || user?.id;
+                  const res = await registerDeviceForPushNotifications({
+                    userId: uid,
+                    onNavigate: (url) => navigate(url)
+                  });
+                  if (res.success) {
+                    setPushEnabled(true);
+                  } else if (res.error) {
+                    alert(res.error);
+                  }
+                }}
                 onNavigateTab={(targetTab) => {
                   setActiveWorkspaceTab(targetTab);
                   setSearchParams({ tab: targetTab });

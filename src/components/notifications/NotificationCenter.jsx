@@ -105,6 +105,8 @@ export default function NotificationCenter({
   onMarkRead,
   onMarkAllRead,
   onNavigateTab,
+  onEnablePush,
+  pushEnabled = false,
 }) {
   const navigate = useNavigate();
   const [filterTab, setFilterTab] = useState(NOTIFICATION_TABS.ALL);
@@ -182,14 +184,30 @@ export default function NotificationCenter({
           </div>
         </div>
 
-        <button
-          onClick={handleMarkAll}
-          disabled={unreadCount === 0 || isMarkingAll}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
-        >
-          <CheckCheck className="w-4 h-4 text-purple-700" />
-          <span>{isMarkingAll ? 'Marking...' : 'Mark all as read'}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {onEnablePush && (
+            <button
+              type="button"
+              onClick={onEnablePush}
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                pushEnabled
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border-purple-200 bg-purple-700 hover:bg-purple-800 text-white'
+              }`}
+            >
+              <Bell className="w-3.5 h-3.5" />
+              <span>{pushEnabled ? 'Phone Alerts On' : 'Enable Phone Alerts'}</span>
+            </button>
+          )}
+          <button
+            onClick={handleMarkAll}
+            disabled={unreadCount === 0 || isMarkingAll}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-extrabold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+          >
+            <CheckCheck className="w-4 h-4 text-purple-700" />
+            <span>{isMarkingAll ? 'Marking...' : 'Mark all as read'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Filter Pills */}
