@@ -17,6 +17,9 @@ import AdminRefundsPanel from '../components/admin/AdminRefundsPanel';
 import AdminPrescriptionQuoteModal from '../components/admin/AdminPrescriptionQuoteModal';
 import AdminCodReconciliationPanel from '../components/admin/AdminCodReconciliationPanel';
 import AdminServiceabilityPanel from '../components/admin/AdminServiceabilityPanel';
+import AdminOrderItemAddBox from '../components/admin/AdminOrderItemAddBox';
+import { removeOrderItem } from '../services/orderAdjustmentService';
+import { canRemoveOrderItem, canAddOrderItem } from '../utils/orderAdjustmentHelpers';
 import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
 import { 
   verifyAdminAuth,
@@ -4510,13 +4513,53 @@ function AdminDashboardPage() {
                               <div className="font-extrabold text-white truncate">{it.name || it.service_name || 'Healthcare Service'}</div>
                               {it.code && <div className="text-[10px] font-mono text-purple-400">Code: {it.code}</div>}
                             </div>
-                            <div className="text-right shrink-0">
-                              <div className="font-bold text-slate-300 text-[11px]">{qty} x ₹{price}</div>
-                              <div className="font-black text-purple-300">₹{itemTotal}</div>
+                            <div className="text-right shrink-0 flex items-center gap-3">
+                              <div>
+                                <div className="font-bold text-slate-300 text-[11px]">{qty} x ₹{price}</div>
+                                <div className="font-black text-purple-300">₹{itemTotal}</div>
+                              </div>
+                              {canRemoveOrderItem(selectedOrder, orderItems) && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const res = await removeOrderItem({
+                                      orderId: selectedOrder.id,
+                                      itemIndex: idx,
+                                      reason: `Removed ${it.name || it.service_name || 'test'} by admin`
+                                    });
+                                    if (!res.success) {
+                                      showToast(res.error || 'Could not remove item.', 'error');
+                                      return;
+                                    }
+                                    setSelectedOrder((prev) => prev ? { ...prev, items: res.items, total_amount: res.new_total } : null);
+                                    setOrders((prev) => (prev || []).map((o) => o.id === selectedOrder.id ? { ...o, items: res.items, total_amount: res.new_total } : o));
+                                    showToast(
+                                      res.partial_refund_id
+                                        ? `Item removed & partial refund queued (New Total: ₹${res.new_total})`
+                                        : `Item removed (New Total: ₹${res.new_total})`,
+                                      'success'
+                                    );
+                                  }}
+                                  className="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[10px] font-bold cursor-pointer"
+                                  title="Remove this test from order"
+                                >
+                                  Remove
+                                </button>
+                              )}
                             </div>
                           </div>
                         );
                       })}
+                      {canAddOrderItem(selectedOrder) && (
+                        <AdminOrderItemAddBox
+                          order={selectedOrder}
+                          onToast={showToast}
+                          onAdded={(res) => {
+                            setSelectedOrder((prev) => prev ? { ...prev, items: res.items, total_amount: res.new_total } : null);
+                            setOrders((prev) => (prev || []).map((o) => o.id === selectedOrder.id ? { ...o, items: res.items, total_amount: res.new_total } : o));
+                          }}
+                        />
+                      )}
                     </div>
                   )}
 
