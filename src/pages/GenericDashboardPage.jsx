@@ -19,6 +19,7 @@ import NotificationCenter from '../components/notifications/NotificationCenter';
 import CancelRefundModal from '../components/orders/CancelRefundModal';
 import { fetchUserRefundRequests } from '../services/refundService';
 import { getOrderRefundEligibility, formatRefundStatusBadge } from '../utils/refundHelpers';
+import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
 import {
   fetchUserNotifications,
   markNotificationRead,
@@ -1117,6 +1118,18 @@ export default function GenericDashboardPage() {
                                 <span>Download Lab Report (PDF)</span>
                               </a>
                             )}
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const matchedPayment = (memberData.payments || []).find((p) => p.order_id === ord.id) || null;
+                                openPrintableOrderInvoice(ord, matchedPayment);
+                              }}
+                              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>Invoice / Receipt</span>
+                            </button>
 
                             {eligibility.canRequest && (
                               <button

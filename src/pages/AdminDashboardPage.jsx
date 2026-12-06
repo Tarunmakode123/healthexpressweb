@@ -14,6 +14,7 @@ import AdminDispatchPanel from '../components/admin/AdminDispatchPanel';
 import AdminPhlebotomistsPanel from '../components/admin/AdminPhlebotomistsPanel';
 import AdminTrafficExplorer from '../components/admin/AdminTrafficExplorer';
 import AdminRefundsPanel from '../components/admin/AdminRefundsPanel';
+import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
 import { 
   verifyAdminAuth,
   fetchAdminOrders, 
@@ -4483,10 +4484,20 @@ function AdminDashboardPage() {
                     </div>
                   )}
 
-                  {/* Total Amount Footer */}
-                  <div className="pt-3 border-t border-slate-800 flex items-center justify-between font-black text-sm">
-                    <span className="text-slate-300">Total Order Amount:</span>
-                    <span className="text-emerald-400 text-base">₹{selectedOrder.total_amount}</span>
+                  {/* Total Amount Footer & Invoice Button */}
+                  <div className="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 font-black text-sm">
+                    <div className="flex items-center gap-3">
+                      <span className="text-slate-300">Total Order Amount:</span>
+                      <span className="text-emerald-400 text-base">₹{selectedOrder.total_amount}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => openPrintableOrderInvoice(selectedOrder, payObj)}
+                      className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black flex items-center gap-1.5 cursor-pointer transition-colors shadow-sm"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>Download Invoice / Receipt</span>
+                    </button>
                   </div>
                 </div>
 
