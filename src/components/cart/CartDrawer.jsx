@@ -15,6 +15,8 @@ import {
 import AuthModal from '../common/AuthModal';
 import { fetchSavedAddresses, fetchFamilyMembers } from '../../services/savedProfilesService';
 import { applyAddressToCheckoutForm, applyFamilyMemberToCheckoutForm } from '../../utils/savedProfilesHelpers';
+import { checkPincodeServiceability, fetchSlotAvailability } from '../../services/serviceabilityService';
+import { computeSlotAvailability, formatSlotOptionLabel } from '../../utils/serviceabilityHelpers';
 
 export default function CartDrawer() {
   const { 
@@ -110,6 +112,43 @@ export default function CartDrawer() {
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [savedMembers, setSavedMembers] = useState([]);
+  const [pincodeStatus, setPincodeStatus] = useState(null);
+  const [slotAvailabilityMap, setSlotAvailabilityMap] = useState({ max_bookings_per_slot: 12, booked_counts: {} });
+
+  useEffect(() => {
+    const cleanPin = String(patientData.pincode || '').trim();
+    if (cleanPin.length !== 6) {
+      setPincodeStatus(null);
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(async () => {
+      const res = await checkPincodeServiceability(cleanPin);
+      if (active) setPincodeStatus(res);
+    }, 200);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [patientData.pincode]);
+
+  useEffect(() => {
+    if (checkoutStep !== 'checkout' || !patientData.scheduledDate) return;
+    let active = true;
+    fetchSlotAvailability(patientData.scheduledDate).then((res) => {
+      if (active && res) setSlotAvailabilityMap(res);
+    });
+    return () => { active = false; };
+  }, [checkoutStep, patientData.scheduledDate]);
+
+  const computedSlots = useMemo(
+    () => computeSlotAvailability(
+      collectionSlotOptions,
+      slotAvailabilityMap?.booked_counts || {},
+      slotAvailabilityMap?.max_bookings_per_slot || 12
+    ),
+    [collectionSlotOptions, slotAvailabilityMap]
+  );
 
   useEffect(() => {
     const uid = session?.user?.id || user?.id;
@@ -202,6 +241,17 @@ export default function CartDrawer() {
 
     if (!patientData.pincode.trim()) {
       setErrorMessage('Please enter your 6-digit Bengaluru pincode.');
+      return;
+    }
+
+    if (pincodeStatus && pincodeStatus.serviceable === false) {
+      setErrorMessage(pincodeStatus.reason || 'Home collection is not available for this pincode.');
+      return;
+    }
+
+    const chosenSlotInfo = computedSlots.find((s) => s.slot === patientData.scheduledSlot);
+    if (chosenSlotInfo?.isFull) {
+      setErrorMessage('Selected collection slot is full. Please choose another available time slot.');
       return;
     }
 
@@ -612,9 +662,9 @@ export default function CartDrawer() {
                         onChange={(e) => setPatientData({ ...patientData, scheduledSlot: e.target.value })}
                         className="w-full px-3 py-2.5 rounded-xl border border-purple-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white text-slate-800"
                       >
-                        {collectionSlotOptions.map((slot) => (
-                          <option key={slot} value={slot}>
-                            {slot}
+                        {computedSlots.map((slotInfo) => (
+                          <option key={slotInfo.slot} value={slotInfo.slot} disabled={slotInfo.isFull}>
+                            {formatSlotOptionLabel(slotInfo)}
                           </option>
                         ))}
                       </select>
@@ -697,6 +747,15 @@ export default function CartDrawer() {
                           placeholder="560038"
                           className="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white"
                         />
+                        {pincodeStatus && (
+                          <p className={`text-[10px] font-bold mt-1 ${
+                            pincodeStatus.serviceable ? 'text-emerald-700' : 'text-rose-600'
+                          }`}>
+                            {pincodeStatus.serviceable
+                              ? `✓ Serviceable: ${pincodeStatus.area_name || pincodeStatus.city || 'Bengaluru'}`
+                              : pincodeStatus.reason}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>

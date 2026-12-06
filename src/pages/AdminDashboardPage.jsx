@@ -16,6 +16,7 @@ import AdminTrafficExplorer from '../components/admin/AdminTrafficExplorer';
 import AdminRefundsPanel from '../components/admin/AdminRefundsPanel';
 import AdminPrescriptionQuoteModal from '../components/admin/AdminPrescriptionQuoteModal';
 import AdminCodReconciliationPanel from '../components/admin/AdminCodReconciliationPanel';
+import AdminServiceabilityPanel from '../components/admin/AdminServiceabilityPanel';
 import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
 import { 
   verifyAdminAuth,
@@ -2145,6 +2146,7 @@ function AdminDashboardPage() {
             { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: (orders || []).length },
             { id: 'refunds', label: 'Refunds & Cancels', icon: RefreshCw },
             { id: 'cod-reconciliation', label: 'COD Cash Ledger', icon: IndianRupee },
+            { id: 'serviceability', label: 'Pincodes & Slots', icon: MapPin },
             { id: 'dispatch', label: 'Dispatch', icon: Truck },
             { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck },
             { id: 'customers', label: 'Customers', icon: Users, badge: (patients || []).length },
@@ -4019,6 +4021,11 @@ function AdminDashboardPage() {
         {/* NAV SECTION: COD CASH RECONCILIATION */}
         {activeNav === 'cod-reconciliation' && (
           <AdminCodReconciliationPanel onToast={(type, text) => showToast(text, type)} />
+        )}
+
+        {/* NAV SECTION: PINCODE SERVICEABILITY & SLOT CAPACITY */}
+        {activeNav === 'serviceability' && (
+          <AdminServiceabilityPanel onToast={(type, text) => showToast(text, type)} />
         )}
 
         {quoteModalEnquiry && (
