@@ -31,14 +31,6 @@ export function resolveNotificationTargetUrl(data = {}) {
   return `/dashboard?tab=${encodeURIComponent(tab)}`;
 }
 
-export function buildFirebaseSwUrl(config) {
-  const params = new URLSearchParams({
-    apiKey: config.apiKey || '',
-    authDomain: config.authDomain || '',
-    projectId: config.projectId || '',
-    storageBucket: config.storageBucket || '',
-    messagingSenderId: config.messagingSenderId || '',
-    appId: config.appId || ''
-  });
-  return `/firebase-messaging-sw.js?${params.toString()}`;
+export function buildFirebaseSwUrl() {
+  return '/firebase-messaging-sw.js';
 }

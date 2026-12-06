@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
           },
           webpush: {
             fcm_options: {
-              link: `/dashboard?tab=${encodeURIComponent(linkTab)}`,
+              link: `https://healthexpress.care/dashboard?tab=${encodeURIComponent(linkTab)}`,
             },
           },
         },
@@ -193,6 +193,7 @@ Deno.serve(async (req) => {
 
     if (res.ok) {
       sentCount += 1;
+      console.log("FCM push delivered:", row.platform, row.id);
     } else {
       const errBody = await res.json().catch(() => ({}));
       const errCode = errBody?.error?.details?.[0]?.errorCode || errBody?.error?.status || "";

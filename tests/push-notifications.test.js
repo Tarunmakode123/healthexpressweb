@@ -27,9 +27,7 @@ test('resolveNotificationTargetUrl defaults safely and preserves valid internal 
   assert.equal(resolveNotificationTargetUrl({}), '/dashboard?tab=notifications');
 });
 
-test('buildFirebaseSwUrl encodes config parameters into service worker path', () => {
+test('buildFirebaseSwUrl returns clean service worker path', () => {
   const url = buildFirebaseSwUrl({ apiKey: 'abc', projectId: 'proj-1' });
-  assert.match(url, /^\/firebase-messaging-sw\.js\?/);
-  assert.match(url, /apiKey=abc/);
-  assert.match(url, /projectId=proj-1/);
+  assert.equal(url, '/firebase-messaging-sw.js');
 });
