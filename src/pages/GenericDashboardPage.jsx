@@ -17,8 +17,10 @@ import { fetchWalletSettings, DEFAULT_WALLET_SETTINGS } from '../services/wallet
 import { subscribeUserDashboard, unsubscribeChannel } from '../services/realtimeService';
 import NotificationCenter from '../components/notifications/NotificationCenter';
 import CancelRefundModal from '../components/orders/CancelRefundModal';
+import RescheduleSlotModal from '../components/orders/RescheduleSlotModal';
 import { fetchUserRefundRequests } from '../services/refundService';
 import { getOrderRefundEligibility, formatRefundStatusBadge } from '../utils/refundHelpers';
+import { getOrderRescheduleEligibility } from '../utils/rescheduleHelpers';
 import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
 import {
   fetchUserNotifications,
@@ -48,6 +50,7 @@ export default function GenericDashboardPage() {
   const [walletSettings, setWalletSettings] = useState(DEFAULT_WALLET_SETTINGS);
   const [refundRequestsByOrder, setRefundRequestsByOrder] = useState({});
   const [cancelModalState, setCancelModalState] = useState(null);
+  const [rescheduleOrder, setRescheduleOrder] = useState(null);
 
   // Profile Menu Dropdown Toggle
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -1015,6 +1018,7 @@ export default function GenericDashboardPage() {
                       const hasReport = Boolean(ord.report_url);
                       const existingRefund = refundRequestsByOrder[ord.id] || null;
                       const eligibility = getOrderRefundEligibility(ord, null, existingRefund);
+                      const rescheduleEligibility = getOrderRescheduleEligibility(ord, null);
                       const refundBadge = existingRefund ? formatRefundStatusBadge(existingRefund.status, existingRefund.refund_type) : null;
 
                       return (
@@ -1130,6 +1134,17 @@ export default function GenericDashboardPage() {
                               <FileText className="w-3.5 h-3.5" />
                               <span>Invoice / Receipt</span>
                             </button>
+
+                            {rescheduleEligibility.canReschedule && !existingRefund && (
+                              <button
+                                type="button"
+                                onClick={() => setRescheduleOrder(ord)}
+                                className="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <Calendar className="w-3.5 h-3.5" />
+                                <span>Reschedule Slot</span>
+                              </button>
+                            )}
 
                             {eligibility.canRequest && (
                               <button
@@ -1725,6 +1740,28 @@ export default function GenericDashboardPage() {
 
           </div>
         </div>
+      )}
+
+      {rescheduleOrder && (
+        <RescheduleSlotModal
+          order={rescheduleOrder}
+          onClose={() => setRescheduleOrder(null)}
+          onSuccess={(result) => {
+            setMemberData((prev) => ({
+              ...prev,
+              orders: (prev.orders || []).map((o) =>
+                o.id === rescheduleOrder.id
+                  ? {
+                      ...o,
+                      scheduled_date: result.scheduled_date,
+                      scheduled_slot: result.scheduled_slot
+                    }
+                  : o
+              )
+            }));
+            setRescheduleOrder(null);
+          }}
+        />
       )}
 
       {cancelModalState && (
