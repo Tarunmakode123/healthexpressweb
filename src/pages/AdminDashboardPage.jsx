@@ -6,7 +6,7 @@ import {
   BarChart2, Activity, Calendar, ArrowUpRight, CheckSquare, Layers, UserCheck, Menu, Settings,
   CreditCard as PaymentIcon, Bell, Tag, Percent, Plus, Layers3, Coins, Gift, History, Award,
   Cpu, Sparkles, Key, EyeOff, Play, Server, Globe, TrendingUp, ArrowUp, ArrowDown, FolderTree,
-  Upload, Paperclip, Copy
+  Upload, Paperclip, Copy, IndianRupee
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import AdminNotificationsPanel from '../components/admin/AdminNotificationsPanel';
