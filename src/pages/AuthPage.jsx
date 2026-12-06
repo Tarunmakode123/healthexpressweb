@@ -21,15 +21,6 @@ export default function AuthPage() {
     if (rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')) {
       return rawRedirect;
     }
-    try {
-      const { getPhlebotomistProfile } = await import('../services/phlebotomistService');
-      const phlebProfile = await getPhlebotomistProfile();
-      if (phlebProfile?.id) {
-        return '/phlebotomist';
-      }
-    } catch {
-      // Not a phlebotomist or lookup unavailable — default to /dashboard
-    }
     return '/dashboard';
   }, [searchParams]);
 
