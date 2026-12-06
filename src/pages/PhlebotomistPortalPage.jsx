@@ -19,6 +19,7 @@ import {
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
+import { recordPhlebotomistCodCollection } from '../services/codReconciliationService';
 import {
   ACTIVE_JOB_STATUSES,
   PHLEBOTOMIST_AVAILABILITY,
@@ -91,6 +92,12 @@ export default function PhlebotomistPortalPage() {
   );
   const [queuedActions, setQueuedActions] = useState([]);
   const [isSyncingQueue, setIsSyncingQueue] = useState(false);
+
+  // COD doorstep collection capture
+  const [codFormJobId, setCodFormJobId] = useState(null);
+  const [codMethod, setCodMethod] = useState('CASH');
+  const [codUpiRef, setCodUpiRef] = useState('');
+  const [isRecordingCod, setIsRecordingCod] = useState(false);
 
   const loadJobs = useCallback(async (phlebId) => {
     if (!phlebId) return;
@@ -794,6 +801,19 @@ export default function PhlebotomistPortalPage() {
                         : `Paid (${job.payment_method})`}
                     </span>
                   )}
+                  {job.payment_method === 'COD' && job.payment_status !== 'PAID' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCodFormJobId(codFormJobId === job.id ? null : job.id);
+                        setCodMethod('CASH');
+                        setCodUpiRef('');
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-bold cursor-pointer"
+                    >
+                      {codFormJobId === job.id ? 'Close COD Form' : 'Mark COD Collected'}
+                    </button>
+                  )}
                   {job.is_recollection && (
                     <span className="px-2.5 py-1 rounded-lg font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                       Recollection Visit
@@ -805,6 +825,70 @@ export default function PhlebotomistPortalPage() {
                   <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
                     <span className="font-bold">Instructions:</span> {job.special_instructions}
                   </p>
+                )}
+
+                {codFormJobId === job.id && job.payment_method === 'COD' && job.payment_status !== 'PAID' && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2.5 text-xs">
+                    <div className="font-bold text-amber-950">
+                      Record Doorstep COD Collection (₹{Number(job.total_amount || 0).toFixed(0)})
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setCodMethod('CASH')}
+                        className={`px-3 py-1.5 rounded-lg font-bold border cursor-pointer ${
+                          codMethod === 'CASH'
+                            ? 'bg-amber-600 text-white border-amber-700'
+                            : 'bg-white text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        Cash Collected
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCodMethod('UPI_QR')}
+                        className={`px-3 py-1.5 rounded-lg font-bold border cursor-pointer ${
+                          codMethod === 'UPI_QR'
+                            ? 'bg-purple-700 text-white border-purple-800'
+                            : 'bg-white text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        UPI / QR Paid
+                      </button>
+                    </div>
+                    {codMethod === 'UPI_QR' && (
+                      <input
+                        type="text"
+                        value={codUpiRef}
+                        onChange={(e) => setCodUpiRef(e.target.value)}
+                        placeholder="Enter UPI Transaction Reference / UTR *"
+                        className="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      disabled={isRecordingCod}
+                      onClick={async () => {
+                        setIsRecordingCod(true);
+                        const res = await recordPhlebotomistCodCollection({
+                          jobId: job.id,
+                          collectionMethod: codMethod,
+                          upiReference: codMethod === 'UPI_QR' ? codUpiRef : ''
+                        });
+                        setIsRecordingCod(false);
+                        if (!res.success) {
+                          toast.error(res.error || 'Could not record COD collection.');
+                          return;
+                        }
+                        toast.success('COD collection recorded and synced with Admin.');
+                        setCodFormJobId(null);
+                        if (profile?.id) loadJobs(profile.id);
+                      }}
+                      className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold cursor-pointer"
+                    >
+                      {isRecordingCod ? 'Saving...' : 'Confirm COD Received'}
+                    </button>
+                  </div>
                 )}
 
                 {job.status === 'EN_ROUTE' && (

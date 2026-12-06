@@ -15,6 +15,7 @@ import AdminPhlebotomistsPanel from '../components/admin/AdminPhlebotomistsPanel
 import AdminTrafficExplorer from '../components/admin/AdminTrafficExplorer';
 import AdminRefundsPanel from '../components/admin/AdminRefundsPanel';
 import AdminPrescriptionQuoteModal from '../components/admin/AdminPrescriptionQuoteModal';
+import AdminCodReconciliationPanel from '../components/admin/AdminCodReconciliationPanel';
 import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
 import { 
   verifyAdminAuth,
@@ -2143,6 +2144,7 @@ function AdminDashboardPage() {
             { id: 'categories', label: 'Category Manager', icon: FolderTree, badge: categoriesTotalMatches > 0 ? categoriesTotalMatches : (adminCategories.length || 5) },
             { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: (orders || []).length },
             { id: 'refunds', label: 'Refunds & Cancels', icon: RefreshCw },
+            { id: 'cod-reconciliation', label: 'COD Cash Ledger', icon: IndianRupee },
             { id: 'dispatch', label: 'Dispatch', icon: Truck },
             { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck },
             { id: 'customers', label: 'Customers', icon: Users, badge: (patients || []).length },
@@ -4012,6 +4014,11 @@ function AdminDashboardPage() {
         {/* NAV SECTION: REFUNDS & CANCELLATIONS */}
         {activeNav === 'refunds' && (
           <AdminRefundsPanel onToast={(type, text) => showToast(text, type)} />
+        )}
+
+        {/* NAV SECTION: COD CASH RECONCILIATION */}
+        {activeNav === 'cod-reconciliation' && (
+          <AdminCodReconciliationPanel onToast={(type, text) => showToast(text, type)} />
         )}
 
         {quoteModalEnquiry && (
