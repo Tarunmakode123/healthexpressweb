@@ -14,6 +14,7 @@ import AdminDispatchPanel from '../components/admin/AdminDispatchPanel';
 import AdminPhlebotomistsPanel from '../components/admin/AdminPhlebotomistsPanel';
 import AdminTrafficExplorer from '../components/admin/AdminTrafficExplorer';
 import AdminRefundsPanel from '../components/admin/AdminRefundsPanel';
+import AdminPrescriptionQuoteModal from '../components/admin/AdminPrescriptionQuoteModal';
 import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
 import { 
   verifyAdminAuth,
@@ -657,6 +658,7 @@ function AdminDashboardPage() {
   // Toast & Modals
   const [toastMessage, setToastMessage] = useState(null);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [quoteModalEnquiry, setQuoteModalEnquiry] = useState(null);
   const [selectedPatientId, setSelectedPatientId] = useState(null);
   const [customer360Data, setCustomer360Data] = useState(null);
   const [isLoadingCustomer, setIsLoadingCustomer] = useState(false);
@@ -3440,6 +3442,14 @@ function AdminDashboardPage() {
                             >
                               <span>Contact Patient</span>
                             </button>
+                            <button
+                              type="button"
+                              onClick={() => setQuoteModalEnquiry({ enquiry: enq, patient: pat })}
+                              className="mt-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+                            >
+                              <ShoppingBag className="w-3 h-3" />
+                              <span>Build Cart Quote</span>
+                            </button>
                           </td>
                         </tr>
                       );
@@ -4002,6 +4012,18 @@ function AdminDashboardPage() {
         {/* NAV SECTION: REFUNDS & CANCELLATIONS */}
         {activeNav === 'refunds' && (
           <AdminRefundsPanel onToast={(type, text) => showToast(text, type)} />
+        )}
+
+        {quoteModalEnquiry && (
+          <AdminPrescriptionQuoteModal
+            enquiry={quoteModalEnquiry.enquiry}
+            patient={quoteModalEnquiry.patient}
+            onClose={() => setQuoteModalEnquiry(null)}
+            onSuccess={(res) => {
+              setQuoteModalEnquiry(null);
+              showToast(`1-click booking quote (₹${res.total_amount}) sent to patient!`, 'success');
+            }}
+          />
         )}
 
         {activeNav === 'settings' && (

@@ -9,6 +9,7 @@ import {
   FileCheck, X, HardDrive, Headphones, PhoneCall, Stethoscope, Shield, Bookmark, Gift, Trash2, MapPin, Bell
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import { getMemberOverview, buildUnifiedTimelineStream, formatTimelineDateGroup, formatTimelineTimeIST } from '../services/memberDashboardService';
 import { classifyMemberActivity } from '../services/memberActivityClassifier';
@@ -23,6 +24,7 @@ import { fetchUserRefundRequests } from '../services/refundService';
 import { getOrderRefundEligibility, formatRefundStatusBadge } from '../utils/refundHelpers';
 import { getOrderRescheduleEligibility } from '../utils/rescheduleHelpers';
 import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
+import { fetchUserPrescriptionQuotes, markPrescriptionQuoteStatus } from '../services/prescriptionQuoteService';
 import {
   fetchUserNotifications,
   markNotificationRead,
@@ -34,6 +36,7 @@ export default function GenericDashboardPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { user, session, logout, isLoading: isAuthLoading } = useAuth();
+  const { clearCart, addToCart, openCart } = useCart();
   
   // Dashboard Core State
   const [memberData, setMemberData] = useState({
@@ -50,6 +53,7 @@ export default function GenericDashboardPage() {
   // Live Wallet Rules Config State (Fetched from Supabase backend)
   const [walletSettings, setWalletSettings] = useState(DEFAULT_WALLET_SETTINGS);
   const [refundRequestsByOrder, setRefundRequestsByOrder] = useState({});
+  const [prescriptionQuotesByEnquiry, setPrescriptionQuotesByEnquiry] = useState({});
   const [cancelModalState, setCancelModalState] = useState(null);
   const [rescheduleOrder, setRescheduleOrder] = useState(null);
 
@@ -180,12 +184,23 @@ export default function GenericDashboardPage() {
           return;
         }
 
-        // Fetch patient dashboard data, wallet settings, and refund requests in parallel
-        const [data, walletConfig, refundRes] = await Promise.all([
+        // Fetch patient dashboard data, wallet settings, refund requests, and Rx quotes in parallel
+        const [data, walletConfig, refundRes, rxQuotesRes] = await Promise.all([
           getMemberOverview(activeUserId),
           fetchWalletSettings().catch(() => null),
-          fetchUserRefundRequests().catch(() => ({ requests: [] }))
+          fetchUserRefundRequests().catch(() => ({ requests: [] })),
+          fetchUserPrescriptionQuotes().catch(() => ({ quotes: [] }))
         ]);
+
+        if (isMounted && Array.isArray(rxQuotesRes?.quotes)) {
+          const qMap = {};
+          for (const q of rxQuotesRes.quotes) {
+            if (q?.enquiry_id && !qMap[q.enquiry_id]) {
+              qMap[q.enquiry_id] = q;
+            }
+          }
+          setPrescriptionQuotesByEnquiry(qMap);
+        }
 
         if (isMounted && Array.isArray(refundRes?.requests)) {
           const map = {};
@@ -1230,8 +1245,11 @@ export default function GenericDashboardPage() {
                   </div>
                 ) : (
                   <div className="space-y-4 min-w-0">
-                    {allPrescriptionRecords.map((rx, idx) => (
-                      <div key={rx.id || idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0 w-full box-border">
+                    {allPrescriptionRecords.map((rx, idx) => {
+                      const matchedQuote = prescriptionQuotesByEnquiry[rx.enquiry_id || rx.enquiries?.id] || null;
+                      return (
+                      <div key={rx.id || idx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 min-w-0 w-full box-border">
+                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0 w-full">
                         <div className="flex items-start md:items-center gap-3 min-w-0 flex-1">
                           <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-bold shrink-0 mt-0.5 md:mt-0">
                             <FileText className="w-5 h-5" />
@@ -1278,8 +1296,46 @@ export default function GenericDashboardPage() {
                             <span>WhatsApp Care Team</span>
                           </button>
                         </div>
+                        </div>
+
+                        {matchedQuote && Array.isArray(matchedQuote.items) && matchedQuote.items.length > 0 && (
+                          <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="space-y-1">
+                              <div className="text-xs font-black text-purple-950 flex items-center gap-1.5">
+                                <Sparkles className="w-3.5 h-3.5 text-purple-700" />
+                                <span>Care Team Prepared Your Booking ({matchedQuote.items.length} tests • ₹{Number(matchedQuote.total_amount || 0).toLocaleString('en-IN')})</span>
+                              </div>
+                              <p className="text-[11px] text-purple-900/80 font-medium">
+                                {matchedQuote.items.map((it) => `${it.name}${it.quantity > 1 ? ` x${it.quantity}` : ''}`).join(', ')}
+                              </p>
+                              {matchedQuote.notes && (
+                                <p className="text-[11px] text-slate-600 italic">Note: {matchedQuote.notes}</p>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                clearCart();
+                                matchedQuote.items.forEach((it) => {
+                                  const qty = Math.max(1, Number(it.quantity || 1));
+                                  for (let q = 0; q < qty; q += 1) {
+                                    addToCart(it);
+                                  }
+                                });
+                                markPrescriptionQuoteStatus(matchedQuote.id, 'OPENED');
+                                openCart();
+                              }}
+                              className="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-black text-xs flex items-center gap-1.5 shrink-0 cursor-pointer shadow-xs"
+                            >
+                              <ShoppingBag className="w-3.5 h-3.5" />
+                              <span>Load Cart & Pay Now</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        )}
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
