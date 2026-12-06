@@ -224,6 +224,14 @@ export async function createBroadcastNotification({
     p_expires_at: expiresAt || null,
   });
   if (error) throw error;
+  supabase.functions.invoke('send-push-notification', {
+    body: {
+      is_broadcast: true,
+      title,
+      message,
+      link_tab: 'notifications',
+    },
+  }).catch(() => {});
   return data;
 }
 

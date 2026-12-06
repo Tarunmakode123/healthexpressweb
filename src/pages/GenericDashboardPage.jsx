@@ -260,6 +260,20 @@ export default function GenericDashboardPage() {
     };
   }, [session, user, isAuthLoading]);
 
+  // Auto-sync FCM push token when user is logged in and permission is already granted
+  useEffect(() => {
+    const uid = session?.user?.id || user?.id;
+    if (!uid) return;
+    if (getWebNotificationPermissionState() === 'granted') {
+      registerDeviceForPushNotifications({
+        userId: uid,
+        onNavigate: (url) => navigate(url)
+      }).then((res) => {
+        if (res?.success) setPushEnabled(true);
+      });
+    }
+  }, [session?.user?.id, user?.id, navigate]);
+
   // REALTIME SYNCHRONIZATION: Subscribe user to live updates on their orders & prescriptions
   useEffect(() => {
     const userId = session?.user?.id || user?.id;

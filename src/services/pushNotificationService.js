@@ -111,11 +111,31 @@ export async function registerDeviceForPushNotifications({ userId, onForegroundM
     if (!listenersInitialized) {
       listenersInitialized = true;
       onMessage(messaging, (payload) => {
+        const msgTitle = payload?.notification?.title || 'Health Express';
+        const msgBody = payload?.notification?.body || '';
+        const msgData = payload?.data || {};
+
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          try {
+            const note = new Notification(msgTitle, {
+              body: msgBody,
+              icon: '/logo.png',
+              data: msgData
+            });
+            note.onclick = () => {
+              window.focus();
+              if (onNavigate) onNavigate(resolveNotificationTargetUrl(msgData));
+            };
+          } catch {
+            // Ignore foreground Notification constructor restrictions
+          }
+        }
+
         if (onForegroundMessage) {
           onForegroundMessage({
-            title: payload?.notification?.title || 'Health Express',
-            body: payload?.notification?.body || '',
-            data: payload?.data || {}
+            title: msgTitle,
+            body: msgBody,
+            data: msgData
           });
         }
       });
