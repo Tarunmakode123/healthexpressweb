@@ -1,32 +1,33 @@
-/* global firebase, importScripts, clients */
-importScripts('https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging-compat.js');
+/* global clients */
+self.addEventListener('install', () => {
+  self.skipWaiting();
+});
 
-const params = new URLSearchParams(self.location.search || '');
-const firebaseConfig = {
-  apiKey: params.get('apiKey') || '',
-  authDomain: params.get('authDomain') || '',
-  projectId: params.get('projectId') || '',
-  storageBucket: params.get('storageBucket') || '',
-  messagingSenderId: params.get('messagingSenderId') || '',
-  appId: params.get('appId') || ''
-};
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
 
-if (firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.messagingSenderId && firebaseConfig.appId) {
-  firebase.initializeApp(firebaseConfig);
-  const messaging = firebase.messaging();
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch {
+    payload = { notification: { title: 'Health Express', body: event.data ? event.data.text() : '' } };
+  }
 
-  messaging.onBackgroundMessage((payload) => {
-    const title = payload?.notification?.title || 'Health Express';
-    const options = {
-      body: payload?.notification?.body || 'You have a new health update.',
+  const title = payload?.notification?.title || payload?.data?.title || 'Health Express';
+  const body = payload?.notification?.body || payload?.data?.body || 'You have a new health update.';
+  const data = payload?.data || { url: '/dashboard?tab=notifications' };
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
       icon: '/logo.png',
       badge: '/logo.png',
-      data: payload?.data || { url: '/dashboard?tab=notifications' }
-    };
-    self.registration.showNotification(title, options);
-  });
-}
+      data
+    })
+  );
+});
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

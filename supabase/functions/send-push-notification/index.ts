@@ -196,6 +196,7 @@ Deno.serve(async (req) => {
     } else {
       const errBody = await res.json().catch(() => ({}));
       const errCode = errBody?.error?.details?.[0]?.errorCode || errBody?.error?.status || "";
+      console.error("FCM send failed for token", row.id, res.status, errCode, JSON.stringify(errBody));
       if (errCode === "UNREGISTERED" || errCode === "NOT_FOUND") {
         invalidTokenIds.push(row.id);
       }
