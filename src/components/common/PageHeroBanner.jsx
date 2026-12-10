@@ -86,7 +86,7 @@ export default function PageHeroBanner({
           </button>
         </div>
 
-        <div className={rightContent ? "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center" : "max-w-3xl"}>
+        <div className={rightContent ? "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center" : "max-w-4xl"}>
           
           {/* MAIN HEADER CONTENT */}
           <div className={rightContent ? "lg:col-span-7 space-y-3.5 text-left" : "space-y-3.5 text-left"}>
@@ -107,89 +107,104 @@ export default function PageHeroBanner({
             </h1>
 
             {/* Supporting line */}
-            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-xl">
+            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-2xl">
               {supportingLine}
             </p>
 
-            {/* PROMINENT SEARCH BAR OR EXPLORE CTA */}
+            {/* PROMINENT SEARCH BAR (+ INLINE UPLOAD PRESCRIPTION) OR EXPLORE CTA */}
             {showSearch ? (
-              <div className="space-y-1.5 pt-1 max-w-xl">
-                <form onSubmit={handleSearchSubmit} className="relative flex items-center bg-white rounded-xl border-2 border-slate-200 hover:border-purple-300 focus-within:border-purple-600 focus-within:ring-3 focus-within:ring-purple-100 transition-all shadow-xs">
-                  <div className="pl-3.5 text-purple-700">
-                    <Search className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
+              <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-start gap-3">
+                <div className="flex-1 space-y-1.5 max-w-xl">
+                  <form onSubmit={handleSearchSubmit} className="relative flex items-center bg-white rounded-xl border-2 border-slate-200 hover:border-purple-300 focus-within:border-purple-600 focus-within:ring-3 focus-within:ring-purple-100 transition-all shadow-xs">
+                    <div className="pl-3.5 text-purple-700">
+                      <Search className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </div>
 
-                  <input
-                    type="text"
-                    value={currentSearch}
-                    onChange={handleChange}
-                    placeholder={searchPlaceholder}
-                    className="w-full py-3 pl-2.5 pr-20 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
-                  />
+                    <input
+                      type="text"
+                      value={currentSearch}
+                      onChange={handleChange}
+                      placeholder={searchPlaceholder}
+                      className="w-full py-3 pl-2.5 pr-20 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+                    />
 
-                  {currentSearch ? (
-                    <button
-                      type="button"
-                      onClick={handleClear}
-                      className="pr-3 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="submit"
-                      className="mr-2 hidden sm:flex items-center gap-1 text-[11px] font-bold text-white bg-purple-700 hover:bg-purple-800 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
-                    >
-                      <span>Search</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </button>
+                    {currentSearch ? (
+                      <button
+                        type="button"
+                        onClick={handleClear}
+                        className="pr-3 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="submit"
+                        className="mr-2 hidden sm:flex items-center gap-1 text-[11px] font-bold text-white bg-purple-700 hover:bg-purple-800 px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                      >
+                        <span>Search</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
+                  </form>
+
+                  {showMicrocopy && (
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-1">
+                      Book with confidence—your Health Manager will call with preparation instructions.
+                    </p>
                   )}
-                </form>
+                </div>
 
-                {showMicrocopy && (
-                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-1">
-                    Book with confidence—your Health Manager will call with preparation instructions.
-                  </p>
+                {onOpenUploadModal && (
+                  <button
+                    type="button"
+                    onClick={onOpenUploadModal}
+                    className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shrink-0"
+                  >
+                    <Upload className="w-4 h-4 text-purple-200" />
+                    <span>Upload Prescription</span>
+                  </button>
                 )}
               </div>
             ) : ctaButton ? (
-              <div className="space-y-2 pt-1">
-                <Link
-                  to={ctaButton.href || "/services"}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95"
-                >
-                  <span>{ctaButton.label || "Explore Services"}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                {showMicrocopy && (
-                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-0.5">
-                    Book with confidence—your Health Manager will call with preparation instructions.
-                  </p>
+              <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="space-y-2">
+                  <Link
+                    to={ctaButton.href || "/services"}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all active:scale-95"
+                  >
+                    <span>{ctaButton.label || "Explore Services"}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  {showMicrocopy && (
+                    <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-0.5">
+                      Book with confidence—your Health Manager will call with preparation instructions.
+                    </p>
+                  )}
+                </div>
+
+                {onOpenUploadModal && (
+                  <button
+                    type="button"
+                    onClick={onOpenUploadModal}
+                    className="w-full sm:w-auto px-6 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shrink-0"
+                  >
+                    <Upload className="w-4 h-4 text-purple-200" />
+                    <span>Upload Prescription</span>
+                  </button>
                 )}
               </div>
-            ) : null}
-
-            {/* CTAS: UPLOAD PRESCRIPTION & EXPLORE */}
-            {onOpenUploadModal && (
-              <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            ) : onOpenUploadModal ? (
+              <div className="pt-1">
                 <button
                   type="button"
                   onClick={onOpenUploadModal}
-                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2.5 active:scale-95 cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
                 >
-                  <Upload className="w-4.5 h-4.5 text-purple-200" />
+                  <Upload className="w-4 h-4 text-purple-200" />
                   <span>Upload Prescription</span>
-                  <ArrowRight className="w-4 h-4 text-purple-200" />
                 </button>
-
-                <Link
-                  to="/services"
-                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-semibold text-xs sm:text-sm shadow-2xs transition-all flex items-center justify-center gap-2 active:scale-95"
-                >
-                  <span>Explore All Services</span>
-                </Link>
               </div>
-            )}
+            ) : null}
 
             {/* COMPACT PAGE-SPECIFIC HIGHLIGHTS STRIP */}
             {Array.isArray(highlights) && highlights.length > 0 && (
