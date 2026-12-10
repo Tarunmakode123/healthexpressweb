@@ -121,6 +121,7 @@ Deno.serve(async (req) => {
   const record = (body.record as Record<string, unknown>) || body;
   const userId = record.user_id ? String(record.user_id) : null;
   const isBroadcast = Boolean(record.is_broadcast) || !userId;
+  const dryRun = Boolean(body.dry_run);
   const title = String(record.title || "Health Express Update");
   const messageBody = String(record.message || record.body || "Tap to view details.");
   const linkTab = String(record.link_tab || "notifications");
@@ -138,15 +139,23 @@ Deno.serve(async (req) => {
 
   const { data: tokens, error: tokenErr } = await tokenQuery;
   if (tokenErr) {
+    console.error("Failed to query device_push_tokens:", tokenErr.message);
     return new Response(JSON.stringify({ error: tokenErr.message }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
+  console.log("Push dispatch:", {
+    isBroadcast,
+    userId,
+    dryRun,
+    tokenCount: tokens?.length || 0,
+  });
+
   if (!tokens || tokens.length === 0) {
     return new Response(
-      JSON.stringify({ success: true, sent: 0, reason: "No active device push tokens." }),
+      JSON.stringify({ success: true, sent: 0, tokenCount: 0, reason: "No active device push tokens." }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
@@ -156,6 +165,7 @@ Deno.serve(async (req) => {
 
   let sentCount = 0;
   const invalidTokenIds: string[] = [];
+  const fcmErrors: Array<{ tokenId: string; platform: string; status: number; errorCode: string; message: string }> = [];
 
   for (const row of tokens) {
     const res = await fetch(fcmUrl, {
@@ -165,6 +175,7 @@ Deno.serve(async (req) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
+        validate_only: dryRun,
         message: {
           token: row.token,
           notification: {
@@ -178,11 +189,16 @@ Deno.serve(async (req) => {
           android: {
             priority: "HIGH",
             notification: {
-              channel_id: "healthexpress_alerts",
               sound: "default",
             },
           },
           webpush: {
+            notification: {
+              title,
+              body: messageBody,
+              icon: "https://healthexpress.care/logo.png",
+              badge: "https://healthexpress.care/logo.png",
+            },
             fcm_options: {
               link: `https://healthexpress.care/dashboard?tab=${encodeURIComponent(linkTab)}`,
             },
@@ -193,18 +209,26 @@ Deno.serve(async (req) => {
 
     if (res.ok) {
       sentCount += 1;
-      console.log("FCM push delivered:", row.platform, row.id);
+      console.log("FCM push delivered:", row.platform, row.id, dryRun ? "(dry_run)" : "");
     } else {
       const errBody = await res.json().catch(() => ({}));
       const errCode = errBody?.error?.details?.[0]?.errorCode || errBody?.error?.status || "";
+      const errMsg = errBody?.error?.message || "Unknown FCM error";
       console.error("FCM send failed for token", row.id, res.status, errCode, JSON.stringify(errBody));
+      fcmErrors.push({
+        tokenId: row.id,
+        platform: row.platform,
+        status: res.status,
+        errorCode: errCode,
+        message: errMsg,
+      });
       if (errCode === "UNREGISTERED" || errCode === "NOT_FOUND") {
         invalidTokenIds.push(row.id);
       }
     }
   }
 
-  if (invalidTokenIds.length > 0) {
+  if (invalidTokenIds.length > 0 && !dryRun) {
     await supabase
       .from("device_push_tokens")
       .update({ is_active: false, updated_at: new Date().toISOString() })
@@ -213,9 +237,12 @@ Deno.serve(async (req) => {
 
   return new Response(
     JSON.stringify({
-      success: true,
+      success: fcmErrors.length === 0 || sentCount > 0,
+      dryRun,
+      tokenCount: tokens.length,
       sent: sentCount,
       deactivated: invalidTokenIds.length,
+      errors: fcmErrors.slice(0, 10),
     }),
     { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
   );

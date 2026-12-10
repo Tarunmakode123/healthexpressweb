@@ -106,11 +106,14 @@ export async function registerDeviceForPushNotifications({ userId, onForegroundM
       return { success: false, error: 'Could not obtain browser push token.' };
     }
 
-    await persistPushToken(token, 'web', navigator.userAgent?.slice(0, 120) || 'Web Browser');
+    const saved = await persistPushToken(token, 'web', navigator.userAgent?.slice(0, 120) || 'Web Browser');
+    if (!saved?.success) {
+      return { success: false, error: saved?.error || 'Could not save browser push token.' };
+    }
 
     if (!listenersInitialized) {
       listenersInitialized = true;
-      onMessage(messaging, (payload) => {
+      onMessage(messaging, async (payload) => {
         const msgTitle = payload?.notification?.title || 'Health Express';
         const msgBody = payload?.notification?.body || '';
         const msgData = payload?.data || {};
@@ -127,7 +130,18 @@ export async function registerDeviceForPushNotifications({ userId, onForegroundM
               if (onNavigate) onNavigate(resolveNotificationTargetUrl(msgData));
             };
           } catch {
-            // Ignore foreground Notification constructor restrictions
+            // Android Chrome blocks new Notification() in page context; use ServiceWorkerRegistration.showNotification
+            try {
+              const readyReg = await navigator.serviceWorker.ready;
+              await readyReg.showNotification(msgTitle, {
+                body: msgBody,
+                icon: '/logo.png',
+                badge: '/logo.png',
+                data: msgData
+              });
+            } catch {
+              // Ignore if service worker cannot show notification
+            }
           }
         }
 
