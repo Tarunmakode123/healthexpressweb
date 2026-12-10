@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   ShoppingBag, X, Plus, Minus, Trash2, ArrowRight, ShieldCheck, 
   CheckCircle2, Sparkles, CreditCard, AlertCircle, RefreshCw, Truck, Tag, Coins,
@@ -845,7 +845,21 @@ export default function CartDrawer() {
                     </div>
                   </div>
 
-                  <div className="space-y-2 pt-1">
+                  <div className="space-y-2.5 pt-1">
+                    <div className="p-3 rounded-xl bg-amber-50/90 border border-amber-200/80 text-[11px] text-amber-950 leading-relaxed flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-bold">Before confirming:</span> Please verify fasting, prescription, medicine/supplement, pregnancy, and implant/contrast requirements.{' '}
+                        <Link
+                          to="/important-information-before-booking"
+                          onClick={closeCart}
+                          className="font-bold text-purple-800 underline hover:text-purple-950"
+                        >
+                          Read Important Information Before Booking →
+                        </Link>
+                      </div>
+                    </div>
+
                     <button
                       type="submit"
                       disabled={isProcessingPayment}

@@ -226,10 +226,19 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
 
             {/* 3. PREPARATION GUIDELINES */}
             <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-3">
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
-                <AlertCircle className="w-4.5 h-4.5 text-purple-700" />
-                <span>Preparation Guidelines</span>
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                  <AlertCircle className="w-4.5 h-4.5 text-purple-700" />
+                  <span>{service.category === 'imaging' ? 'Patient Preparation' : 'Preparation Before Booking'}</span>
+                </h2>
+                <Link
+                  to="/important-information-before-booking"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-purple-700 hover:text-purple-900 hover:underline"
+                >
+                  <span>Important Information Before Booking</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
               
               <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs sm:text-sm text-amber-950 leading-relaxed font-medium">
                 {prepText}

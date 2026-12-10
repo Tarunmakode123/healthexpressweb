@@ -241,6 +241,17 @@ export default function Footer({ onOpenUploadModal }) {
 
             <div>
               <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">
+                Patient Information
+              </h4>
+              <ul className="space-y-1.5 text-xs text-slate-400 mb-5">
+                <li>
+                  <Link to="/important-information-before-booking" className="hover:text-purple-400 transition-colors">
+                    Important Information Before Booking
+                  </Link>
+                </li>
+              </ul>
+
+              <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">
                 Company
               </h4>
               <ul className="space-y-1.5 text-xs text-slate-400">
