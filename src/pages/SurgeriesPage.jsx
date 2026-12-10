@@ -64,6 +64,11 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
         searchPlaceholder="Search surgical procedures (e.g. Laser Piles, Hernia, Gallbladder, Knee)..."
         bgImage="/images/services/surgeryicon.png"
         onOpenUploadModal={onOpenUploadModal}
+        highlights={[
+          '40+ NABH Partner Hospitals',
+          'Free Cost Estimate & Second Opinion',
+          'Cashless Insurance Assistance',
+        ]}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 space-y-16">

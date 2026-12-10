@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Search, Upload, ArrowRight, X, Sparkles } from 'lucide-react';
+import { Search, Upload, ArrowRight, X, Sparkles, CheckCircle2 } from 'lucide-react';
 import { openWhatsApp } from '../../utils/whatsapp';
-import CareManagerBookingCard from './CareManagerBookingCard';
 
 export default function PageHeroBanner({
   badge,
@@ -15,6 +14,8 @@ export default function PageHeroBanner({
   ctaButton, // Optional e.g. { label: "Explore Services", href: "/services" }
   bgImage, // Optional background image URL for subtle right-fade
   onOpenUploadModal,
+  highlights = [], // Optional page-specific trust/feature pills (max 3-4)
+  showMicrocopy = true,
   rightContent
 }) {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ export default function PageHeroBanner({
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-purple-50/15 to-white pt-3 pb-8 sm:pt-4 sm:pb-10 font-sans border-b border-slate-100">
+    <section className="relative overflow-hidden bg-gradient-to-b from-slate-50 via-purple-50/15 to-white pt-3 pb-6 sm:pt-4 sm:pb-7 font-sans border-b border-slate-100">
       
       {/* Optional Light Background Image (Faded from Left to Right) */}
       {bgImage && (
@@ -85,10 +86,10 @@ export default function PageHeroBanner({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+        <div className={rightContent ? "grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center" : "max-w-3xl"}>
           
-          {/* LEFT SIDE: HEADLINE, SUPPORTING LINE, SEARCH, MICROCOPY & CTAS */}
-          <div className="lg:col-span-7 space-y-4 text-left">
+          {/* MAIN HEADER CONTENT */}
+          <div className={rightContent ? "lg:col-span-7 space-y-3.5 text-left" : "space-y-3.5 text-left"}>
             
             {/* Optional Category Eyebrow */}
             {badge && (
@@ -145,10 +146,11 @@ export default function PageHeroBanner({
                   )}
                 </form>
 
-                {/* MANDATORY MICROCOPY BELOW SEARCH BAR */}
-                <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-1">
-                  Book with confidence—your Health Manager will call with preparation instructions.
-                </p>
+                {showMicrocopy && (
+                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-1">
+                    Book with confidence—your Health Manager will call with preparation instructions.
+                  </p>
+                )}
               </div>
             ) : ctaButton ? (
               <div className="space-y-2 pt-1">
@@ -159,20 +161,21 @@ export default function PageHeroBanner({
                   <span>{ctaButton.label || "Explore Services"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                {/* MANDATORY MICROCOPY */}
-                <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-0.5">
-                  Book with confidence—your Health Manager will call with preparation instructions.
-                </p>
+                {showMicrocopy && (
+                  <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-0.5">
+                    Book with confidence—your Health Manager will call with preparation instructions.
+                  </p>
+                )}
               </div>
             ) : null}
 
-            {/* CTAS: BIGGER & WIDER UPLOAD PRESCRIPTION */}
+            {/* CTAS: UPLOAD PRESCRIPTION & EXPLORE */}
             {onOpenUploadModal && (
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <button
                   type="button"
                   onClick={onOpenUploadModal}
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2.5 active:scale-95 cursor-pointer"
+                  className="w-full sm:w-auto px-7 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2.5 active:scale-95 cursor-pointer"
                 >
                   <Upload className="w-4.5 h-4.5 text-purple-200" />
                   <span>Upload Prescription</span>
@@ -181,19 +184,36 @@ export default function PageHeroBanner({
 
                 <Link
                   to="/services"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-semibold text-xs sm:text-sm shadow-2xs transition-all flex items-center justify-center gap-2 active:scale-95"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-semibold text-xs sm:text-sm shadow-2xs transition-all flex items-center justify-center gap-2 active:scale-95"
                 >
                   <span>Explore All Services</span>
                 </Link>
               </div>
             )}
 
+            {/* COMPACT PAGE-SPECIFIC HIGHLIGHTS STRIP */}
+            {Array.isArray(highlights) && highlights.length > 0 && (
+              <div className="pt-1 flex flex-wrap items-center gap-2">
+                {highlights.map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200/90 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>{item}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+
           </div>
 
-          {/* RIGHT SIDE: HASSLE-FREE HEALTHCARE BOOKING WHATSAPP CARD OR CUSTOM CONTENT */}
-          <div className="lg:col-span-5 flex justify-center pt-2 lg:pt-0">
-            {rightContent || <CareManagerBookingCard className="w-full max-w-md" />}
-          </div>
+          {/* OPTIONAL CUSTOM RIGHT CONTENT */}
+          {rightContent && (
+            <div className="lg:col-span-5 flex justify-center pt-2 lg:pt-0">
+              {rightContent}
+            </div>
+          )}
 
         </div>
 

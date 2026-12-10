@@ -181,6 +181,11 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
         searchPlaceholder="Search home nursing, eldercare & physiotherapy..."
         onOpenUploadModal={onOpenUploadModal}
         bgImage="/images/services/nursingbanne.png"
+        highlights={[
+          'Verified ICU & Home Nurses',
+          'Short Visits & 12/24h Care',
+          'Doctor-Guided Care Plans',
+        ]}
       />
 
       {/* 2. SLIDING CAROUSEL DIRECTLY BELOW HERO */}

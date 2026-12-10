@@ -91,6 +91,12 @@ export default function HealthLibraryPage() {
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}
         bgImage="/images/services/recordimg.png"
+        showMicrocopy={false}
+        highlights={[
+          'Doctor-Reviewed Guides',
+          'Lab & Scan Explanations',
+          'Preventive Health Insights',
+        ]}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-12 relative z-10">

@@ -4,7 +4,7 @@ import {
   FlaskConical, Scan, Dna, Home, ShieldCheck, 
   Search, ChevronRight, MessageSquare, Upload, SlidersHorizontal, 
   X, ChevronDown, ChevronUp, ShoppingBag, RefreshCw, Filter, MapPin, Stethoscope, ArrowRight,
-  Heart, Droplets, Activity, Sparkles, Brain, Crosshair, Clock, Zap
+  Heart, Droplets, Activity, Sparkles, Brain, Crosshair, Clock, Zap, CheckCircle2
 } from 'lucide-react';
 import { fetchServices } from '../services/catalogService';
 import { useCart } from '../context/CartContext';
@@ -19,7 +19,6 @@ import {
 } from '../utils/productCardHelpers';
 import WaitlistModal from '../components/common/WaitlistModal';
 import AuthModal from '../components/common/AuthModal';
-import CareManagerBookingCard from '../components/common/CareManagerBookingCard';
 import {
   GenomicsDnaHelixIcon,
   DnaSampleCollectionIcon,
@@ -390,27 +389,25 @@ export default function ServicesPage({ onOpenUploadModal }) {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center pt-2">
-            
-            {/* Left Column: Headline, Supporting Line, Prominent Search, Microcopy, Upload Prescription */}
-            <div className="lg:col-span-7 space-y-3.5 text-left">
-              <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest">
-                  <Sparkles className="w-3 h-3 text-purple-700" />
-                  {currentHero.badge}
-                </span>
-              </div>
+          <div className="max-w-4xl space-y-3.5 text-left pt-2">
+            <div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest">
+                <Sparkles className="w-3 h-3 text-purple-700" />
+                {currentHero.badge}
+              </span>
+            </div>
 
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
-                {currentHero.headline}
-              </h1>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              {currentHero.headline}
+            </h1>
 
-              <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-xl">
-                {currentHero.supportingLine}
-              </p>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-2xl">
+              {currentHero.supportingLine}
+            </p>
 
-              {/* Prominent Search Bar */}
-              <div className="space-y-1.5 pt-1 max-w-xl">
+            {/* Search Bar + Upload Prescription Row */}
+            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-start gap-3">
+              <div className="flex-1 space-y-1.5 max-w-xl">
                 <div className="relative flex items-center bg-white rounded-xl border-2 border-slate-200 hover:border-purple-300 focus-within:border-purple-600 focus-within:ring-3 focus-within:ring-purple-100 transition-all shadow-xs">
                   <div className="pl-3.5 text-purple-700">
                     <Search className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -440,32 +437,46 @@ export default function ServicesPage({ onOpenUploadModal }) {
                   )}
                 </div>
 
-                {/* Below Search Bar on every page */}
                 <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-1">
                   Book with confidence—your Health Manager will call with preparation instructions.
                 </p>
               </div>
 
-              {/* Upload Prescription Button (Bigger and Wider) */}
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <button
-                  type="button"
-                  onClick={onOpenUploadModal}
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2.5 active:scale-95 cursor-pointer"
-                >
-                  <Upload className="w-4.5 h-4.5 text-purple-200" />
-                  <span>Upload Prescription</span>
-                  <ArrowRight className="w-4 h-4 text-purple-200" />
-                </button>
+              <button
+                type="button"
+                onClick={onOpenUploadModal}
+                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shrink-0"
+              >
+                <Upload className="w-4 h-4 text-purple-200" />
+                <span>Upload Prescription</span>
+              </button>
+            </div>
+
+            {/* Category-Specific Compact Trust Strip (Non-Genomics) */}
+            {selectedCategory !== 'genetics' && (
+              <div className="pt-1 flex flex-wrap items-center gap-2">
+                {(selectedCategory === 'imaging'
+                  ? [
+                      'AERB & NABH Partner Centres',
+                      'MRI, CT, Ultrasound & X-Ray',
+                      'Priority Slot Coordination',
+                    ]
+                  : [
+                      'NABL Certified Partner Labs',
+                      'Free Home Sample Collection',
+                      'Digital Reports in 24–48 hrs',
+                    ]
+                ).map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200/90 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>{item}</span>
+                  </span>
+                ))}
               </div>
-
-            </div>
-
-            {/* Right Column: Hassle-Free Healthcare Booking WhatsApp Card */}
-            <div className="lg:col-span-5 flex justify-center pt-2 lg:pt-0">
-              <CareManagerBookingCard className="w-full max-w-md" />
-            </div>
-
+            )}
           </div>
 
           {/* Dedicated Genomics Trust & Technology Highlights Strip */}
