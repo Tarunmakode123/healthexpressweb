@@ -537,8 +537,8 @@ export default function AboutPage({ onOpenUploadModal }) {
               {/* Image 2 (Square Top Image - Increased Height) */}
               <div className="relative h-36 sm:h-50 rounded-3xl overflow-hidden shadow-xl border-4 border-white group">
                 <img 
-                  src="/images/services/campimge.png" 
-                  alt="Health Camp Activity 2" 
+                  src="/images/services/camp-screening-drive.jpg" 
+                  alt="Community Health Screening Drive" 
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
@@ -550,8 +550,8 @@ export default function AboutPage({ onOpenUploadModal }) {
               {/* Image 3 (Square Bottom Image - Increased Height) */}
               <div className="relative h-36 sm:h-50 rounded-3xl overflow-hidden shadow-xl border-4 border-white group">
                 <img 
-                  src="/images/services/campimge.png" 
-                  alt="Health Camp Activity 3" 
+                  src="/images/services/camp-corporate-wellness.jpg" 
+                  alt="Corporate Wellness Camp" 
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>

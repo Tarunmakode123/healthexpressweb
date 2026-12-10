@@ -25,14 +25,14 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
   };
 
   const doctors = [
-    { name: "Dr. Ananya Sharma", designation: "General Physician", degree: "MBBS, MD - General Medicine", image: "/images/services/drprofile.png", startingPrice: 499, modes: ["Video", "Audio", "Chat"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Priya Deshmukh", designation: "Consultant Gynecologist", degree: "MBBS, MS - Gynaecology", image: "/images/services/drprofile.png", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Neha Verma", designation: "Pediatrician", degree: "MBBS, MD - Pediatrics", image: "/images/services/drprofile.png", startingPrice: 549, modes: ["Video", "Audio", "Chat"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Pooja Iyer", designation: "Dermatologist", degree: "MBBS, MD - Dermatology", image: "/images/services/drprofile.png", startingPrice: 599, modes: ["Video", "Chat"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Ritu Saxena", designation: "Cardiologist", degree: "MBBS, DM - Cardiology", image: "/images/services/drprofile.png", startingPrice: 799, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Sneha Pillai", designation: "Endocrinologist", degree: "MBBS, DNB - Endocrinology", image: "/images/services/drprofile.png", startingPrice: 699, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Kavita Menon", designation: "Neurologist", degree: "MBBS, DM - Neurology", image: "/images/services/drprofile.png", startingPrice: 799, modes: ["Video"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Meenakshi Roy", designation: "Ophthalmologist", degree: "MBBS, MS - Ophthalmology", image: "/images/services/drprofile.png", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true }
+    { name: "Dr. Ananya Sharma", initials: "AS", gradient: "from-purple-100 via-violet-50 to-indigo-100", avatarBg: "bg-purple-700", designation: "General Physician", degree: "MBBS, MD - General Medicine", startingPrice: 499, modes: ["Video", "Audio", "Chat"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Priya Deshmukh", initials: "PD", gradient: "from-rose-100 via-pink-50 to-purple-100", avatarBg: "bg-rose-600", designation: "Consultant Gynecologist", degree: "MBBS, MS - Gynaecology", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Neha Verma", initials: "NV", gradient: "from-amber-100 via-orange-50 to-yellow-100", avatarBg: "bg-amber-600", designation: "Pediatrician", degree: "MBBS, MD - Pediatrics", startingPrice: 549, modes: ["Video", "Audio", "Chat"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Pooja Iyer", initials: "PI", gradient: "from-teal-100 via-emerald-50 to-cyan-100", avatarBg: "bg-teal-700", designation: "Dermatologist", degree: "MBBS, MD - Dermatology", startingPrice: 599, modes: ["Video", "Chat"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Ritu Saxena", initials: "RS", gradient: "from-red-100 via-rose-50 to-orange-100", avatarBg: "bg-red-600", designation: "Cardiologist", degree: "MBBS, DM - Cardiology", startingPrice: 799, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Sneha Pillai", initials: "SP", gradient: "from-indigo-100 via-blue-50 to-sky-100", avatarBg: "bg-indigo-700", designation: "Endocrinologist", degree: "MBBS, DNB - Endocrinology", startingPrice: 699, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Kavita Menon", initials: "KM", gradient: "from-violet-100 via-purple-50 to-fuchsia-100", avatarBg: "bg-violet-700", designation: "Neurologist", degree: "MBBS, DM - Neurology", startingPrice: 799, modes: ["Video"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Meenakshi Roy", initials: "MR", gradient: "from-cyan-100 via-sky-50 to-teal-100", avatarBg: "bg-cyan-700", designation: "Ophthalmologist", degree: "MBBS, MS - Ophthalmology", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true }
   ];
 
   return (
@@ -233,12 +233,16 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
                 key={index}
                 className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-purple-300 transition-all duration-200 flex flex-col overflow-hidden group"
               >
-                <div className="relative w-full h-52 bg-purple-50 overflow-hidden">
-                  <img 
-                    src={doc.image} 
-                    alt={doc.name} 
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                <div className={`relative w-full h-44 bg-gradient-to-br ${doc.gradient} overflow-hidden flex items-center justify-center`}>
+                  <DoctorSpecialtyIcon
+                    designation={doc.designation}
+                    className="absolute -bottom-4 -right-4 w-28 h-28 opacity-15 pointer-events-none"
                   />
+                  <div className="relative z-10 flex flex-col items-center gap-2 pt-3">
+                    <div className={`w-20 h-20 rounded-full ${doc.avatarBg} text-white font-black text-2xl flex items-center justify-center shadow-lg ring-4 ring-white group-hover:scale-105 transition-transform duration-300`}>
+                      {doc.initials}
+                    </div>
+                  </div>
                   {doc.verified && (
                     <div className="absolute top-3 left-3 bg-emerald-50/95 backdrop-blur-sm px-2 py-0.5 text-[10px] font-medium text-emerald-800 border border-emerald-200 flex items-center gap-1 rounded-full">
                       <ShieldCheck className="w-3 h-3 text-emerald-600" />
