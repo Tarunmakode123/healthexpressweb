@@ -27,11 +27,24 @@ const iconMap = {
 
 export default function SurgeriesPage({ onOpenUploadModal }) {
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
-  const [selectedSpeciality, setSelectedSpeciality] = useState(null);
 
   const toggleFaq = (idx) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
   };
+
+  const surgerySliderRows = [
+    POPULAR_SURGERIES_CATEGORIES.slice(0, 4),
+    POPULAR_SURGERIES_CATEGORIES.slice(4, 8),
+    POPULAR_SURGERIES_CATEGORIES.slice(8),
+  ].filter((row) => row.length > 0);
+
+  const allSurgeryKeywords = Array.from(
+    new Set([
+      ...SURGERY_SPECIALITIES.map((s) => s.name),
+      ...SURGERY_SPECIALITIES.flatMap((s) => s.procedures || []),
+      ...POPULAR_SURGERIES_CATEGORIES.flatMap((g) => g.items.map((it) => it.name)),
+    ])
+  );
 
   const handleWhatsAppConsultation = (serviceName = '') => {
     const message = serviceName
@@ -64,33 +77,25 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
             <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900">
               Explore Surgery by Speciality
             </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium">
-              Click any speciality to view procedure details, clinical overviews, and recovery guidance.
+            <p className="text-xs sm:text-sm text-slate-600 font-normal">
+              Surgical specialities supported through Health Express partner hospitals.
             </p>
           </div>
 
-          {/* 16 Clean Interactive Cards Grid */}
+          {/* 16 Clean Non-Clickable Specialty Cards (Icon + Name Only) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {SURGERY_SPECIALITIES.map((spec) => {
               return (
                 <div
                   key={spec.id}
-                  onClick={() => setSelectedSpeciality(spec)}
-                  className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 hover:border-purple-300 shadow-xs hover:shadow-lg transition-all duration-300 cursor-pointer flex flex-col items-start justify-between group space-y-3"
+                  className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center gap-3"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-purple-50 p-1 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:bg-purple-100 transition-all shadow-2xs">
-                    <SurgerySpecialityIcon id={spec.id} name={spec.name} className="w-9 h-9" />
+                  <div className="w-10 h-10 rounded-xl bg-purple-50 p-1 flex items-center justify-center shrink-0">
+                    <SurgerySpecialityIcon id={spec.id} name={spec.name} className="w-8 h-8" />
                   </div>
-                  
-                  <div className="w-full space-y-1.5">
-                    <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-purple-900 transition-colors leading-tight">
-                      {spec.name}
-                    </h3>
-                    <div className="flex items-center justify-between text-[10px] font-bold text-purple-700 group-hover:text-purple-900">
-                      <span>View Details</span>
-                      <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                  </div>
+                  <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug text-left">
+                    {spec.name}
+                  </h3>
                 </div>
               );
             })}
@@ -209,47 +214,52 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
             </div>
           </div>
 
-          {/* Clean Categorized Grid - Zero Word Repetition */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {POPULAR_SURGERIES_CATEGORIES.map((catGroup, idx) => (
-              <div 
-                key={idx}
-                className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-xs flex flex-col justify-between text-left hover:shadow-md transition-shadow"
+          {/* 3 Compact Horizontal Slider Rows (Half-Height Cards) */}
+          <div className="space-y-4">
+            {surgerySliderRows.map((rowGroups, rowIdx) => (
+              <div
+                key={rowIdx}
+                className="flex items-stretch gap-3 overflow-x-auto pb-2 snap-x no-scrollbar"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div className="flex items-center gap-2.5">
-                      <SurgeryCategoryIcon category={catGroup.category} className="w-6 h-6 shrink-0" />
-                      <h3 className="text-base font-extrabold text-purple-900">{catGroup.category}</h3>
-                    </div>
-                    <span className="text-[10px] uppercase font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                      {catGroup.items.length} Procedures
-                    </span>
-                  </div>
-
-                  <div className="divide-y divide-slate-100">
-                    {catGroup.items.map((item) => (
-                      <Link 
-                        key={item.slug}
-                        to={`/surgeries/${item.slug}`} 
-                        className="flex items-center justify-between py-2.5 px-2 rounded-xl hover:bg-purple-50/80 text-slate-800 hover:text-purple-950 font-medium text-xs transition-all group"
-                      >
-                        <span className="group-hover:font-bold transition-all">{item.name}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-300 opacity-0 group-hover:opacity-100 group-hover:text-purple-700 group-hover:translate-x-0.5 transition-all shrink-0" />
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="pt-4 border-t border-slate-100 mt-4">
-                  <button
-                    onClick={() => handleWhatsAppConsultation(catGroup.category)}
-                    className="w-full py-2.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer border border-purple-100"
+                {rowGroups.map((catGroup, idx) => (
+                  <div
+                    key={idx}
+                    className="w-[235px] sm:w-[255px] shrink-0 snap-start bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs flex flex-col justify-between text-left"
                   >
-                    <span>Get Cost Estimate for {catGroup.category}</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-purple-700" />
-                  </button>
-                </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <SurgeryCategoryIcon category={catGroup.category} className="w-5 h-5 shrink-0" />
+                          <h3 className="text-xs font-semibold text-purple-900 truncate">{catGroup.category}</h3>
+                        </div>
+                        <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
+                          {catGroup.items.length}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {catGroup.items.map((item) => (
+                          <Link
+                            key={item.slug}
+                            to={`/surgeries/${item.slug}`}
+                            className="text-[11px] font-normal px-2 py-0.5 rounded-lg bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-900 border border-slate-200/80 transition-colors"
+                          >
+                            {item.name}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleWhatsAppConsultation(catGroup.category)}
+                      className="mt-3 w-full py-1.5 px-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-[11px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer border border-purple-100"
+                    >
+                      <span>Get Cost Estimate</span>
+                      <ArrowRight className="w-3 h-3 text-purple-700" />
+                    </button>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
@@ -279,18 +289,18 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <button
               onClick={onOpenUploadModal}
-              className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-purple-700 hover:bg-purple-600 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-purple-900/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-purple-700 hover:bg-purple-600 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-purple-900/40 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
               <Upload className="w-4 h-4" />
-              <span>Upload Medical Reports</span>
+              <span>Upload Your Doctor’s Note</span>
             </button>
 
             <button
               onClick={() => handleWhatsAppConsultation()}
-              className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
             >
               <MessageSquare className="w-4 h-4 fill-current" />
-              <span>Talk to a Health Manager</span>
+              <span>Talk to Health Manager to Discuss Surgery Options</span>
             </button>
           </div>
         </section>
@@ -330,122 +340,17 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
           </div>
         </section>
 
+        {/* 8. SURGERY KEYWORDS DIRECTORY (ABOVE FOOTER) */}
+        <section className="pt-6 border-t border-slate-200/80 text-left space-y-2">
+          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            Procedures &amp; Surgical Specialities Covered
+          </h4>
+          <p className="text-[11px] text-slate-400 leading-relaxed font-normal">
+            {allSurgeryKeywords.join(' • ')}
+          </p>
+        </section>
+
       </div>
-
-      {/* SPECIALITY DETAIL POPUP MODAL */}
-      {selectedSpeciality && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-purple-100 p-6 sm:p-8 space-y-6 relative text-left my-auto">
-            
-            {/* Close (X) Button */}
-            <button 
-              onClick={() => setSelectedSpeciality(null)}
-              className="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-purple-100 text-slate-500 hover:text-purple-900 flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Close modal"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            {/* Header */}
-            <div className="flex items-start gap-4 pr-8">
-              <div className="w-14 h-14 rounded-2xl bg-purple-50 p-2 flex items-center justify-center shrink-0 shadow-md border border-purple-100">
-                <SurgerySpecialityIcon id={selectedSpeciality.id} name={selectedSpeciality.name} className="w-10 h-10" />
-              </div>
-              <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200">
-                  Surgical Speciality Overview
-                </span>
-                <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
-                  {selectedSpeciality.name}
-                </h2>
-              </div>
-            </div>
-
-            {/* Clinical Overview */}
-            <div className="space-y-2">
-              <h3 className="text-xs uppercase font-extrabold text-purple-900 tracking-wider">Clinical Scope & Overview</h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-                {selectedSpeciality.description || 'Comprehensive surgical consultation, hospital options, and treatment coordination.'}
-              </p>
-            </div>
-
-            {/* Key Procedures Included */}
-            {selectedSpeciality.procedures && (
-              <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                <h3 className="text-xs uppercase font-extrabold text-purple-900 tracking-wider flex items-center gap-1.5">
-                  <Activity className="w-4 h-4 text-purple-700" />
-                  <span>Common Procedures Covered</span>
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {selectedSpeciality.procedures.map((proc, i) => (
-                    <span key={i} className="text-xs font-semibold px-3 py-1 rounded-xl bg-purple-50 text-purple-900 border border-purple-100 flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>{proc}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Quick Care Specs Grid */}
-            <div className="grid grid-cols-2 gap-3 pt-2 text-xs">
-              {selectedSpeciality.hospitalStay && (
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <div className="text-[10px] uppercase font-bold text-slate-500">Typical Hospital Stay</div>
-                  <div className="font-extrabold text-slate-900 mt-0.5">{selectedSpeciality.hospitalStay}</div>
-                </div>
-              )}
-              {selectedSpeciality.recoveryTime && (
-                <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <div className="text-[10px] uppercase font-bold text-slate-500">Recovery & Rehab</div>
-                  <div className="font-extrabold text-slate-900 mt-0.5">{selectedSpeciality.recoveryTime}</div>
-                </div>
-              )}
-            </div>
-
-            {/* Health Express Care Commitment */}
-            {selectedSpeciality.benefits && (
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <h3 className="text-xs uppercase font-extrabold text-purple-900 tracking-wider">Health Express Care Commitment</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 font-medium">
-                  {selectedSpeciality.benefits.map((b, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span>{b}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center gap-3">
-              <button
-                onClick={() => {
-                  handleWhatsAppConsultation(selectedSpeciality.name);
-                  setSelectedSpeciality(null);
-                }}
-                className="w-full sm:w-auto flex-1 py-3.5 px-6 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-              >
-                <MessageSquare className="w-4 h-4 fill-current" />
-                <span>Get Surgery Assistance & Estimate</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setSelectedSpeciality(null);
-                  onOpenUploadModal();
-                }}
-                className="w-full sm:w-auto py-3.5 px-5 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
-              >
-                <Upload className="w-4 h-4 text-purple-700" />
-                <span>Upload Reports</span>
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
 
     </div>
   );

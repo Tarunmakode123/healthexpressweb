@@ -237,7 +237,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                       <IconComp className="w-10 h-10" />
                     </div>
                     <div>
-                      <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-purple-900 transition-colors">
+                      <h3 className="text-xs sm:text-sm font-semibold text-slate-900 group-hover:text-purple-900 transition-colors">
                         {item.title}
                       </h3>
                       <p className="text-[11px] text-slate-500 font-medium leading-relaxed mt-1">
@@ -248,7 +248,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
 
                   <button
                     onClick={() => handleWhatsAppAction(`Hi HealthExpress, I need help with ${item.title} at home.`)}
-                    className="w-full mt-4 py-2 px-3 rounded-xl bg-white hover:bg-purple-700 hover:text-white text-purple-900 border border-purple-200 font-extrabold text-[11px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                    className="w-full mt-4 py-2 px-3 rounded-xl bg-white hover:bg-purple-700 hover:text-white text-purple-900 border border-purple-200 font-semibold text-[11px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <span>Request Visit</span>
                     <ArrowRight className="w-3 h-3" />
@@ -378,7 +378,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
                   <ClinicalNursingCareIcon className="w-12 h-12" />
                 </div>
-                <h4 className="text-base font-extrabold text-slate-900">Home Nursing Care</h4>
+                <h4 className="text-base font-semibold text-slate-900">Home Nursing Care</h4>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   Professional nursing support for medical needs, recovery, medication, catheter/wound care, and ongoing clinical monitoring at home.
                 </p>
@@ -388,7 +388,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
                   <PostHospitalRecoveryIcon className="w-12 h-12" />
                 </div>
-                <h4 className="text-base font-extrabold text-slate-900">Post-Hospital & Recovery Care</h4>
+                <h4 className="text-base font-semibold text-slate-900">Post-Hospital & Recovery Care</h4>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   Assistance with transition from hospital to home, managing treatment plans, vitals monitoring, and rehabilitation support.
                 </p>
@@ -398,7 +398,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
                   <PostOperativeCareIcon className="w-12 h-12" />
                 </div>
-                <h4 className="text-base font-extrabold text-slate-900">Post-Operative Care at Home</h4>
+                <h4 className="text-base font-semibold text-slate-900">Post-Operative Care at Home</h4>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   Specialized clinical care following surgical procedures to ensure wound healing, pain management, and complication prevention.
                 </p>
@@ -422,7 +422,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
                   <ElderlyCareIcon className="w-12 h-12" />
                 </div>
-                <h4 className="text-base font-extrabold text-slate-900">Elderly Care</h4>
+                <h4 className="text-base font-semibold text-slate-900">Elderly Care</h4>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   Compassionate daily living assistance, mobility support, companionship, and medication reminders for senior family members.
                 </p>
@@ -432,7 +432,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
                   <BedsideCaregiverIcon className="w-12 h-12" />
                 </div>
-                <h4 className="text-base font-extrabold text-slate-900">Patient Caregivers</h4>
+                <h4 className="text-base font-semibold text-slate-900">Patient Caregivers</h4>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   Dedicated non-clinical attendant support helping patients with hygiene, feeding, mobility, and day-to-day comfort.
                 </p>
@@ -442,7 +442,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                 <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
                   <RespiteCareIcon className="w-12 h-12" />
                 </div>
-                <h4 className="text-base font-extrabold text-slate-900">Respite Care - Care for Caregivers</h4>
+                <h4 className="text-base font-semibold text-slate-900">Respite Care - Care for Caregivers</h4>
                 <p className="text-xs text-slate-600 leading-relaxed font-medium">
                   Temporary relief support for primary family caregivers to rest, recharge, or handle personal commitments.
                 </p>

@@ -10,6 +10,13 @@ import { fetchServices } from '../services/catalogService';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { openWhatsApp } from '../utils/whatsapp';
+import {
+  formatServicePriceDisplay,
+  getServiceAvailabilityState,
+  getHighValueAttributeBadges,
+  getConciseCardDescription,
+  getCategoryPrimaryCta
+} from '../utils/productCardHelpers';
 import WaitlistModal from '../components/common/WaitlistModal';
 import AuthModal from '../components/common/AuthModal';
 import CareManagerBookingCard from '../components/common/CareManagerBookingCard';
@@ -770,130 +777,137 @@ export default function ServicesPage({ onOpenUploadModal }) {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
                 {services.map((service) => {
                   const IconComp = categoryIconMap[service.category_id] || FlaskConical;
-                  const discountPrice = service.selling_price || service.discount_price || service.mrp;
-                  const mrpPrice = service.mrp || service.price;
                   const isHomeNursing = service.service_type === 'home_nursing' || service.category_id === 'home-nursing' || service.subcategory === 'Home Nursing' || service.category_name === 'Home Nursing';
-
-                  const prepText = (service.patient_preparation || service.preparation || service.description || '').toLowerCase();
-                  const isExplicitlyNoFasting = prepText.includes('no fasting') || prepText.includes('not routinely required') || prepText.includes('not required');
-                  const requiresFasting = !isHomeNursing && (
-                    service.requires_fasting ||
-                    service.fasting_required ||
-                    (prepText.includes('fasting') && !isExplicitlyNoFasting) ||
-                    (service.name && service.name.toLowerCase().includes('fasting'))
-                  );
+                  const isHealthPackage = service.category_id === 'health-packages' || String(service.category_name || '').toLowerCase().includes('package');
+                  const showCategoryPill = selectedCategory === 'all';
 
                   const displayCategoryName = (service.category_name || 'Healthcare')
                     .replace('Imaging & Radiology', 'Radiology')
                     .replace('Pathology & Diagnostics', 'Pathology');
 
-                  const { icon: CardIcon, style: cardIconStyle, isGenomics } = getServiceIconAndStyle(service);
+                  const priceInfo = formatServicePriceDisplay({
+                    ...service,
+                    price: service.mrp || service.price,
+                    discount_price: service.selling_price || service.discount_price || service.mrp
+                  });
+                  const availability = getServiceAvailabilityState(
+                    { ...service, is_home_nursing: isHomeNursing },
+                    selectedLocation
+                  );
+                  const attributeBadges = isHomeNursing ? [] : getHighValueAttributeBadges(service);
+                  const conciseDescription = getConciseCardDescription(service);
+                  const ctaLabel = getCategoryPrimaryCta(displayCategoryName, availability.status);
 
                   return (
                     <div
                       key={service.id || service.slug}
-                      className="bg-white rounded-2xl border border-slate-200/80 hover:border-purple-300 hover:shadow-lg p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between text-left group shadow-xs hover:-translate-y-0.5 h-full"
+                      className="bg-white rounded-2xl border border-slate-200/80 hover:border-purple-300 hover:shadow-md p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between text-left group shadow-2xs h-full"
                     >
-                      <div className="space-y-3">
-                        
-                        {/* Clean Category Badge & Fasting Prep Pill */}
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-purple-900 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-100 flex items-center gap-1 w-fit">
-                            <IconComp className="w-3 h-3 text-purple-700 shrink-0" />
-                            <span>{displayCategoryName}</span>
-                          </span>
-
-                          {!isHomeNursing && (
-                            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
-                              requiresFasting 
-                                ? 'bg-amber-50 text-amber-900 border-amber-200' 
-                                : 'bg-slate-50 text-slate-600 border-slate-200'
-                            }`}>
-                              {requiresFasting ? 'Fasting Required' : 'No Fasting'}
+                      <div className="space-y-2.5">
+                        {/* 1. Category label + icon (ONLY under All Services) */}
+                        {showCategoryPill && (
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-900 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-100 inline-flex items-center gap-1 w-fit">
+                              <IconComp className="w-3 h-3 text-purple-700 shrink-0" />
+                              <span>{displayCategoryName}</span>
                             </span>
-                          )}
-                        </div>
+                          </div>
+                        )}
 
-                        {/* Test Name with Prominent Healthians-Style Medical Icon Badge */}
-                        <div className="flex items-start gap-3 pt-0.5">
-                          <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border shadow-2xs group-hover:scale-105 transition-transform ${cardIconStyle}`}>
-                            {isGenomics ? (
-                              <GenomicsServiceIcon service={service} className="w-6 h-6" />
-                            ) : (
-                              <CardIcon className="w-5 h-5" />
-                            )}
-                          </div>
-                          <div className="h-11 sm:h-12 flex items-start flex-1 min-w-0">
-                            <Link
-                              to={`/services/${service.slug}`}
-                              className="text-sm sm:text-[15px] font-bold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug block"
-                              title={service.name}
-                            >
-                              {service.name}
-                            </Link>
-                          </div>
-                        </div>
+                        {/* 2. Service / Test Name (2-3 lines, sleek Amazon-style typography, no square icon) */}
+                        <Link
+                          to={`/services/${service.slug}`}
+                          className="text-[15px] font-semibold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-3 leading-snug block"
+                          title={service.name}
+                        >
+                          {service.name}
+                        </Link>
 
-                        {/* Healthians-Style 3 Mini Metadata Row with Icons */}
-                        <div className="pt-2 grid grid-cols-2 gap-2 text-[11px] text-slate-500 font-medium border-t border-slate-100/80">
-                          <div className="flex items-center gap-1.5 truncate">
-                            <Clock className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                            <span className="truncate">{requiresFasting ? '10-12 hrs Fasting' : 'No Fasting Req.'}</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 truncate">
-                            <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                            <span className="truncate">Reports in 6-24 hrs</span>
-                          </div>
-                          <div className="flex items-center gap-1.5 truncate col-span-2">
-                            <Home className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                            <span className="truncate">{isHomeNursing ? 'Home Nursing Care' : 'Free Doorstep Sample Pickup'}</span>
-                          </div>
-                        </div>
+                        {/* 3. Concise 1-line description ending with ... */}
+                        <p className="text-xs font-normal text-slate-500 leading-relaxed line-clamp-2">
+                          {conciseDescription}
+                        </p>
 
+                        {/* Healthians-style parameter highlight for Health Packages only */}
+                        {isHealthPackage && (service.parameters_count || service.tests_included) && (
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-100 text-[11px] font-medium text-teal-900">
+                            <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                            <span>Includes {service.parameters_count || service.tests_included} Parameters</span>
+                          </div>
+                        )}
+
+                        {/* 4. Conditional high-value attribute badges (max 1-2; collapsed when empty) */}
+                        {attributeBadges.length > 0 && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            {attributeBadges.map((badge) => (
+                              <span
+                                key={badge.key}
+                                className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 ${
+                                  badge.tone === 'amber'
+                                    ? 'bg-amber-50 text-amber-900 border-amber-200'
+                                    : 'bg-sky-50 text-sky-900 border-sky-200'
+                                }`}
+                              >
+                                {badge.tone === 'amber' ? (
+                                  <Clock className="w-3 h-3 text-amber-600 shrink-0" />
+                                ) : (
+                                  <MapPin className="w-3 h-3 text-sky-600 shrink-0" />
+                                )}
+                                <span>{badge.label}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
 
-                      {/* Pricing & service action */}
-                      <div className="pt-3 border-t border-slate-100 space-y-3 mt-4">
+                      {/* 5. Price & 6. Primary CTA */}
+                      <div className="pt-3 border-t border-slate-100 space-y-2.5 mt-4">
                         {!isHomeNursing && (
-                          <div className="flex items-baseline justify-between h-7">
-                            <div className="flex items-baseline gap-1.5">
-                              <span className="text-lg sm:text-xl font-bold text-slate-900">₹{discountPrice}</span>
-                              {mrpPrice && mrpPrice > discountPrice && (
-                                <span className="text-xs text-slate-400 line-through">₹{mrpPrice}</span>
-                              )}
-                            </div>
-                            {service.discount_percentage ? (
-                              <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                                {service.discount_percentage} OFF
-                              </span>
+                          <div className="flex items-baseline justify-between gap-2 min-h-[26px]">
+                            {priceInfo.hasPrice ? (
+                              <div className="flex items-baseline gap-2 flex-wrap">
+                                <span className="text-base sm:text-[17px] font-semibold text-slate-900">
+                                  {priceInfo.displayPriceText}
+                                </span>
+                                {priceInfo.mrpPrice && (
+                                  <span className="text-xs font-normal text-slate-400 line-through">
+                                    ₹{priceInfo.mrpPrice.toLocaleString('en-IN')}
+                                  </span>
+                                )}
+                              </div>
                             ) : (
-                              <span className="text-[10px] font-semibold text-slate-400">Standard Price</span>
+                              <span className="text-xs font-medium text-slate-600">Price on request</span>
+                            )}
+                            {priceInfo.discountPercent && (
+                              <span className="text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200 shrink-0">
+                                {priceInfo.discountPercent}
+                              </span>
                             )}
                           </div>
                         )}
 
-                        {/* Home Nursing services require a quote; priced services continue to booking. */}
                         <button
                           type="button"
+                          disabled={availability.status === 'unavailable'}
                           onClick={(e) => {
-                            if (isHomeNursing) {
-                              openWhatsApp(`Namaste Health Express! I am interested in ${service.name}. Please share availability and a personalized quotation based on the care requirements.`);
+                            if (availability.status === 'unavailable') return;
+                            if (isHomeNursing || !priceInfo.hasPrice) {
+                              openWhatsApp(`Namaste Health Express! I am interested in ${service.name}. Please share availability and pricing.`);
                               return;
                             }
-                            handleBookNow(e, service, discountPrice);
+                            handleBookNow(e, service, priceInfo.effectivePrice);
                           }}
-                          className={`w-full py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-2xs active:scale-95 text-center cursor-pointer border ${
+                          className={`w-full py-2.5 px-3 rounded-xl font-medium text-xs sm:text-[13px] flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer border disabled:opacity-50 disabled:cursor-not-allowed ${
                             isHomeNursing
                               ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
-                              : 'bg-purple-50 hover:bg-purple-100 text-purple-700 border-purple-200/90 group-hover:border-purple-300 group-hover:bg-purple-100/90'
+                              : 'bg-purple-700 hover:bg-purple-800 text-white border-purple-700'
                           }`}
                         >
                           {isHomeNursing && <MessageSquare className="w-3.5 h-3.5" />}
-                          <span>{isHomeNursing ? 'Request a Quote' : 'Book Now'}</span>
+                          <span>{ctaLabel}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                       </div>
-
                     </div>
                   );
                 })}

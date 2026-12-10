@@ -25,14 +25,14 @@ export default function TelemedicinePage() {
   };
 
   const doctors = [
-    { name: "Dr. Ananya Sharma", designation: "Senior General Physician", degree: "MBBS, MD - General Medicine", image: "/images/services/drprofile.png" },
-    { name: "Dr. Priya Deshmukh", designation: "Consultant Gynecologist", degree: "MBBS, MS - Gynaecology", image: "/images/services/drprofile.png" },
-    { name: "Dr. Neha Verma", designation: "Pediatrician & Child Care", degree: "MBBS, MD - Pediatrics", image: "/images/services/drprofile.png" },
-    { name: "Dr. Pooja Iyer", designation: "Chief Dermatologist", degree: "MBBS, MD - Dermatology", image: "/images/services/drprofile.png" },
-    { name: "Dr. Ritu Saxena", designation: "Senior Cardiologist", degree: "MBBS, DM - Cardiology", image: "/images/services/drprofile.png" },
-    { name: "Dr. Sneha Pillai", designation: "Clinical Endocrinologist", degree: "MBBS, DNB - Endocrinology", image: "/images/services/drprofile.png" },
-    { name: "Dr. Kavita Menon", designation: "Neurology Specialist", degree: "MBBS, DM - Neurology", image: "/images/services/drprofile.png" },
-    { name: "Dr. Meenakshi Roy", designation: "Senior Ophthalmologist", degree: "MBBS, MS - Ophthalmology", image: "/images/services/drprofile.png" }
+    { name: "Dr. Ananya Sharma", designation: "General Physician", degree: "MBBS, MD - General Medicine", image: "/images/services/drprofile.png", startingPrice: 499, modes: ["Video", "Audio", "Chat"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Priya Deshmukh", designation: "Consultant Gynecologist", degree: "MBBS, MS - Gynaecology", image: "/images/services/drprofile.png", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Neha Verma", designation: "Pediatrician", degree: "MBBS, MD - Pediatrics", image: "/images/services/drprofile.png", startingPrice: 549, modes: ["Video", "Audio", "Chat"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Pooja Iyer", designation: "Dermatologist", degree: "MBBS, MD - Dermatology", image: "/images/services/drprofile.png", startingPrice: 599, modes: ["Video", "Chat"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Ritu Saxena", designation: "Cardiologist", degree: "MBBS, DM - Cardiology", image: "/images/services/drprofile.png", startingPrice: 799, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Sneha Pillai", designation: "Endocrinologist", degree: "MBBS, DNB - Endocrinology", image: "/images/services/drprofile.png", startingPrice: 699, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Kavita Menon", designation: "Neurologist", degree: "MBBS, DM - Neurology", image: "/images/services/drprofile.png", startingPrice: 799, modes: ["Video"], availability: "Appointment Required", verified: true },
+    { name: "Dr. Meenakshi Roy", designation: "Ophthalmologist", degree: "MBBS, MS - Ophthalmology", image: "/images/services/drprofile.png", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true }
   ];
 
   return (
@@ -139,11 +139,11 @@ export default function TelemedicinePage() {
               </div>
 
               <div className="space-y-2">
-                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">
-                  Instant Video Consultations & Live Doctor Booking
+                <h2 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight leading-tight">
+                  Video &amp; Audio Consultations by Appointment
                 </h2>
-                <p className="text-xs sm:text-sm font-medium text-purple-200 leading-relaxed">
-                  Our direct 1-on-1 HD video consultation platform with top Bengaluru specialists, instant digital prescriptions, and automated follow-up scheduling is launching soon!
+                <p className="text-xs sm:text-sm font-normal text-purple-200 leading-relaxed">
+                  Schedule 1-on-1 video or audio consultations with verified clinicians, digital prescriptions, and coordinated lab follow-ups.
                 </p>
               </div>
 
@@ -225,41 +225,73 @@ export default function TelemedicinePage() {
             {doctors.map((doc, index) => (
               <div 
                 key={index}
-                className="bg-white rounded-2xl border border-purple-100 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group"
+                className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-purple-300 transition-all duration-200 flex flex-col overflow-hidden group"
               >
-                <div className="relative w-full h-56 bg-purple-50 overflow-hidden">
+                <div className="relative w-full h-52 bg-purple-50 overflow-hidden">
                   <img 
                     src={doc.image} 
                     alt={doc.name} 
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 text-[11px] font-bold text-purple-900 flex items-center gap-1 shadow-sm rounded-lg">
-                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                  {doc.verified && (
+                    <div className="absolute top-3 left-3 bg-emerald-50/95 backdrop-blur-sm px-2 py-0.5 text-[10px] font-medium text-emerald-800 border border-emerald-200 flex items-center gap-1 rounded-full">
+                      <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                      <span>Verified</span>
+                    </div>
+                  )}
+                  <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-sm px-2 py-0.5 text-[11px] font-medium text-slate-800 flex items-center gap-1 shadow-xs rounded-lg">
+                    <Star className="w-3 h-3 text-amber-500 fill-amber-500" />
                     <span>4.9</span>
                   </div>
                 </div>
 
-                <div className="p-5 flex flex-col flex-grow text-left space-y-2">
+                <div className="p-4 flex flex-col flex-grow text-left space-y-2">
                   <div className="flex items-center gap-1.5">
-                    <DoctorSpecialtyIcon designation={doc.designation} className="w-4 h-4 shrink-0" />
-                    <span className="text-xs font-bold text-purple-700 uppercase tracking-wide">
+                    <DoctorSpecialtyIcon designation={doc.designation} className="w-3.5 h-3.5 shrink-0" />
+                    <span className="text-[11px] font-medium text-purple-700 uppercase tracking-wide">
                       {doc.designation}
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-extrabold text-slate-900 tracking-tight">
-                    {doc.name}
-                  </h3>
+                  <div>
+                    <h3 className="text-[15px] font-semibold text-slate-900 tracking-tight leading-snug">
+                      {doc.name}
+                    </h3>
+                    <p className="text-[11px] font-normal text-slate-500 mt-0.5 flex items-center gap-1">
+                      <Award className="w-3 h-3 text-purple-600 shrink-0" />
+                      <span>{doc.degree}</span>
+                    </p>
+                  </div>
 
-                  <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 pt-1 border-t border-slate-100">
-                    <Award className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                    <span>{doc.degree}</span>
-                  </p>
+                  {/* Consultation Modes & Explicit Appointment Status */}
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    {(doc.modes || []).map((mode) => (
+                      <span
+                        key={mode}
+                        className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-100 text-[10px] font-medium inline-flex items-center gap-1"
+                      >
+                        {mode === 'Video' && <Video className="w-2.5 h-2.5" />}
+                        {mode === 'Audio' && <Phone className="w-2.5 h-2.5" />}
+                        {mode === 'Chat' && <MessageSquare className="w-2.5 h-2.5" />}
+                        <span>{mode}</span>
+                      </span>
+                    ))}
+                    <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 text-[10px] font-medium">
+                      {doc.availability}
+                    </span>
+                  </div>
 
-                  <div className="pt-4 mt-auto">
+                  {/* Starting Price & Primary CTA */}
+                  <div className="pt-3 mt-auto border-t border-slate-100 space-y-2.5">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-base font-semibold text-slate-900">
+                        {doc.startingPrice ? `From ₹${doc.startingPrice}` : 'Price on request'}
+                      </span>
+                      <span className="text-[11px] text-slate-400 font-normal">Consultation</span>
+                    </div>
                     <button
-                      onClick={() => openWhatsApp(`Hello Health Express, I would like to book a consultation with ${doc.name} (${doc.designation}).`)}
-                      className="w-full py-2.5 px-3 bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer rounded-xl"
+                      onClick={() => openWhatsApp(`Hello Health Express, I would like to book an appointment with ${doc.name} (${doc.designation}).`)}
+                      className="w-full py-2.5 px-3 bg-purple-700 hover:bg-purple-800 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer rounded-xl"
                     >
                       <span>Book Consultation</span>
                       <ArrowRight className="w-3.5 h-3.5" />
