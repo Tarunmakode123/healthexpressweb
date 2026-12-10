@@ -34,7 +34,7 @@ const categoryIconMap = {
   'Patient Guide': LibraryPatientGuideIcon,
 };
 
-export default function HealthLibraryPage() {
+export default function HealthLibraryPage({ onOpenUploadModal }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [expandedTakeawayId, setExpandedTakeawayId] = useState(null);
@@ -91,6 +91,7 @@ export default function HealthLibraryPage() {
         searchValue={searchTerm}
         onSearchChange={setSearchTerm}
         bgImage="/images/services/recordimg.png"
+        onOpenUploadModal={onOpenUploadModal}
         showMicrocopy={false}
         highlights={[
           'Doctor-Reviewed Guides',

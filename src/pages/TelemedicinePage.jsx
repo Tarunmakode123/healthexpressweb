@@ -13,7 +13,7 @@ import {
   DoctorSpecialtyIcon
 } from '../components/common/TelemedicineIcons';
 
-export default function TelemedicinePage() {
+export default function TelemedicinePage({ onOpenUploadModal }) {
   const [formData, setFormData] = useState({ name: '', phone: '', specialty: 'General Physician', details: '' });
   const [submitted, setSubmitted] = useState(false);
 
@@ -44,6 +44,7 @@ export default function TelemedicinePage() {
         supportingLine="Speak to a doctor from home."
         searchPlaceholder="Search specialties (e.g. General Physician, Cardiologist, Dermatologist)..."
         bgImage="/images/services/drprofile.png"
+        onOpenUploadModal={onOpenUploadModal}
         highlights={[
           'MBBS & MD Specialists',
           'Video & Audio Consultations',

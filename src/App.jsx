@@ -282,7 +282,7 @@ function MainLayout() {
             <Route path="/services/:slug" element={<ServiceDetailPage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/surgeries" element={<SurgeriesPage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/surgeries/:slug" element={<SurgeryDetailPage onOpenUploadModal={handleOpenUploadModal} />} />
-            <Route path="/health-library" element={<HealthLibraryPage />} />
+            <Route path="/health-library" element={<HealthLibraryPage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/health-library/:slug" element={<ArticleDetailPage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/health-calculators" element={<HealthCalculatorsPage onOpenCalculatorModal={handleOpenCalcModal} />} />
             <Route path="/health-calculators/:slug" element={<CalculatorDetailPage onOpenUploadModal={handleOpenUploadModal} />} />
@@ -290,7 +290,7 @@ function MainLayout() {
             <Route path="/how-it-works" element={<HowItWorksPage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/providers" element={<ProvidersPage />} />
             <Route path="/contact" element={<ContactPage />} />
-            <Route path="/telemedicine" element={<TelemedicinePage />} />
+            <Route path="/telemedicine" element={<TelemedicinePage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/genomics" element={<Navigate to="/services?category=genetics" replace />} />
             <Route path="/legal/:type" element={<LegalPage />} />
             <Route path="/important-information-before-booking" element={<ImportantInfoBeforeBookingPage onOpenUploadModal={handleOpenUploadModal} />} />
