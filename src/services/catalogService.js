@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { ALL_SERVICES, CATEGORIES, PROVIDERS } from '../data/services';
 import { fetchCategories } from './categoryService';
+import { buildExpandedSearchTerms } from '../utils/searchHelpers';
 
 const CATALOG_META_TTL_MS = 60_000;
 let catalogMetaCache = null;
@@ -57,10 +58,16 @@ export async function fetchServices({
         }
       }
 
-      // Search query across name, code, provider, description
-      const q = search.trim().toLowerCase();
-      if (q) {
-        query = query.or(`service_name.ilike.%${q}%,service_code.ilike.%${q}%,description.ilike.%${q}%`);
+      // Search query across name, code, subcategory, description (with related-term fallback)
+      const searchTerms = buildExpandedSearchTerms(search);
+      if (searchTerms.length > 0) {
+        const orClauses = searchTerms.flatMap((term) => [
+          `service_name.ilike.%${term}%`,
+          `service_code.ilike.%${term}%`,
+          `subcategory.ilike.%${term}%`,
+          `description.ilike.%${term}%`,
+        ]);
+        query = query.or(orClauses.join(','));
       }
 
       // Price range filter
@@ -185,15 +192,18 @@ export async function fetchServices({
     result = result.filter(s => s.category_id === category);
   }
 
-  // Search query filter
-  const q = search.trim().toLowerCase();
-  if (q) {
-    result = result.filter(s =>
-      s.name.toLowerCase().includes(q) ||
-      (s.service_code && s.service_code.toLowerCase().includes(q)) ||
-      (s.description && s.description.toLowerCase().includes(q)) ||
-      (s.subcategory && s.subcategory.toLowerCase().includes(q)) ||
-      (s.parameters && s.parameters.some(p => p.toLowerCase().includes(q)))
+  // Search query filter (exact + related terms)
+  const searchTerms = buildExpandedSearchTerms(search);
+  if (searchTerms.length > 0) {
+    result = result.filter((s) =>
+      searchTerms.some(
+        (term) =>
+          s.name.toLowerCase().includes(term) ||
+          (s.service_code && s.service_code.toLowerCase().includes(term)) ||
+          (s.description && s.description.toLowerCase().includes(term)) ||
+          (s.subcategory && s.subcategory.toLowerCase().includes(term)) ||
+          (s.parameters && s.parameters.some((p) => p.toLowerCase().includes(term)))
+      )
     );
   }
 

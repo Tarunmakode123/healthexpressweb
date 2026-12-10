@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Heart, MapPin } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp, Heart, MapPin, Search } from 'lucide-react';
 
 const POPULAR_LAB_KEYWORDS = [
   'Full Body Checkup',
@@ -9,8 +9,8 @@ const POPULAR_LAB_KEYWORDS = [
   'Preventive Health Checkup',
   'Executive Health Checkup',
   'Senior Citizen Health Checkup',
-  "Women’s Health Checkup",
-  "Men’s Health Checkup",
+  "Women's Health Checkup",
+  "Men's Health Checkup",
   'Child Health Checkup',
   'Diabetes Health Checkup',
   'Heart Health Checkup',
@@ -58,8 +58,8 @@ const POPULAR_LAB_KEYWORDS = [
   'PCOS Tests',
   'Fertility Tests',
   'Pregnancy Tests',
-  "Women’s Health Tests",
-  "Men’s Health Tests",
+  "Women's Health Tests",
+  "Men's Health Tests",
   'Bone Health Tests',
   'Joint Health Tests',
   'Anaemia Tests',
@@ -74,26 +74,51 @@ const POPULAR_LAB_KEYWORDS = [
 ];
 
 export default function Footer({ onOpenUploadModal }) {
+  const [showAllKeywords, setShowAllKeywords] = useState(false);
+  const visibleKeywords = showAllKeywords
+    ? POPULAR_LAB_KEYWORDS
+    : POPULAR_LAB_KEYWORDS.slice(0, 24);
+
   return (
     <>
-      <section aria-labelledby="popular-lab-keywords" className="bg-slate-100 border-t border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <h2 id="popular-lab-keywords" className="text-sm font-bold text-slate-700">
-            Most Common Lab Tests &amp; Packages
-          </h2>
-          <p className="mt-2 text-xs sm:text-sm leading-7 text-slate-600">
-            {POPULAR_LAB_KEYWORDS.map((keyword, index) => (
-              <React.Fragment key={keyword}>
-                <Link
-                  to={`/services?search=${encodeURIComponent(keyword)}`}
-                  className="underline decoration-slate-400 underline-offset-2 hover:text-purple-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700"
-                >
-                  {keyword}
-                </Link>
-                {index < POPULAR_LAB_KEYWORDS.length - 1 ? ' / ' : ''}
-              </React.Fragment>
+      <section aria-labelledby="popular-lab-keywords" className="bg-slate-50 border-t border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-purple-100 text-purple-700">
+                <Search className="w-3.5 h-3.5" />
+              </span>
+              <div>
+                <h2 id="popular-lab-keywords" className="text-sm sm:text-base font-extrabold text-slate-800 tracking-tight">
+                  Most Common Lab Tests &amp; Packages
+                </h2>
+                <p className="text-[11px] sm:text-xs text-slate-500">
+                  Quick search by health goal, condition, or popular diagnostic panel
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowAllKeywords((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-purple-300 text-xs font-bold text-slate-700 hover:text-purple-700 shadow-2xs transition-colors cursor-pointer"
+            >
+              <span>{showAllKeywords ? 'Show Less' : `View All (${POPULAR_LAB_KEYWORDS.length})`}</span>
+              {showAllKeywords ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {visibleKeywords.map((keyword) => (
+              <Link
+                key={keyword}
+                to={`/services?search=${encodeURIComponent(keyword)}`}
+                className="inline-flex items-center px-3 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs font-medium text-slate-700 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-800 transition-colors shadow-2xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-purple-700"
+              >
+                {keyword}
+              </Link>
             ))}
-          </p>
+          </div>
         </div>
       </section>
 
