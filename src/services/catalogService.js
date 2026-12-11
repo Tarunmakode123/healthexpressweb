@@ -218,6 +218,7 @@ export async function fetchServices({
         return {
           services: data.map(item => ({
             ...item,
+            service_code: item.category_id === 'imaging' ? null : item.service_code,
             name: item.service_name,
             discount_price: item.selling_price,
             price: item.mrp,
@@ -364,6 +365,7 @@ export async function fetchServiceBySlug(slug) {
       if (!error && data) {
         return {
           ...data,
+          service_code: data.category_id === 'imaging' ? null : data.service_code,
           name: data.service_name || data.name,
           discount_price: Number(data.selling_price || data.discount_price || data.mrp || 299),
           price: Number(data.mrp || data.price || data.selling_price || 299),
