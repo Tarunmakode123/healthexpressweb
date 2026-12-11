@@ -776,6 +776,8 @@ function AdminDashboardPage() {
     service_name: '',
     slug: '',
     service_code: '',
+    universal_service_code: '',
+    internal_lab_label: '',
     category_id: 'full-body-checkups',
     category_name: 'Full Body Checkups',
     subcategory: '',
@@ -836,6 +838,8 @@ function AdminDashboardPage() {
       service_name: '',
       slug: '',
       service_code: '',
+      universal_service_code: '',
+      internal_lab_label: '',
       category_id: 'full-body-checkups',
       category_name: 'Full Body Checkups',
       subcategory: '',
@@ -868,6 +872,8 @@ function AdminDashboardPage() {
       service_name: service.service_name || '',
       slug: service.slug || '',
       service_code: service.service_code || '',
+      universal_service_code: service.universal_service_code || '',
+      internal_lab_label: service.internal_lab_label || '',
       category_id: service.category_id || 'full-body-checkups',
       category_name: service.category_name || 'Full Body Checkups',
       subcategory: service.subcategory || '',
@@ -2773,7 +2779,12 @@ function AdminDashboardPage() {
                         <tr key={svc.id} className="hover:bg-slate-700/30 transition-colors">
                           <td className="p-4">
                             <div className="font-extrabold text-white text-sm">{svc.service_name}</div>
-                            <div className="flex items-center gap-2 mt-0.5">
+                            <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                              {svc.universal_service_code && (
+                                <span className="font-mono text-[10px] text-amber-300 font-bold bg-amber-950/70 px-1.5 py-0.5 rounded border border-amber-700/60" title="Admin Only: Universal Service Code">
+                                  {svc.universal_service_code}
+                                </span>
+                              )}
                               {svc.service_code && (
                                 <span className="font-mono text-[10px] text-purple-300 font-bold bg-purple-950/80 px-1.5 py-0.5 rounded border border-purple-800/60">
                                   {svc.service_code}
@@ -2790,6 +2801,11 @@ function AdminDashboardPage() {
                             {svc.subcategory && (
                               <div className="text-[10px] text-slate-400">{svc.subcategory}</div>
                             )}
+                            {svc.internal_lab_label && (
+                              <div className="text-[10px] text-amber-300 font-semibold mt-0.5" title="Admin Only: Lab to Lab Label">
+                                {svc.internal_lab_label}
+                              </div>
+                            )}
                           </td>
 
                           <td className="p-4">
@@ -2805,6 +2821,11 @@ function AdminDashboardPage() {
                                 <span className="text-[11px] text-slate-400 line-through">₹{Number(svc.mrp).toLocaleString('en-IN')}</span>
                               )}
                             </div>
+                            {svc.b2b_price !== null && svc.b2b_price !== undefined && (
+                              <div className="text-[10px] font-bold text-amber-300 mt-0.5" title="Admin Only: Lab to Lab Price">
+                                Lab-to-Lab: ₹{Number(svc.b2b_price).toLocaleString('en-IN')}
+                              </div>
+                            )}
                             {svc.discount_percentage && (
                               <span className="text-[9px] font-black text-purple-300 uppercase bg-purple-950 px-1.5 py-0.5 rounded border border-purple-800 mt-1 inline-block">
                                 {svc.discount_percentage} OFF
@@ -5226,9 +5247,9 @@ function AdminDashboardPage() {
                   />
                 </div>
 
-                {/* B2B Price */}
+                {/* B2B / Lab to Lab Price */}
                 <div>
-                  <label className="block text-slate-300 font-bold mb-1">B2B Price (₹)</label>
+                  <label className="block text-amber-300 font-bold mb-1">Lab to Lab / B2B Price (₹) (Admin Only)</label>
                   <input
                     type="number"
                     min="0"
@@ -5236,7 +5257,32 @@ function AdminDashboardPage() {
                     value={serviceFormData.b2b_price}
                     onChange={(e) => setServiceFormData({ ...serviceFormData, b2b_price: e.target.value })}
                     placeholder="500"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-bold text-xs"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-700/60 text-amber-200 font-bold text-xs"
+                  />
+                </div>
+              </div>
+
+              {/* Admin-Only Internal Fields */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-3.5 rounded-xl bg-amber-950/20 border border-amber-700/40">
+                <div>
+                  <label className="block text-amber-300 font-bold mb-1">Universal Service Code (Admin Only)</label>
+                  <input
+                    type="text"
+                    value={serviceFormData.universal_service_code}
+                    onChange={(e) => setServiceFormData({ ...serviceFormData, universal_service_code: e.target.value })}
+                    placeholder="e.g. HELAB001"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-700/60 text-amber-200 font-mono font-bold text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-amber-300 font-bold mb-1">Lab to Lab Label (Admin Only)</label>
+                  <input
+                    type="text"
+                    value={serviceFormData.internal_lab_label}
+                    onChange={(e) => setServiceFormData({ ...serviceFormData, internal_lab_label: e.target.value })}
+                    placeholder="e.g. Lab Test"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-700/60 text-amber-200 font-bold text-xs"
                   />
                 </div>
               </div>

@@ -222,6 +222,17 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                   </p>
                 </div>
               )}
+
+              {service.what_results_tell && (
+                <div className="pt-3 border-t border-slate-100 space-y-1.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    What can the results tell you?
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    {service.what_results_tell}
+                  </p>
+                </div>
+              )}
             </div>
 
             {/* 3. PREPARATION GUIDELINES */}

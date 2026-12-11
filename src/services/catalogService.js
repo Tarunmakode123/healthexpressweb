@@ -6,6 +6,40 @@ import { buildExpandedSearchTerms } from '../utils/searchHelpers';
 const CATALOG_META_TTL_MS = 60_000;
 let catalogMetaCache = null;
 
+// Explicit public columns: excludes admin-only internal fields (b2b_price, universal_service_code, internal_lab_label)
+const PUBLIC_SERVICE_COLUMNS = [
+  'id',
+  'slug',
+  'service_code',
+  'service_name',
+  'category_id',
+  'category_name',
+  'subcategory',
+  'provider',
+  'description',
+  'overview',
+  'what_does_it_check',
+  'why_it_is_done',
+  'what_results_tell',
+  'important_info',
+  'mrp',
+  'selling_price',
+  'discount_percentage',
+  'turnaround_time',
+  'patient_preparation',
+  'specimen_type',
+  'home_collection_available',
+  'home_collection_note',
+  'centre_visit_required',
+  'parameters',
+  'parameters_count',
+  'service_type',
+  'source',
+  'active',
+  'created_at',
+  'updated_at'
+].join(', ');
+
 const PRICE_RANGES = [
   { id: 'all', label: 'All Prices' },
   { id: 'under-500', label: 'Under ₹500', min: 0, max: 500 },
@@ -37,7 +71,7 @@ export async function fetchServices({
     try {
       let query = supabase
         .from('services')
-        .select('*', { count: 'exact' })
+        .select(PUBLIC_SERVICE_COLUMNS, { count: 'exact' })
         .eq('active', true);
 
       // Category filter
@@ -299,7 +333,7 @@ export async function fetchServiceBySlug(slug) {
     try {
       const { data, error } = await supabase
         .from('services')
-        .select('*')
+        .select(PUBLIC_SERVICE_COLUMNS)
         .eq('slug', slug)
         .maybeSingle();
 

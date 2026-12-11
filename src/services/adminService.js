@@ -905,10 +905,10 @@ export async function fetchAdminServices({
       query = query.eq('service_type', serviceType);
     }
 
-    // Search query across service_name, service_code, slug, provider
+    // Search query across service_name, service_code, universal_service_code, slug, provider
     const q = (search || '').trim();
     if (q) {
-      query = query.or(`service_name.ilike.%${q}%,service_code.ilike.%${q}%,slug.ilike.%${q}%,provider.ilike.%${q}%`);
+      query = query.or(`service_name.ilike.%${q}%,service_code.ilike.%${q}%,universal_service_code.ilike.%${q}%,slug.ilike.%${q}%,provider.ilike.%${q}%`);
     }
 
     // Sort by updated_at / created_at desc
@@ -980,6 +980,8 @@ export async function createAdminService(serviceData) {
   const payload = {
     slug,
     service_code: serviceData.service_code ? serviceData.service_code.trim() : null,
+    universal_service_code: serviceData.universal_service_code ? serviceData.universal_service_code.trim() : null,
+    internal_lab_label: serviceData.internal_lab_label ? serviceData.internal_lab_label.trim() : null,
     service_name: serviceName,
     category_id: categoryId,
     category_name: categoryName,
@@ -1062,6 +1064,8 @@ export async function updateAdminService(id, serviceData) {
   const payload = {
     service_name: (serviceData.service_name || serviceData.name || '').trim(),
     service_code: serviceData.service_code ? serviceData.service_code.trim() : null,
+    universal_service_code: serviceData.universal_service_code ? serviceData.universal_service_code.trim() : null,
+    internal_lab_label: serviceData.internal_lab_label ? serviceData.internal_lab_label.trim() : null,
     category_id: (serviceData.category_id || '').trim(),
     category_name: (serviceData.category_name || '').trim(),
     subcategory: serviceData.subcategory ? serviceData.subcategory.trim() : null,
