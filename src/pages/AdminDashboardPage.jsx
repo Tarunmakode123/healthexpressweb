@@ -45,6 +45,7 @@ import {
   fetchAdminWalletTransactions,
   adjustCustomerCoins,
   fetchAdminServices,
+  fetchAdminServiceProviders,
   createAdminService,
   updateAdminService,
   toggleAdminServiceStatus,
@@ -57,7 +58,7 @@ import {
   toggleAdminCategoryStatus
 } from '../services/adminCategoryService';
 import { subscribeAdminOps, unsubscribeChannel } from '../services/realtimeService';
-import { CATEGORIES, ALL_SERVICES } from '../data/services';
+import { CATEGORIES, ALL_SERVICES, PROVIDERS } from '../data/services';
 import { openWhatsAppToNumber } from '../utils/whatsapp';
 import { getGeminiEngineStatus, testAiConnection, getEffectiveApiKey } from '../services/geminiService';
 
@@ -764,6 +765,7 @@ function AdminDashboardPage() {
   const [catalogPage, setCatalogPage] = useState(1);
   const [catalogTotalPages, setCatalogTotalPages] = useState(1);
   const [catalogTotalMatches, setCatalogTotalMatches] = useState(0);
+  const [catalogProviders, setCatalogProviders] = useState(PROVIDERS);
 
   // Modals for Service Catalog
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
@@ -826,9 +828,18 @@ function AdminDashboardPage() {
     }
   };
 
+  const loadCatalogProviders = async () => {
+    const res = await fetchAdminServiceProviders();
+    if (res.success && res.providers?.length) {
+      const merged = [...new Set([...PROVIDERS, ...res.providers])].sort((a, b) => a.localeCompare(b));
+      setCatalogProviders(merged);
+    }
+  };
+
   useEffect(() => {
     if (isAuthenticated && activeNav === 'catalog') {
       loadCatalogServices();
+      loadCatalogProviders();
     }
   }, [isAuthenticated, activeNav, catalogSearch, catalogCategory, catalogStatus, catalogProvider, catalogType, catalogPage]);
 
@@ -917,6 +928,7 @@ function AdminDashboardPage() {
         showToast(`Service "${serviceFormData.service_name}" updated successfully.`);
         setIsServiceModalOpen(false);
         loadCatalogServices();
+        loadCatalogProviders();
       } else {
         showToast(res.error || 'Failed to update service.', 'error');
       }
@@ -926,6 +938,7 @@ function AdminDashboardPage() {
         showToast(`New service "${serviceFormData.service_name}" created and added to catalog.`);
         setIsServiceModalOpen(false);
         loadCatalogServices();
+        loadCatalogProviders();
       } else {
         showToast(res.error || 'Failed to create service.', 'error');
       }
@@ -2681,11 +2694,11 @@ function AdminDashboardPage() {
                     className="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 font-bold focus:outline-none focus:ring-1 focus:ring-purple-500 cursor-pointer"
                   >
                     <option value="all">All Providers</option>
-                    <option value="Health Express Care Team">Health Express Care Team</option>
-                    <option value="Redcliffe Labs">Redcliffe Labs</option>
-                    <option value="Thyrocare">Thyrocare</option>
-                    <option value="Dr Lal PathLabs">Dr Lal PathLabs</option>
-                    <option value="Apollo 24x7">Apollo 24x7</option>
+                    {catalogProviders.map((prov) => (
+                      <option key={prov} value={prov}>
+                        {prov}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

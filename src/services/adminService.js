@@ -936,6 +936,33 @@ export async function fetchAdminServices({
 }
 
 /**
+ * Fetch distinct service providers from public.services for the Admin Catalog filter
+ */
+export async function fetchAdminServiceProviders() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, providers: [] };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('services')
+      .select('provider')
+      .not('provider', 'is', null);
+
+    if (error) {
+      return { success: false, providers: [] };
+    }
+
+    const unique = [...new Set((data || []).map((row) => (row.provider || '').trim()).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b)
+    );
+    return { success: true, providers: unique };
+  } catch (err) {
+    return { success: false, providers: [] };
+  }
+}
+
+/**
  * Add a new Service to the public.services database catalog
  */
 export async function createAdminService(serviceData) {
