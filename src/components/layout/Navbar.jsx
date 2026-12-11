@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Menu, X, MessageSquare, ArrowRight, Upload, User, LogOut, 
@@ -31,6 +31,7 @@ export default function Navbar({ onOpenUploadModal }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showLocationMenu, setShowLocationMenu] = useState(false);
+  const locationMenuRef = useRef(null);
   const [showAdminExitModal, setShowAdminExitModal] = useState(false);
   const [pendingTarget, setPendingTarget] = useState(null);
 
@@ -208,6 +209,24 @@ export default function Navbar({ onOpenUploadModal }) {
     setShowLocationMenu(false);
   };
 
+  useEffect(() => {
+    if (!showLocationMenu) return;
+    const handleClickOutside = (event) => {
+      if (locationMenuRef.current && !locationMenuRef.current.contains(event.target)) {
+        setShowLocationMenu(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setShowLocationMenu(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [showLocationMenu]);
+
   // Reverse Geocoding helper to resolve city from GPS coordinates
   const detectCityFromCoords = async (lat, lon) => {
     try {
@@ -315,7 +334,7 @@ export default function Navbar({ onOpenUploadModal }) {
               </Link>
 
               {/* Desktop Location Dropdown */}
-              <div className="hidden lg:block relative">
+              <div ref={locationMenuRef} className="hidden lg:block relative">
                 <button
                   onClick={() => setShowLocationMenu(!showLocationMenu)}
                   className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-900 border border-slate-200/90 text-xs font-bold transition-all cursor-pointer"
