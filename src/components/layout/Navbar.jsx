@@ -13,6 +13,7 @@ import { fetchUserNotifications, subscribeUserNotifications } from '../../servic
 import { unsubscribeChannel } from '../../services/realtimeService';
 import WaitlistModal from '../common/WaitlistModal';
 import LanguageSelector from '../common/LanguageSelector';
+import { checkPincodeServiceability } from '../../services/serviceabilityService';
 
 const CITIES_LIST = [
   { name: 'Bengaluru', isLive: true, badge: 'LIVE' },
@@ -37,8 +38,22 @@ export default function Navbar({ onOpenUploadModal }) {
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
   const [waitlistCity, setWaitlistCity] = useState('Delhi NCR');
 
-  // Location state (Active location: Bengaluru)
-  const [selectedLocation, setSelectedLocation] = useState('Bengaluru');
+  // Location state (remembered during browsing session; defaults to "City or Zip" when unset)
+  const [selectedLocation, setSelectedLocation] = useState(() => {
+    try {
+      return sessionStorage.getItem('he_user_location') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [pincodeInput, setPincodeInput] = useState(() => {
+    try {
+      return sessionStorage.getItem('he_user_pincode') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [isCheckingPincode, setIsCheckingPincode] = useState(false);
 
   // Geolocation states
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
@@ -132,7 +147,13 @@ export default function Navbar({ onOpenUploadModal }) {
   const handleSelectLocation = (locName) => {
     if (locName === 'Bengaluru' || locName === 'Bangalore') {
       setSelectedLocation('Bengaluru');
-      localStorage.setItem('he_user_city', 'Bengaluru');
+      setPincodeInput('');
+      try {
+        sessionStorage.setItem('he_user_location', 'Bengaluru');
+        sessionStorage.removeItem('he_user_pincode');
+        localStorage.setItem('he_user_city', 'Bengaluru');
+      } catch { /* ignore */ }
+      window.dispatchEvent(new CustomEvent('he-location-change', { detail: { city: 'Bengaluru', pincode: '' } }));
       setLocationError(null);
       setShowLocationMenu(false);
     } else {
@@ -141,6 +162,50 @@ export default function Navbar({ onOpenUploadModal }) {
       setWaitlistCity(locName);
       setIsWaitlistOpen(true);
     }
+  };
+
+  const handleApplyPincode = async (e) => {
+    if (e) e.preventDefault();
+    const cleaned = pincodeInput.replace(/\D/g, '').slice(0, 6);
+    if (!/^\d{6}$/.test(cleaned)) {
+      setLocationError('Please enter a valid 6-digit PIN code.');
+      return;
+    }
+
+    setLocationError(null);
+    setIsCheckingPincode(true);
+    try {
+      const res = await checkPincodeServiceability(cleaned);
+      const label = `PIN: ${cleaned}`;
+      setSelectedLocation(label);
+      setPincodeInput(cleaned);
+      try {
+        sessionStorage.setItem('he_user_location', label);
+        sessionStorage.setItem('he_user_pincode', cleaned);
+      } catch { /* ignore */ }
+      window.dispatchEvent(new CustomEvent('he-location-change', { detail: { pincode: cleaned, isServiceable: res.isServiceable } }));
+      setShowLocationMenu(false);
+
+      if (!res.isServiceable || location.pathname === '/services') {
+        navigate(`/services?pincode=${cleaned}`);
+      }
+    } catch {
+      setLocationError('Could not verify PIN code right now. Please try again.');
+    } finally {
+      setIsCheckingPincode(false);
+    }
+  };
+
+  const handleClearLocation = () => {
+    setSelectedLocation('');
+    setPincodeInput('');
+    setLocationError(null);
+    try {
+      sessionStorage.removeItem('he_user_location');
+      sessionStorage.removeItem('he_user_pincode');
+    } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent('he-location-change', { detail: { city: '', pincode: '' } }));
+    setShowLocationMenu(false);
   };
 
   // Reverse Geocoding helper to resolve city from GPS coordinates
@@ -254,16 +319,50 @@ export default function Navbar({ onOpenUploadModal }) {
                 <button
                   onClick={() => setShowLocationMenu(!showLocationMenu)}
                   className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-900 border border-slate-200/90 text-xs font-bold transition-all cursor-pointer"
-                  title="Select your delivery location"
+                  title="City or Zip"
                 >
                   <MapPin className="w-3.5 h-3.5 text-purple-700 shrink-0" />
-                  <span className="truncate max-w-[90px]">{selectedLocation}</span>
+                  <span className="truncate max-w-[110px]">{selectedLocation || 'City or Zip'}</span>
                   <ChevronDown className="w-3 h-3 text-slate-400" />
                 </button>
 
                 {showLocationMenu && (
-                  <div className="absolute left-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 z-50 animate-in fade-in duration-100 text-left">
+                  <div className="absolute left-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-50 animate-in fade-in duration-100 text-left space-y-2.5">
                     
+                    {/* Enter 6-digit PIN Code */}
+                    <form onSubmit={handleApplyPincode} className="space-y-1.5">
+                      <label className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                        Enter PIN / ZIP Code
+                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          value={pincodeInput}
+                          onChange={(e) => setPincodeInput(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                          placeholder="e.g. 560001"
+                          className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isCheckingPincode}
+                          className="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                        >
+                          {isCheckingPincode ? '...' : 'Check'}
+                        </button>
+                      </div>
+                      {selectedLocation && (
+                        <button
+                          type="button"
+                          onClick={handleClearLocation}
+                          className="text-[11px] font-semibold text-slate-500 hover:text-purple-700 underline cursor-pointer"
+                        >
+                          Reset location (show all services)
+                        </button>
+                      )}
+                    </form>
+
                     {/* Prominent "Use Current Location" Action */}
                     <button
                       onClick={handleUseCurrentLocation}

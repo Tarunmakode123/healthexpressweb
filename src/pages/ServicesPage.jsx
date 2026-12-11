@@ -7,6 +7,8 @@ import {
   Heart, Droplets, Activity, Sparkles, Brain, Crosshair, Clock, Zap, CheckCircle2
 } from 'lucide-react';
 import { fetchServices } from '../services/catalogService';
+import { checkPincodeServiceability } from '../services/serviceabilityService';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { openWhatsApp } from '../utils/whatsapp';
@@ -200,6 +202,26 @@ export default function ServicesPage({ onOpenUploadModal }) {
   const [selectedSpeciality, setSelectedSpeciality] = useState(initialSpeciality);
   const [selectedProvider, setSelectedProvider] = useState(initialProvider);
   const [sortBy, setSortBy] = useState(initialSort);
+
+  // PIN code serviceability state (remembered in sessionStorage)
+  const [activePincode, setActivePincode] = useState(() => {
+    const urlPin = searchParams.get('pincode') || '';
+    if (/^\d{6}$/.test(urlPin)) return urlPin;
+    try {
+      return sessionStorage.getItem('he_user_pincode') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [pincodeStatus, setPincodeStatus] = useState({ checked: false, isServiceable: true, areaName: '', city: '' });
+  const [isEditingPin, setIsEditingPin] = useState(false);
+  const [pinDraft, setPinDraft] = useState('');
+  const [isNotifyModalOpen, setIsNotifyModalOpen] = useState(false);
+  const [notifyPin, setNotifyPin] = useState('');
+  const [notifyPhone, setNotifyPhone] = useState('');
+  const [notifySubmitting, setNotifySubmitting] = useState(false);
+  const [notifySuccess, setNotifySuccess] = useState(false);
+  const [notifyError, setNotifyError] = useState('');
   const urlPage = Number.parseInt(searchParams.get('page') || '1', 10);
   const currentPage = Number.isInteger(urlPage) && urlPage > 0 ? urlPage : 1;
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
@@ -271,6 +293,100 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
     return () => { isMounted = false; };
   }, [selectedCategory, selectedProvider, searchQuery, selectedPriceRange, selectedFulfillment, selectedLocation, selectedSpeciality, sortBy, currentPage]);
+
+  // Sync activePincode from URL or Navbar location changes and check serviceability
+  useEffect(() => {
+    const urlPin = searchParams.get('pincode') || '';
+    if (/^\d{6}$/.test(urlPin) && urlPin !== activePincode) {
+      setActivePincode(urlPin);
+    }
+  }, [searchParams, activePincode]);
+
+  useEffect(() => {
+    const handleLocationEvt = (e) => {
+      const pin = e?.detail?.pincode || '';
+      setActivePincode(pin);
+    };
+    window.addEventListener('he-location-change', handleLocationEvt);
+    return () => window.removeEventListener('he-location-change', handleLocationEvt);
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+    if (!/^\d{6}$/.test(activePincode)) {
+      setPincodeStatus({ checked: false, isServiceable: true, areaName: '', city: '' });
+      return;
+    }
+    checkPincodeServiceability(activePincode).then((res) => {
+      if (mounted) {
+        setPincodeStatus({
+          checked: true,
+          isServiceable: Boolean(res.isServiceable),
+          areaName: res.areaName || '',
+          city: res.city || ''
+        });
+      }
+    }).catch(() => {
+      if (mounted) setPincodeStatus({ checked: true, isServiceable: true, areaName: '', city: '' });
+    });
+    return () => { mounted = false; };
+  }, [activePincode]);
+
+  const handleUpdatePincode = (e) => {
+    if (e) e.preventDefault();
+    const cleaned = pinDraft.replace(/\D/g, '').slice(0, 6);
+    if (!/^\d{6}$/.test(cleaned)) return;
+    setActivePincode(cleaned);
+    setIsEditingPin(false);
+    try {
+      sessionStorage.setItem('he_user_pincode', cleaned);
+      sessionStorage.setItem('he_user_location', `PIN: ${cleaned}`);
+    } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent('he-location-change', { detail: { pincode: cleaned } }));
+    updateUrlParams({ pincode: cleaned });
+  };
+
+  const handleOpenNotifyModal = () => {
+    setNotifyPin(activePincode || '');
+    setNotifyPhone('');
+    setNotifySuccess(false);
+    setNotifyError('');
+    setIsNotifyModalOpen(true);
+  };
+
+  const handleSubmitNotify = async (e) => {
+    e.preventDefault();
+    const pin = notifyPin.replace(/\D/g, '').slice(0, 6);
+    const phone = notifyPhone.replace(/\D/g, '');
+    if (!/^\d{6}$/.test(pin)) {
+      setNotifyError('Please enter a valid 6-digit PIN code.');
+      return;
+    }
+    if (phone.length < 10) {
+      setNotifyError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    setNotifyError('');
+    setNotifySubmitting(true);
+    try {
+      if (isSupabaseConfigured && supabase) {
+        await supabase.from('enquiries').insert([
+          {
+            full_name: `PIN Waitlist (${pin})`,
+            phone_e164: phone.length === 10 ? `+91${phone}` : `+${phone}`,
+            city: `PIN ${pin}`,
+            notes: `Notify me when diagnostic services are available at PIN ${pin}`,
+            status: 'waitlist_pending'
+          }
+        ]);
+      }
+      setNotifySuccess(true);
+    } catch {
+      setNotifyError('Unable to submit right now. Please try again.');
+    } finally {
+      setNotifySubmitting(false);
+    }
+  };
 
   // Analytics search tracker
   useEffect(() => {
@@ -532,6 +648,137 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
       {/* 2. MAIN MARKETPLACE CONTENT AREA */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+        {/* PIN CODE SERVICEABILITY BANNER (When a PIN code is entered & unavailable) */}
+        {activePincode && pincodeStatus.checked && !pincodeStatus.isServiceable && (
+          <div className="mb-6 space-y-4">
+            {/* Selected PIN Code Bar with Change */}
+            <div className="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm shadow-2xs">
+              <div className="flex items-center gap-2 font-bold text-slate-800">
+                <MapPin className="w-4 h-4 text-purple-700 shrink-0" />
+                <span>Your Selected Location PIN code:</span>
+                <span className="font-mono font-black text-purple-900 bg-purple-50 px-2.5 py-0.5 rounded-lg border border-purple-200">
+                  {activePincode}
+                </span>
+              </div>
+
+              {isEditingPin ? (
+                <form onSubmit={handleUpdatePincode} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={pinDraft}
+                    onChange={(e) => setPinDraft(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Enter 6-digit PIN"
+                    className="w-32 px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-600"
+                    autoFocus
+                  />
+                  <button
+                    type="submit"
+                    className="px-3 py-1 rounded-lg bg-purple-700 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Update
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingPin(false)}
+                    className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPinDraft(activePincode);
+                    setIsEditingPin(true);
+                  }}
+                  className="text-xs font-extrabold text-purple-700 hover:text-purple-900 underline cursor-pointer"
+                >
+                  Change
+                </button>
+              )}
+            </div>
+
+            {/* 2-Part Left-Right Unavailable Diagnostic Layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Left Card */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
+                <div className="space-y-3">
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                    Diagnostic services are not currently available at this PIN code.
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={handleOpenNotifyModal}
+                    className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-extrabold shadow-xs cursor-pointer transition-colors"
+                  >
+                    Notify me when available
+                  </button>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
+                  <div className="font-extrabold text-slate-800">Explore other available services:</div>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600">
+                    <span className="font-bold text-slate-800">Across India:</span>
+                    <Link to="/telemedicine" className="text-purple-700 hover:underline font-semibold">Telemedicine</Link>
+                    <span>·</span>
+                    <Link to="/surgeries" className="text-purple-700 hover:underline font-semibold">Surgery</Link>
+                    <span>·</span>
+                    <Link to="/genomics" className="text-purple-700 hover:underline font-semibold">Genomics</Link>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600">
+                    <span className="font-bold text-slate-800">Across City:</span>
+                    <Link to="/home-nursing-care" className="text-purple-700 hover:underline font-semibold">Home Care/Nursing</Link>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600">
+                    <span className="font-bold text-slate-800">PIN-code dependent:</span>
+                    <button type="button" onClick={() => handleCategoryChange('lab-tests')} className="text-purple-700 hover:underline font-semibold cursor-pointer">Lab Tests</button>
+                    <span>·</span>
+                    <button type="button" onClick={() => handleCategoryChange('imaging')} className="text-purple-700 hover:underline font-semibold cursor-pointer">Radiology</button>
+                    <span>·</span>
+                    <button type="button" onClick={() => handleCategoryChange('health-packages')} className="text-purple-700 hover:underline font-semibold cursor-pointer">Health Packages</button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Card */}
+              <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-4">
+                <div className="space-y-2">
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                    We&apos;re not far away.
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Even if your PIN code is outside our regular service area, we may still be able to help. We sometimes make special arrangements for locations just beyond our coverage.
+                  </p>
+                  <p className="text-xs sm:text-sm font-bold text-slate-800 pt-1">
+                    Send us your request. Our team will check what&apos;s possible and get back to you.
+                  </p>
+                </div>
+
+                <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openWhatsApp(
+                        `Namaste Health Express! My PIN code is ${activePincode}. Could you please check if a special arrangement is possible for diagnostic sample collection at my location?`
+                      )
+                    }
+                    className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs inline-flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Request Special Arrangement</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
         
         {/* Results Bar & Mobile Filter Trigger */}
         <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs mb-6 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -1226,6 +1473,82 @@ export default function ServicesPage({ onOpenUploadModal }) {
               </button>
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* NOTIFY ME WHEN AVAILABLE MODAL (PIN CODE WAITLIST) */}
+      {isNotifyModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4 relative text-left">
+            <button
+              type="button"
+              onClick={() => setIsNotifyModalOpen(false)}
+              aria-label="Close"
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="space-y-1 pr-6">
+              <h3 className="text-lg font-black text-slate-900">
+                Want Health Express in your area?
+              </h3>
+              <p className="text-xs text-slate-600">
+                Register your interest and we&apos;ll let you know when these services become available at your PIN code.
+              </p>
+            </div>
+
+            {notifySuccess ? (
+              <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2">
+                <div className="flex items-center gap-2 font-extrabold text-sm">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span>Request Submitted!</span>
+                </div>
+                <p className="text-xs">
+                  We&apos;ve registered PIN code <strong>{notifyPin}</strong>. Our team will notify you on <strong>{notifyPhone}</strong> as soon as diagnostic services open in your area.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmitNotify} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Your PIN code</label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={notifyPin}
+                    onChange={(e) => setNotifyPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="Enter PIN code"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Contact number</label>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={notifyPhone}
+                    onChange={(e) => setNotifyPhone(e.target.value.replace(/\D/g, '').slice(0, 12))}
+                    placeholder="Enter mobile number"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  />
+                </div>
+
+                {notifyError && (
+                  <p className="text-xs font-semibold text-rose-600">{notifyError}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={notifySubmitting}
+                  className="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-sm cursor-pointer disabled:opacity-60"
+                >
+                  {notifySubmitting ? 'Submitting...' : 'Submit Request'}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}
