@@ -112,6 +112,22 @@ const ARTICLES_BY_SLUG = new Map(HEALTH_ARTICLES.map((article) => [article.slug,
 const CALCULATORS_BY_SLUG = new Map(CALCULATORS.map((calculator) => [calculator.slug, calculator]));
 const SERVICE_NAME_COUNTS = new Map();
 ALL_SERVICES.forEach(({ name }) => SERVICE_NAME_COUNTS.set(name, (SERVICE_NAME_COUNTS.get(name) || 0) + 1));
+const SERVICE_SEO_LABEL_BY_SLUG = new Map();
+const seenServiceLabels = new Map();
+ALL_SERVICES.forEach((service) => {
+  const baseName = service.name || titleFromSlug(service.slug);
+  let label = baseName;
+  if (SERVICE_NAME_COUNTS.get(baseName) > 1) {
+    if (service.service_code) {
+      label = `${baseName} (${service.service_code})`;
+    } else {
+      const occ = (seenServiceLabels.get(baseName) || 0) + 1;
+      seenServiceLabels.set(baseName, occ);
+      label = `${baseName} (${occ})`;
+    }
+  }
+  SERVICE_SEO_LABEL_BY_SLUG.set(service.slug, label);
+});
 const SURGERIES_BY_SLUG = new Map(
   POPULAR_SURGERIES_CATEGORIES.flatMap((category) =>
     category.items.map((procedure) => [procedure.slug, { ...procedure, category: category.category }])
@@ -161,10 +177,7 @@ export function getSeoMetadata(pathname) {
     if (routeType === 'services') {
       const service = SERVICES_BY_SLUG.get(slug);
       const title = service?.name || titleFromSlug(slug);
-      const needsServiceCode = service && SERVICE_NAME_COUNTS.get(service.name) > 1;
-      const serviceLabel = needsServiceCode && service.service_code
-        ? `${title} (${service.service_code})`
-        : title;
+      const serviceLabel = (service && SERVICE_SEO_LABEL_BY_SLUG.get(service.slug)) || title;
       const description = service
         ? `${serviceLabel}. ${service.description || `View booking details for ${title} with Health Express.`}`
         : `View service information and booking details for ${title} with Health Express.`;
