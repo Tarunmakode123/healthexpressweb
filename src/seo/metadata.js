@@ -97,14 +97,13 @@ const NON_INDEXABLE_ROUTE_METADATA = {
     description: 'Find and coordinate home nursing, elderly care, caregivers and Japa caregivers in Bengaluru.'
   },
   '/genomics': {
-    title: 'Genomics & Genetic Testing | Health Express',
-    description: 'Explore genomics and genetic testing services available through Health Express.'
+    title: 'Genomics: Genetic & Epigenetic DNA Testing | HealthExpress.care',
+    description: 'Decode your DNA and track how your lifestyle shapes your health. Explore clinical-grade genetic and epigenetic testing panels with doorstep sample collection and actionable reports.'
   }
 };
 
 const CANONICAL_REDIRECTS = {
   '/home-nursing': '/home-nursing-care',
-  '/genomics': '/services',
   '/account': '/dashboard'
 };
 

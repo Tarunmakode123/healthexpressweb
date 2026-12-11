@@ -31,6 +31,7 @@ const HowItWorksPage = lazy(() => import('./pages/HowItWorksPage'));
 const ProvidersPage = lazy(() => import('./pages/ProvidersPage'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const TelemedicinePage = lazy(() => import('./pages/TelemedicinePage'));
+const GenomicsPage = lazy(() => import('./pages/GenomicsPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
 const ImportantInfoBeforeBookingPage = lazy(() => import('./pages/ImportantInfoBeforeBookingPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
@@ -291,7 +292,7 @@ function MainLayout() {
             <Route path="/providers" element={<ProvidersPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/telemedicine" element={<TelemedicinePage onOpenUploadModal={handleOpenUploadModal} />} />
-            <Route path="/genomics" element={<Navigate to="/services?category=genetics" replace />} />
+            <Route path="/genomics" element={<GenomicsPage />} />
             <Route path="/legal/:type" element={<LegalPage />} />
             <Route path="/important-information-before-booking" element={<ImportantInfoBeforeBookingPage onOpenUploadModal={handleOpenUploadModal} />} />
             <Route path="/auth" element={<AuthPage />} />
