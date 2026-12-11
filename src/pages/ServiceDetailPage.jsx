@@ -114,19 +114,31 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
             {/* 1. TEST HEADER CARD */}
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-4">
               
-              {/* Category & Fulfillment Badges */}
+              {/* Category, Service Code & Fulfillment Badges */}
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-bold border border-purple-200">
                   <IconComponent className="w-3.5 h-3.5 text-purple-700" />
                   <span>{category?.name}</span>
                 </span>
 
+                {service.service_code && (
+                  <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-mono font-bold border border-slate-200">
+                    Code: {service.service_code}
+                  </span>
+                )}
+
                 <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
                   service.centre_visit_required 
                     ? 'bg-amber-50 text-amber-900 border-amber-200' 
-                    : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                    : service.home_collection_available
+                      ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                      : 'bg-slate-100 text-slate-700 border-slate-200'
                 }`}>
-                  {service.centre_visit_required ? '📍 Centre Visit Required' : '🏠 Home Sample Collection Available'}
+                  {service.home_collection_note
+                    ? `🏠 ${service.home_collection_note}`
+                    : service.centre_visit_required
+                      ? '📍 Centre Visit Required'
+                      : '🏠 Home Sample Collection Available'}
                 </span>
               </div>
 
@@ -197,25 +209,47 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
 
             </div>
 
-            {/* 2. ABOUT & PURPOSE OF THIS TEST (Consolidated Single Block, No Duplication) */}
+            {/* 2. ABOUT & PURPOSE OF THIS TEST */}
             <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
               <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-3">
                 <FileText className="w-4.5 h-4.5 text-purple-700" />
                 <span>About this Test</span>
               </h2>
               
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {(service.overview || service.description || service.shortDesc || '')
-                  .replace(/diagnostic radiology procedure performed by cadabams\.?/gi, "High-precision diagnostic imaging scan conducted at accredited radiology centers with digital report delivery.")
-                  .replace(/cadabams/gi, "accredited partner centers")
-                  .replace(/labspring/gi, "accredited partner laboratories")
-                  .trim() || "Comprehensive medical investigation carried out by accredited diagnostic partner laboratories with verified digital reporting."}
-              </p>
+              {service.description && service.what_does_it_check ? (
+                <>
+                  <div className="space-y-1.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      What is this test?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {service.description}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-100 space-y-1.5">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      What does it check?
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      {service.what_does_it_check}
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {(service.overview || service.description || service.shortDesc || '')
+                    .replace(/diagnostic radiology procedure performed by cadabams\.?/gi, "High-precision diagnostic imaging scan conducted at accredited radiology centers with digital report delivery.")
+                    .replace(/cadabams/gi, "accredited partner centers")
+                    .replace(/labspring/gi, "accredited partner laboratories")
+                    .trim() || "Comprehensive medical investigation carried out by accredited diagnostic partner laboratories with verified digital reporting."}
+                </p>
+              )}
 
               {service.why_it_is_done && (
                 <div className="pt-3 border-t border-slate-100 space-y-1.5">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Why is this test recommended?
+                    Why might it be recommended?
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                     {service.why_it_is_done}
@@ -242,19 +276,34 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                   <AlertCircle className="w-4.5 h-4.5 text-purple-700" />
                   <span>{service.category === 'imaging' ? 'Patient Preparation' : 'Preparation Before Booking'}</span>
                 </h2>
-                <Link
-                  to="/important-information-before-booking"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-purple-700 hover:text-purple-900 hover:underline"
-                >
-                  <span>Important Information Before Booking</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
               </div>
               
               <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs sm:text-sm text-amber-950 leading-relaxed font-medium">
                 {prepText}
               </div>
             </div>
+
+            {/* 3.5 IMPORTANT INFORMATION BEFORE BOOKING (Grey Clickable Card -> /important-information-before-booking) */}
+            <Link
+              to="/important-information-before-booking"
+              className="block rounded-2xl p-5 sm:p-6 bg-slate-100 hover:bg-slate-200/80 border border-slate-200/90 shadow-xs transition-colors group"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm sm:text-base font-bold text-slate-800">
+                    <ShieldCheck className="w-4.5 h-4.5 text-slate-600 shrink-0" />
+                    <span>Important Information Before Booking</span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                    {service.important_info || "The requirements and turn around time for a medical investigation or healthcare service may vary depending on the test or procedure, the body area being examined, the doctor's instructions and the service provider's protocol."}
+                  </p>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 group-hover:text-purple-800 pt-1">
+                    <span>Read full booking &amp; preparation guidelines</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </div>
+            </Link>
 
             {/* 4. PARAMETERS INCLUDED (If Panel Test) */}
             {service.parameters && service.parameters.length > 0 && (
