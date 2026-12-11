@@ -148,7 +148,6 @@ def parse_new_lab_tests(existing_slugs: set):
             "what_does_it_check": what_checks,
             "why_it_is_done": why_rec,
             "what_results_tell": what_results,
-            "important_info": important_info,
             "mrp": mrp,
             "price": mrp,
             "selling_price": selling_price,
@@ -167,8 +166,9 @@ def parse_new_lab_tests(existing_slugs: set):
         }
         public_labs.append(public_obj)
 
-        # DB object (includes the 3 yellow columns for backend/admin panel)
+        # DB object (includes the 3 yellow columns for backend/admin panel + important_info)
         db_obj = dict(public_obj)
+        db_obj["important_info"] = important_info
         db_obj["universal_service_code"] = ucode
         db_obj["internal_lab_label"] = internal_label
         db_obj["b2b_price"] = b2b_price
