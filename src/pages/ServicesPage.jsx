@@ -187,6 +187,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
   const initialFulfillment = searchParams.get('fulfillment') || 'all';
   const initialLocation = searchParams.get('location') || 'all';
   const initialSpeciality = searchParams.get('speciality') || 'all';
+  const initialProvider = searchParams.get('provider') || 'all';
   const initialSort = searchParams.get('sort') || 'relevance';
 
   // Filter States
@@ -196,6 +197,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
   const [selectedFulfillment, setSelectedFulfillment] = useState(initialFulfillment);
   const [selectedLocation, setSelectedLocation] = useState(initialLocation);
   const [selectedSpeciality, setSelectedSpeciality] = useState(initialSpeciality);
+  const [selectedProvider, setSelectedProvider] = useState(initialProvider);
   const [sortBy, setSortBy] = useState(initialSort);
   const urlPage = Number.parseInt(searchParams.get('page') || '1', 10);
   const currentPage = Number.isInteger(urlPage) && urlPage > 0 ? urlPage : 1;
@@ -206,13 +208,15 @@ export default function ServicesPage({ onOpenUploadModal }) {
     services: [],
     totalMatches: 0,
     totalPages: 1,
-    categories: []
+    categories: [],
+    providers: []
   });
   const [isLoading, setIsLoading] = useState(true);
 
   // Collapsible Filter Accordion Sections
   const [openSections, setOpenSections] = useState({
     categories: true,
+    provider: true,
     fulfillment: true,
     location: true,
     speciality: true,
@@ -243,6 +247,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
     fetchServices({
       category: selectedCategory,
+      provider: selectedProvider,
       search: searchQuery,
       priceRange: selectedPriceRange,
       fulfillment: selectedFulfillment,
@@ -264,7 +269,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
     });
 
     return () => { isMounted = false; };
-  }, [selectedCategory, searchQuery, selectedPriceRange, selectedFulfillment, selectedLocation, selectedSpeciality, sortBy, currentPage]);
+  }, [selectedCategory, selectedProvider, searchQuery, selectedPriceRange, selectedFulfillment, selectedLocation, selectedSpeciality, sortBy, currentPage]);
 
   // Analytics search tracker
   useEffect(() => {
@@ -309,6 +314,11 @@ export default function ServicesPage({ onOpenUploadModal }) {
     updateUrlParams({ speciality: specId, page: 1 });
   };
 
+  const handleProviderChange = (provId) => {
+    setSelectedProvider(provId);
+    updateUrlParams({ provider: provId, page: 1 });
+  };
+
   const handleLocationChange = (locId) => {
     setSelectedLocation(locId);
     updateUrlParams({ location: locId, page: 1 });
@@ -335,6 +345,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
     setSelectedFulfillment('all');
     setSelectedLocation('all');
     setSelectedSpeciality('all');
+    setSelectedProvider('all');
     setSortBy('relevance');
     setSearchParams({}, { replace: true });
   };
@@ -345,6 +356,8 @@ export default function ServicesPage({ onOpenUploadModal }) {
       handleResetFilters();
     } else if (filterKey === 'category') {
       handleCategoryChange('all');
+    } else if (filterKey === 'provider') {
+      handleProviderChange('all');
     } else if (filterKey === 'location') {
       handleLocationChange('all');
     } else if (filterKey === 'speciality') {
@@ -358,9 +371,9 @@ export default function ServicesPage({ onOpenUploadModal }) {
     }
   };
 
-  const hasActiveFilters = selectedCategory !== 'all' || searchQuery || selectedPriceRange !== 'all' || selectedFulfillment !== 'all' || selectedLocation !== 'all' || selectedSpeciality !== 'all';
+  const hasActiveFilters = selectedCategory !== 'all' || selectedProvider !== 'all' || searchQuery || selectedPriceRange !== 'all' || selectedFulfillment !== 'all' || selectedLocation !== 'all' || selectedSpeciality !== 'all';
 
-  const { services, totalMatches, totalPages, categories } = catalogData;
+  const { services, totalMatches, totalPages, categories, providers = [] } = catalogData;
   const currentHero = CATEGORY_HERO_DATA[selectedCategory] || CATEGORY_HERO_DATA['all'];
 
   return (
@@ -568,6 +581,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                   <option value="" disabled hidden>Clear Filter</option>
                   <option value="all" className="font-extrabold text-purple-900">All Filters</option>
                   {selectedCategory !== 'all' && <option value="category">Category</option>}
+                  {selectedProvider !== 'all' && <option value="provider">Service Provider</option>}
                   {selectedLocation !== 'all' && <option value="location">Location</option>}
                   {selectedSpeciality !== 'all' && <option value="speciality">Speciality</option>}
                   {selectedFulfillment !== 'all' && <option value="fulfillment">Fulfillment</option>}
@@ -640,6 +654,47 @@ export default function ServicesPage({ onOpenUploadModal }) {
                     </div>
                   )}
                 </div>
+
+                {/* Filter Group 1.5: Service Provider */}
+                {providers.length > 0 && (
+                  <div className="space-y-2 border-b border-slate-100 pb-4">
+                    <button
+                      onClick={() => toggleSection('provider')}
+                      className="w-full flex items-center justify-between font-extrabold text-slate-900 text-xs cursor-pointer"
+                    >
+                      <span>Service Provider</span>
+                      {openSections.provider ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                    </button>
+
+                    {openSections.provider && (
+                      <div className="space-y-1.5 pt-1">
+                        <label className="flex items-center gap-2 font-medium text-slate-700 cursor-pointer hover:text-purple-900">
+                          <input
+                            type="radio"
+                            name="sidebarProvider"
+                            checked={selectedProvider === 'all'}
+                            onChange={() => handleProviderChange('all')}
+                            className="text-purple-700 focus:ring-purple-600"
+                          />
+                          <span>All Providers</span>
+                        </label>
+
+                        {providers.map((prov) => (
+                          <label key={prov} className="flex items-center gap-2 font-medium text-slate-700 cursor-pointer hover:text-purple-900">
+                            <input
+                              type="radio"
+                              name="sidebarProvider"
+                              checked={selectedProvider === prov}
+                              onChange={() => handleProviderChange(prov)}
+                              className="text-purple-700 focus:ring-purple-600"
+                            />
+                            <span className="truncate">{prov}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Filter Group 2: Location (City) */}
                 <div className="space-y-2 border-b border-slate-100 pb-4">
@@ -1119,6 +1174,35 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 ))}
               </div>
             </div>
+
+            {/* Mobile Service Provider */}
+            {providers.length > 0 && (
+              <div className="space-y-2 border-t border-slate-100 pt-3">
+                <span className="font-extrabold text-slate-900">Service Provider</span>
+                <div className="space-y-1.5 pt-1">
+                  <label className="flex items-center gap-2 font-medium text-slate-700">
+                    <input
+                      type="radio"
+                      name="mobileProvider"
+                      checked={selectedProvider === 'all'}
+                      onChange={() => handleProviderChange('all')}
+                    />
+                    <span>All Providers</span>
+                  </label>
+                  {providers.map((prov) => (
+                    <label key={prov} className="flex items-center gap-2 font-medium text-slate-700">
+                      <input
+                        type="radio"
+                        name="mobileProvider"
+                        checked={selectedProvider === prov}
+                        onChange={() => handleProviderChange(prov)}
+                      />
+                      <span>{prov}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="pt-4 border-t border-slate-100 space-y-2">
               <button

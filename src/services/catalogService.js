@@ -53,6 +53,7 @@ const PRICE_RANGES = [
  */
 export async function fetchServices({
   category = 'all',
+  provider = 'all',
   search = '',
   priceRange = 'all',
   fulfillment = 'all',
@@ -77,6 +78,11 @@ export async function fetchServices({
       // Category filter
       if (category && category !== 'all') {
         query = query.eq('category_id', category);
+      }
+
+      // Provider filter
+      if (provider && provider !== 'all') {
+        query = query.eq('provider', provider);
       }
 
       // Fulfillment filter
@@ -140,12 +146,17 @@ export async function fetchServices({
         cacheValid
           ? Promise.resolve(catalogMetaCache)
           : (async () => {
-              const [categoriesRes, totalActiveRes] = await Promise.all([
+              const [categoriesRes, totalActiveRes, providersRes] = await Promise.all([
                 fetchCategories(),
                 supabase
                   .from('services')
                   .select('id', { count: 'exact', head: true })
                   .eq('active', true),
+                supabase
+                  .from('services')
+                  .select('provider')
+                  .eq('active', true)
+                  .not('provider', 'is', null),
               ]);
 
               const activeCategories = (categoriesRes.categories || CATEGORIES).map((cat) => ({
@@ -182,10 +193,18 @@ export async function fetchServices({
                 })
               );
 
+              const dbProviders = (providersRes?.data || [])
+                .map((row) => (row.provider || '').trim())
+                .filter(Boolean);
+              const mergedProviders = [...new Set([...PROVIDERS, ...dbProviders])].sort((a, b) =>
+                a.localeCompare(b)
+              );
+
               const freshMeta = {
                 ts: Date.now(),
                 totalActiveCount: totalActiveRes?.count ?? null,
                 enrichedCategories,
+                providers: mergedProviders,
               };
               catalogMetaCache = freshMeta;
               return freshMeta;
@@ -210,7 +229,7 @@ export async function fetchServices({
           page: validPage,
           pageSize,
           categories: enrichedCategories,
-          providers: PROVIDERS
+          providers: metaResult.providers || PROVIDERS
         };
       }
     } catch (err) {
@@ -224,6 +243,11 @@ export async function fetchServices({
   // Category filter
   if (category && category !== 'all') {
     result = result.filter(s => s.category_id === category);
+  }
+
+  // Provider filter
+  if (provider && provider !== 'all') {
+    result = result.filter(s => s.provider === provider);
   }
 
   // Search query filter (exact + related terms)
