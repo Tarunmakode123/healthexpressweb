@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useTransition } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   FlaskConical, Scan, Dna, Home, ShieldCheck, 
   Search, ChevronRight, MessageSquare, Upload, SlidersHorizontal, 
@@ -153,6 +153,7 @@ const SPECIALITIES = [
 ];
 
 export default function ServicesPage({ onOpenUploadModal }) {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { addToCart, openCart } = useCart();
   const { isLoggedIn, user, session } = useAuth();
@@ -867,7 +868,8 @@ export default function ServicesPage({ onOpenUploadModal }) {
                   return (
                     <div
                       key={service.id || service.slug}
-                      className="bg-white rounded-2xl border border-slate-200/80 hover:border-purple-300 hover:shadow-md p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between text-left group shadow-2xs h-full"
+                      onClick={() => navigate(`/services/${service.slug}`)}
+                      className="bg-white rounded-2xl border border-slate-200/80 hover:border-purple-300 hover:shadow-md p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between text-left group shadow-2xs h-full cursor-pointer"
                     >
                       <div className="space-y-2.5">
                         {/* 1. Category label + icon (ONLY under All Services) */}
@@ -883,6 +885,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                         {/* 2. Service / Test Name (2-3 lines, sleek Amazon-style typography, no square icon) */}
                         <Link
                           to={`/services/${service.slug}`}
+                          onClick={(e) => e.stopPropagation()}
                           className="text-[15px] font-semibold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-3 leading-snug block"
                           title={service.name}
                         >
@@ -956,6 +959,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                           type="button"
                           disabled={availability.status === 'unavailable'}
                           onClick={(e) => {
+                            e.stopPropagation();
                             if (availability.status === 'unavailable') return;
                             if (isHomeNursing || !priceInfo.hasPrice) {
                               openWhatsApp(`Namaste Health Express! I am interested in ${service.name}. Please share availability and pricing.`);
