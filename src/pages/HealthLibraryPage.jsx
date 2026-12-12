@@ -222,7 +222,7 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
         </div>
 
         {/* Articles Compact Grid (Amazon-style 5-column density) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 items-start">
           {filteredArticles.map((article) => {
             const isTakeawayExpanded = expandedTakeawayId === article.id;
             return (
