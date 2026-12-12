@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { HEALTH_ARTICLES } from '../data/articles';
 import { 
   Search, Clock, ArrowRight, BookOpen, ShieldCheck, Sparkles, 
-  CheckCircle2, ChevronDown, ChevronUp, MessageSquare, Upload, Zap, Activity
+  CheckCircle2, ChevronDown, ChevronUp, MessageSquare, Upload, Zap, Activity, X
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import {
@@ -24,7 +24,6 @@ import {
 } from '../components/common/LibraryIcons';
 
 import DiscountHeroBanner from '../components/common/DiscountHeroBanner';
-import PageHeroBanner from '../components/common/PageHeroBanner';
 
 const categoryIconMap = {
   'All': LibraryAllIcon,
@@ -82,23 +81,61 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
   return (
     <div className="min-h-screen bg-slate-50/50 pb-20 relative text-left font-sans">
       
-      {/* 1. HERO BANNER */}
-      <PageHeroBanner
-        badge="HEALTH BLOGS & ARTICLES"
-        headline="Better Health, Daily"
-        supportingLine="Clear answers for healthier living."
-        searchPlaceholder="Search medical guides and health articles..."
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        bgImage="/images/services/recordimg.png"
-        onOpenUploadModal={onOpenUploadModal}
-        showMicrocopy={false}
-        highlights={[
-          'Doctor-Reviewed Guides',
-          'Lab & Scan Explanations',
-          'Preventive Health Insights',
-        ]}
-      />
+      {/* 1. COMPACT PROMINENT SEARCH + UPLOAD PRESCRIPTION BAR */}
+      <div className="bg-purple-50/60 border-b border-purple-200/70 py-3.5">
+        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-col lg:flex-row lg:items-center gap-3">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-900 tracking-tight shrink-0">
+            Health Library
+          </h1>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+            <div className="relative flex items-center flex-1 bg-white border-2 border-purple-300 hover:border-purple-500 focus-within:border-purple-700 focus-within:ring-2 focus-within:ring-purple-200 transition-all shadow-xs">
+              <Search className="w-4 h-4 text-purple-700 ml-3 shrink-0" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search medical guides and health articles..."
+                className="w-full py-2.5 pl-2.5 pr-8 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="pr-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSearchTerm(searchTerm)}
+                className="px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+              >
+                <span>Search</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1 shrink-0">
+              OR
+            </span>
+
+            <button
+              type="button"
+              onClick={onOpenUploadModal}
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs sm:text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            >
+              <Upload className="w-4 h-4 text-emerald-100" />
+              <span>Upload Prescription</span>
+              <span className="text-[10px] font-semibold bg-white/20 px-1.5 py-0.5 uppercase tracking-wide">
+                Have a Rx?
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-12 relative z-10">
 
