@@ -67,7 +67,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
                   <Stethoscope className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black text-slate-900">Doctor Care Coordination</h3>
+                  <h3 className="text-lg font-semibold text-slate-900">Doctor Care Coordination</h3>
                   <p className="text-xs font-semibold text-purple-900">Instant Health Manager Assistance</p>
                 </div>
               </div>
@@ -82,10 +82,10 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
                     <MessageSquare className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[11px] font-extrabold text-slate-500 uppercase block">WhatsApp Care Desk</span>
+                    <span className="text-[11px] font-medium text-slate-500 uppercase block">WhatsApp Care Desk</span>
                     <button
                       onClick={() => openWhatsApp('Hello Health Express, I need help with doctor consultation and prescription review.')}
-                      className="text-xs font-black text-emerald-700 hover:text-emerald-900 underline inline-flex items-center gap-1"
+                      className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 underline inline-flex items-center gap-1"
                     >
                       Chat with Care Manager (+91 76765 58809) →
                     </button>
@@ -97,7 +97,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[11px] font-extrabold text-slate-500 uppercase block">Support Hours</span>
+                    <span className="text-[11px] font-medium text-slate-500 uppercase block">Support Hours</span>
                     <span className="text-xs font-bold text-slate-800">Monday – Sunday (8:00 AM – 9:00 PM IST)</span>
                   </div>
                 </div>
@@ -106,7 +106,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
 
             {/* Key Specialties Covered */}
             <div className="p-6 rounded-3xl border border-slate-200 bg-slate-50/50 space-y-4">
-              <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
                 Specialties Handled
               </h4>
               <div className="grid grid-cols-2 gap-2.5 text-xs font-bold text-slate-700">
@@ -139,7 +139,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
               <div className="absolute -right-12 -top-12 w-48 h-48 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
               <div className="absolute -left-12 -bottom-12 w-48 h-48 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
 
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400 text-purple-950 text-xs font-black uppercase tracking-wider shadow-sm">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400 text-purple-950 text-xs font-semibold uppercase tracking-wider shadow-sm">
                 <Sparkles className="w-4 h-4 text-purple-950" />
                 <span>Coming Soon</span>
               </div>
@@ -169,7 +169,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
               </div>
 
               <div className="bg-white/15 backdrop-blur-md p-5 rounded-2xl border border-white/20 space-y-3">
-                <div className="text-xs font-black text-white flex items-center justify-between">
+                <div className="text-xs font-semibold text-white flex items-center justify-between">
                   <span>Pre-Register for Telemedicine Access</span>
                   <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-700 text-purple-100 font-bold">Priority List</span>
                 </div>
@@ -197,7 +197,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
                   </div>
                   <button
                     type="submit"
-                    className="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs flex items-center justify-center gap-2 shadow-md transition-transform active:scale-[0.99] cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-semibold text-xs flex items-center justify-center gap-2 shadow-md transition-transform active:scale-[0.99] cursor-pointer"
                   >
                     <span>Inquire / Get Notified on WhatsApp</span>
                     <ArrowRight className="w-4 h-4" />
@@ -214,11 +214,11 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
         {/* DOCTORS PROFILE SECTION */}
         <div className="pt-12 border-t border-slate-200">
           <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-xs font-extrabold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-xs font-medium uppercase tracking-wider">
               <Stethoscope className="w-4 h-4 text-purple-700" />
               <span>Expert Medical Team</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-medium text-slate-900 tracking-tight">
               Meet Our Experienced Specialists
             </h2>
             <p className="text-sm sm:text-base text-slate-600 font-medium">
@@ -239,7 +239,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
                     className="absolute -bottom-4 -right-4 w-28 h-28 opacity-15 pointer-events-none"
                   />
                   <div className="relative z-10 flex flex-col items-center gap-2 pt-3">
-                    <div className={`w-20 h-20 rounded-full ${doc.avatarBg} text-white font-black text-2xl flex items-center justify-center shadow-lg ring-4 ring-white group-hover:scale-105 transition-transform duration-300`}>
+                    <div className={`w-20 h-20 rounded-full ${doc.avatarBg} text-white font-semibold text-2xl flex items-center justify-center shadow-lg ring-4 ring-white group-hover:scale-105 transition-transform duration-300`}>
                       {doc.initials}
                     </div>
                   </div>

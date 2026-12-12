@@ -193,12 +193,12 @@ export default function GenomicsPage() {
       <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-purple-950 to-indigo-950 text-white pt-6 pb-7 sm:pt-8 sm:pb-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="max-w-4xl space-y-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-[10px] font-extrabold tracking-widest uppercase">
+            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-[10px] font-medium tracking-widest uppercase">
               <Dna className="w-3 h-3 text-emerald-300" />
               <span>CLINICAL GENOMICS &amp; EPIGENETICS</span>
             </span>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight text-white">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight leading-tight text-white">
               Decode Your Blueprint. Shape Your Future Health.
             </h1>
 
@@ -210,7 +210,7 @@ export default function GenomicsPage() {
               <button
                 type="button"
                 onClick={() => catalogSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition-all cursor-pointer inline-flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium text-xs sm:text-sm shadow-lg transition-all cursor-pointer inline-flex items-center gap-2"
               >
                 <span>Explore Testing Panels</span>
                 <ArrowRight className="w-4 h-4" />
@@ -250,7 +250,7 @@ export default function GenomicsPage() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-4">
             <div>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900">
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900">
                 Explore by Genomic Category
               </h2>
               <p className="text-xs sm:text-sm text-slate-500">
@@ -290,10 +290,10 @@ export default function GenomicsPage() {
                   : 'bg-white text-slate-900 border-slate-200 hover:border-purple-300'
               }`}
             >
-              <div className="text-xs font-extrabold uppercase tracking-wider opacity-80">
+              <div className="text-xs font-medium uppercase tracking-wider opacity-80">
                 All Categories
               </div>
-              <div className="text-base font-black mt-1">Complete Genomics</div>
+              <div className="text-base font-semibold mt-1">Complete Genomics</div>
               <div className="text-xs mt-2 opacity-85 font-semibold">
                 {genomicsServices.length} Panels &amp; Tests
               </div>
@@ -313,12 +313,12 @@ export default function GenomicsPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-75">
+                    <span className="text-[11px] font-medium uppercase tracking-wider opacity-75">
                       {cat.count} Tests
                     </span>
                     <Dna className="w-4 h-4 opacity-70 shrink-0" />
                   </div>
-                  <div className="text-sm font-black mt-1.5 line-clamp-1">{cat.name}</div>
+                  <div className="text-sm font-semibold mt-1.5 line-clamp-1">{cat.name}</div>
                   <div className="text-xs mt-1 opacity-80 line-clamp-1">{cat.tagline}</div>
                 </button>
               );
@@ -330,7 +330,7 @@ export default function GenomicsPage() {
         <div ref={catalogSectionRef} className="space-y-5 pt-2 scroll-mt-20">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+              <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">
                 Choose Your Genomic Panel
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
@@ -363,7 +363,7 @@ export default function GenomicsPage() {
                   setItemTypeTab('panels');
                   setVisibleCount(24);
                 }}
-                className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                   itemTypeTab === 'panels'
                     ? 'bg-purple-700 text-white shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -378,7 +378,7 @@ export default function GenomicsPage() {
                   setItemTypeTab('individual');
                   setVisibleCount(24);
                 }}
-                className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                   itemTypeTab === 'individual'
                     ? 'bg-purple-700 text-white shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -393,7 +393,7 @@ export default function GenomicsPage() {
                   setItemTypeTab('all');
                   setVisibleCount(24);
                 }}
-                className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                   itemTypeTab === 'all'
                     ? 'bg-purple-700 text-white shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -456,7 +456,7 @@ export default function GenomicsPage() {
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-[10px] font-extrabold uppercase tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-[10px] font-medium uppercase tracking-wider">
                           {service.card_badge || service.item_type || 'Genomics'}
                         </span>
                         <span className="text-[11px] font-semibold text-slate-400 truncate">
@@ -464,7 +464,7 @@ export default function GenomicsPage() {
                         </span>
                       </div>
 
-                      <h3 className="text-base font-extrabold text-slate-900 group-hover:text-purple-800 transition-colors leading-snug line-clamp-2">
+                      <h3 className="text-[15px] font-medium text-slate-900 group-hover:text-purple-800 transition-colors leading-snug line-clamp-2">
                         {service.name}
                       </h3>
 
@@ -487,7 +487,7 @@ export default function GenomicsPage() {
                     <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                       <div>
                         <div className="flex items-baseline gap-2">
-                          <span className="text-lg font-black text-slate-900">
+                          <span className="text-base sm:text-[17px] font-semibold text-slate-900">
                             ₹{selling.toLocaleString('en-IN')}
                           </span>
                           {hasDiscount && (
@@ -497,7 +497,7 @@ export default function GenomicsPage() {
                           )}
                         </div>
                         {service.discount_percentage && (
-                          <span className="text-[10px] font-bold text-emerald-700">
+                          <span className="text-[10px] font-medium text-emerald-700">
                             Save {service.discount_percentage}
                           </span>
                         )}
@@ -509,7 +509,7 @@ export default function GenomicsPage() {
                           e.stopPropagation();
                           addToCart({ ...service, price: selling });
                         }}
-                        className="px-4 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
+                        className="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-medium text-xs inline-flex items-center gap-1.5 shadow-xs cursor-pointer shrink-0"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
                         <span>Book Now</span>
@@ -526,7 +526,7 @@ export default function GenomicsPage() {
               <button
                 type="button"
                 onClick={() => setVisibleCount((prev) => prev + 24)}
-                className="px-6 py-2.5 rounded-xl bg-white border border-purple-300 hover:bg-purple-50 text-purple-900 font-extrabold text-xs shadow-2xs cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-white border border-purple-300 hover:bg-purple-50 text-purple-900 font-medium text-xs shadow-2xs cursor-pointer"
               >
                 Load More ({filteredServices.length - visibleCount} remaining)
               </button>
@@ -541,7 +541,7 @@ export default function GenomicsPage() {
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 scroll-mt-20"
       >
         <div className="text-center max-w-2xl mx-auto space-y-2 mb-8">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">
             Two Layers of Your Health Story
           </h2>
           <p className="text-xs sm:text-sm text-slate-600">
@@ -557,7 +557,7 @@ export default function GenomicsPage() {
                 <Dna className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-slate-900">
+                <h3 className="text-lg font-semibold text-slate-900">
                   Genetic Testing (Your Hardware)
                 </h3>
                 <p className="text-xs font-bold text-purple-700">What you inherited.</p>
@@ -570,13 +570,13 @@ export default function GenomicsPage() {
 
             <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
               <div>
-                <span className="font-extrabold text-slate-900">Best For: </span>
+                <span className="font-medium text-slate-900">Best For: </span>
                 <span className="text-slate-600">
                   Lifelong preventive planning, family health insights, and personalized nutrition or medication matching.
                 </span>
               </div>
               <div>
-                <span className="font-extrabold text-slate-900">Frequency: </span>
+                <span className="font-medium text-slate-900">Frequency: </span>
                 <span className="text-purple-800 font-bold">Once in a lifetime.</span>
               </div>
             </div>
@@ -589,7 +589,7 @@ export default function GenomicsPage() {
                 <SlidersHorizontal className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-lg font-black text-slate-900">
+                <h3 className="text-lg font-semibold text-slate-900">
                   Epigenetic Testing (Your Software)
                 </h3>
                 <p className="text-xs font-bold text-emerald-700">
@@ -604,13 +604,13 @@ export default function GenomicsPage() {
 
             <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
               <div>
-                <span className="font-extrabold text-slate-900">Best For: </span>
+                <span className="font-medium text-slate-900">Best For: </span>
                 <span className="text-slate-600">
                   Tracking biological age, measuring cellular inflammation, and seeing if your lifestyle changes are actually working.
                 </span>
               </div>
               <div>
-                <span className="font-extrabold text-slate-900">Frequency: </span>
+                <span className="font-medium text-slate-900">Frequency: </span>
                 <span className="text-emerald-800 font-bold">
                   Every 6 to 12 months to track progress.
                 </span>
@@ -623,7 +623,7 @@ export default function GenomicsPage() {
       {/* SECTION 4: HOW IT WORKS */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
         <div className="text-center max-w-2xl mx-auto space-y-2 mb-8">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">
             From Sample to Actionable Insights in 4 Simple Steps
           </h2>
         </div>
@@ -662,12 +662,12 @@ export default function GenomicsPage() {
                 className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3"
               >
                 <div className="flex items-center justify-between">
-                  <span className="w-8 h-8 rounded-full bg-purple-700 text-white text-xs font-black flex items-center justify-center">
+                  <span className="w-8 h-8 rounded-full bg-purple-700 text-white text-xs font-semibold flex items-center justify-center">
                     {item.step}
                   </span>
                   <StepIcon className="w-5 h-5 text-purple-700" />
                 </div>
-                <h3 className="text-sm font-extrabold text-slate-900">{item.title}</h3>
+                <h3 className="text-sm font-medium text-slate-900">{item.title}</h3>
                 <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
               </div>
             );
@@ -679,7 +679,7 @@ export default function GenomicsPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
         <div className="rounded-3xl bg-slate-900 text-white p-7 sm:p-10 space-y-6">
           <div className="max-w-2xl space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-black">
+            <h2 className="text-2xl sm:text-3xl font-semibold">
               Clinical-Grade Science. Bank-Grade Privacy.
             </h2>
           </div>
@@ -687,7 +687,7 @@ export default function GenomicsPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
               <Lock className="w-5 h-5 text-emerald-400" />
-              <h3 className="text-sm font-extrabold">Zero Third-Party Data Sharing</h3>
+              <h3 className="text-sm font-medium">Zero Third-Party Data Sharing</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Your genetic code belongs strictly to you. We never sell, rent, or share your raw DNA or epigenetic data with insurers, employers, or third parties.
               </p>
@@ -695,7 +695,7 @@ export default function GenomicsPage() {
 
             <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-              <h3 className="text-sm font-extrabold">Evidence-Based Reporting</h3>
+              <h3 className="text-sm font-medium">Evidence-Based Reporting</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Every insight in your report is backed by peer-reviewed clinical studies—no vague horoscopes or unverified claims.
               </p>
@@ -703,7 +703,7 @@ export default function GenomicsPage() {
 
             <div className="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
               <FileText className="w-5 h-5 text-emerald-400" />
-              <h3 className="text-sm font-extrabold">Doctor-Ready Summaries</h3>
+              <h3 className="text-sm font-medium">Doctor-Ready Summaries</h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Download clear, clinical summaries you can share directly with your physician to guide real-world treatments and screenings.
               </p>
@@ -715,7 +715,7 @@ export default function GenomicsPage() {
       {/* SECTION 6: FAQ */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 space-y-5">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900">
             Frequently Asked Questions About Genomic Testing
           </h2>
         </div>
@@ -755,7 +755,7 @@ export default function GenomicsPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
         <div className="rounded-3xl bg-gradient-to-r from-purple-700 to-indigo-800 text-white p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-lg">
           <div className="space-y-2 max-w-2xl">
-            <h2 className="text-2xl sm:text-3xl font-black">
+            <h2 className="text-2xl sm:text-3xl font-semibold">
               Ready to Look Inside Your DNA?
             </h2>
             <p className="text-xs sm:text-sm text-purple-100">
@@ -766,7 +766,7 @@ export default function GenomicsPage() {
           <button
             type="button"
             onClick={() => comparisonSectionRef.current?.scrollIntoView({ behavior: 'smooth' })}
-            className="px-6 py-3.5 rounded-xl bg-white text-purple-900 hover:bg-purple-50 font-extrabold text-xs sm:text-sm shadow-md cursor-pointer shrink-0 inline-flex items-center gap-2"
+            className="px-6 py-3.5 rounded-xl bg-white text-purple-900 hover:bg-purple-50 font-medium text-xs sm:text-sm shadow-md cursor-pointer shrink-0 inline-flex items-center gap-2"
           >
             <Activity className="w-4 h-4" />
             <span>Compare All Genomic Tests</span>

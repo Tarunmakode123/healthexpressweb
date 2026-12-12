@@ -503,10 +503,10 @@ export default function ServicesPage({ onOpenUploadModal }) {
           {/* Top Notice: Up to 70% off with WhatsApp link */}
           <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 sm:px-5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2.5 text-xs font-medium">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
+              <span className="bg-amber-400 text-slate-950 font-semibold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
                 OFFER
               </span>
-              <span className="font-extrabold text-amber-300 text-xs sm:text-sm">Upto 70% off</span>
+              <span className="font-medium text-amber-300 text-xs sm:text-sm">Upto 70% off</span>
               <span className="text-slate-300">on select services.</span>
             </div>
 
@@ -521,13 +521,13 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
           <div className="max-w-4xl space-y-3.5 text-left pt-2">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest">
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-[10px] sm:text-[11px] font-medium uppercase tracking-widest">
                 <Sparkles className="w-3 h-3 text-purple-700" />
                 {currentHero.badge}
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-medium text-slate-900 tracking-tight leading-tight">
               {currentHero.headline}
             </h1>
 
@@ -575,7 +575,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
               <button
                 type="button"
                 onClick={onOpenUploadModal}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shrink-0"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-medium text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shrink-0"
               >
                 <Upload className="w-4 h-4 text-purple-200" />
                 <span>Upload Prescription</span>
@@ -615,28 +615,28 @@ export default function ServicesPage({ onOpenUploadModal }) {
               <div className="flex items-center gap-3">
                 <DnaSampleCollectionIcon className="w-10 h-10 shrink-0" />
                 <div>
-                  <h4 className="text-xs font-black text-slate-900">Painless Sample Collection</h4>
+                  <h4 className="text-xs font-semibold text-slate-900">Painless Sample Collection</h4>
                   <p className="text-[11px] text-slate-600 font-medium">Buccal Swab or Doorstep Blood Draw</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <NgsSequencingIcon className="w-10 h-10 shrink-0" />
                 <div>
-                  <h4 className="text-xs font-black text-slate-900">Next-Gen NGS Technology</h4>
+                  <h4 className="text-xs font-semibold text-slate-900">Next-Gen NGS Technology</h4>
                   <p className="text-[11px] text-slate-600 font-medium">NABL & CAP Accredited Genomics Labs</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <GeneticCounselorSessionIcon className="w-10 h-10 shrink-0" />
                 <div>
-                  <h4 className="text-xs font-black text-slate-900">Expert Genetic Counseling</h4>
+                  <h4 className="text-xs font-semibold text-slate-900">Expert Genetic Counseling</h4>
                   <p className="text-[11px] text-slate-600 font-medium">1-on-1 Pre & Post Test Clinical Guidance</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <HealthVaultDnaIcon className="w-10 h-10 shrink-0" />
                 <div>
-                  <h4 className="text-xs font-black text-slate-900">Lifetime Genetic Privacy</h4>
+                  <h4 className="text-xs font-semibold text-slate-900">Lifetime Genetic Privacy</h4>
                   <p className="text-[11px] text-slate-600 font-medium">100% Encrypted Patient Health Vault</p>
                 </div>
               </div>
@@ -657,7 +657,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
               <div className="flex items-center gap-2 font-bold text-slate-800">
                 <MapPin className="w-4 h-4 text-purple-700 shrink-0" />
                 <span>Your Selected Location PIN code:</span>
-                <span className="font-mono font-black text-purple-900 bg-purple-50 px-2.5 py-0.5 rounded-lg border border-purple-200">
+                <span className="font-mono font-semibold text-purple-900 bg-purple-50 px-2.5 py-0.5 rounded-lg border border-purple-200">
                   {activePincode}
                 </span>
               </div>
@@ -695,7 +695,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                     setPinDraft(activePincode);
                     setIsEditingPin(true);
                   }}
-                  className="text-xs font-extrabold text-purple-700 hover:text-purple-900 underline cursor-pointer"
+                  className="text-xs font-medium text-purple-700 hover:text-purple-900 underline cursor-pointer"
                 >
                   Change
                 </button>
@@ -707,20 +707,20 @@ export default function ServicesPage({ onOpenUploadModal }) {
               {/* Left Card */}
               <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
                 <div className="space-y-3">
-                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-medium text-slate-900">
                     Diagnostic services are not currently available at this PIN code.
                   </h2>
                   <button
                     type="button"
                     onClick={handleOpenNotifyModal}
-                    className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-extrabold shadow-xs cursor-pointer transition-colors"
+                    className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-medium shadow-xs cursor-pointer transition-colors"
                   >
                     Notify me when available
                   </button>
                 </div>
 
                 <div className="pt-3 border-t border-slate-100 space-y-2 text-xs">
-                  <div className="font-extrabold text-slate-800">Explore other available services:</div>
+                  <div className="font-medium text-slate-800">Explore other available services:</div>
 
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-600">
                     <span className="font-bold text-slate-800">Across India:</span>
@@ -750,7 +750,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
               {/* Right Card */}
               <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
-                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-medium text-slate-900">
                     We&apos;re not far away.
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -769,7 +769,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                         `Namaste Health Express! My PIN code is ${activePincode}. Could you please check if a special arrangement is possible for diagnostic sample collection at my location?`
                       )
                     }
-                    className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs inline-flex items-center gap-2 cursor-pointer transition-colors"
+                    className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium shadow-xs inline-flex items-center gap-2 cursor-pointer transition-colors"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Request Special Arrangement</span>
@@ -787,15 +787,15 @@ export default function ServicesPage({ onOpenUploadModal }) {
             {/* Mobile Filter Drawer Button */}
             <button
               onClick={() => setIsMobileFilterOpen(true)}
-              className="lg:hidden px-3 py-1.5 rounded-xl bg-purple-50 text-purple-900 border border-purple-200 font-extrabold flex items-center gap-1.5 cursor-pointer"
+              className="lg:hidden px-3 py-1.5 rounded-xl bg-purple-50 text-purple-900 border border-purple-200 font-medium flex items-center gap-1.5 cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-purple-700" />
               <span>Filters {hasActiveFilters ? '(Active)' : ''}</span>
             </button>
 
             <span className="font-bold text-slate-600">
-              Showing <strong className="text-slate-900 font-extrabold">{services.length}</strong> of{' '}
-              <strong className="text-purple-900 font-black">{totalMatches.toLocaleString()}</strong> services
+              Showing <strong className="text-slate-900 font-medium">{services.length}</strong> of{' '}
+              <strong className="text-purple-900 font-semibold">{totalMatches.toLocaleString()}</strong> services
             </span>
           </div>
 
@@ -827,7 +827,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                   className="bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold py-1.5 px-2.5 rounded-xl outline-none cursor-pointer focus:ring-2 focus:ring-purple-600 transition-colors"
                 >
                   <option value="" disabled hidden>Clear Filter</option>
-                  <option value="all" className="font-extrabold text-purple-900">All Filters</option>
+                  <option value="all" className="font-medium text-purple-900">All Filters</option>
                   {selectedCategory !== 'all' && <option value="category">Category</option>}
                   {selectedProvider !== 'all' && <option value="provider">Service Provider</option>}
                   {selectedLocation !== 'all' && <option value="location">Location</option>}
@@ -851,7 +851,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 
                 {/* Catalog Filters Header */}
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <span className="font-black text-slate-900 uppercase tracking-wider flex items-center gap-1.5 text-xs shrink-0">
+                  <span className="font-semibold text-slate-900 uppercase tracking-wider flex items-center gap-1.5 text-xs shrink-0">
                     <Filter className="w-3.5 h-3.5 text-purple-700" /> Catalog Filters
                   </span>
                 </div>
@@ -860,7 +860,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 <div className="space-y-2 border-b border-slate-100 pb-4">
                   <button
                     onClick={() => toggleSection('categories')}
-                    className="w-full flex items-center justify-between font-extrabold text-slate-900 text-xs cursor-pointer"
+                    className="w-full flex items-center justify-between font-medium text-slate-900 text-xs cursor-pointer"
                   >
                     <span>Category</span>
                     {openSections.categories ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
@@ -908,7 +908,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                   <div className="space-y-2 border-b border-slate-100 pb-4">
                     <button
                       onClick={() => toggleSection('provider')}
-                      className="w-full flex items-center justify-between font-extrabold text-slate-900 text-xs cursor-pointer"
+                      className="w-full flex items-center justify-between font-medium text-slate-900 text-xs cursor-pointer"
                     >
                       <span>Service Provider</span>
                       {openSections.provider ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
@@ -948,7 +948,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 <div className="space-y-2 border-b border-slate-100 pb-4">
                   <button
                     onClick={() => toggleSection('location')}
-                    className="w-full flex items-center justify-between font-extrabold text-slate-900 text-xs cursor-pointer"
+                    className="w-full flex items-center justify-between font-medium text-slate-900 text-xs cursor-pointer"
                   >
                     <span className="flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-purple-700" /> Location (City)
@@ -985,7 +985,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 <div className="space-y-2 border-b border-slate-100 pb-4">
                   <button
                     onClick={() => toggleSection('speciality')}
-                    className="w-full flex items-center justify-between font-extrabold text-slate-900 text-xs cursor-pointer"
+                    className="w-full flex items-center justify-between font-medium text-slate-900 text-xs cursor-pointer"
                   >
                     <span className="flex items-center gap-1">
                       <Stethoscope className="w-3 h-3 text-purple-700" /> Speciality
@@ -1015,7 +1015,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 <div className="space-y-2 border-b border-slate-100 pb-4">
                   <button
                     onClick={() => toggleSection('fulfillment')}
-                    className="w-full flex items-center justify-between font-extrabold text-slate-900 text-xs cursor-pointer"
+                    className="w-full flex items-center justify-between font-medium text-slate-900 text-xs cursor-pointer"
                   >
                     <span>Service Fulfillment</span>
                     {openSections.fulfillment ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
@@ -1043,7 +1043,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 <div className="space-y-2">
                   <button
                     onClick={() => toggleSection('price')}
-                    className="w-full flex items-center justify-between font-extrabold text-slate-900 text-xs cursor-pointer"
+                    className="w-full flex items-center justify-between font-medium text-slate-900 text-xs cursor-pointer"
                   >
                     <span>Price Range</span>
                     {openSections.price ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
@@ -1236,7 +1236,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                   <Search className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-extrabold text-slate-900">No matching services found</h3>
+                  <h3 className="text-base font-medium text-slate-900">No matching services found</h3>
                   <p className="text-xs text-slate-500 font-medium">
                     Try clearing filters or searching for another test, scan, or service.
                   </p>
@@ -1277,7 +1277,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                       <button
                         key={pageNum}
                         onClick={() => handlePageChange(pageNum)}
-                        className={`w-8 h-8 rounded-lg font-extrabold transition-all cursor-pointer ${
+                        className={`w-8 h-8 rounded-lg font-medium transition-all cursor-pointer ${
                           currentPage === pageNum
                             ? 'bg-purple-800 text-white shadow-2xs'
                             : 'border border-slate-200 hover:bg-purple-50 text-slate-700'
@@ -1311,7 +1311,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
           <div className="bg-white w-full max-w-xs h-full p-5 overflow-y-auto space-y-5 text-xs text-left shadow-2xl">
             
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <span className="font-black text-slate-900 text-sm flex items-center gap-2">
+              <span className="font-semibold text-slate-900 text-sm flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-purple-700" /> Filter Services
               </span>
               <button
@@ -1324,7 +1324,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
             {/* Mobile Categories */}
             <div className="space-y-2">
-              <span className="font-extrabold text-slate-900">Category</span>
+              <span className="font-medium text-slate-900">Category</span>
               <div className="space-y-1.5 pt-1">
                 <label className="flex items-center gap-2 font-medium text-slate-700">
                   <input
@@ -1356,7 +1356,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
             {/* Mobile Location */}
             <div className="space-y-2 border-t border-slate-100 pt-3">
-              <span className="font-extrabold text-slate-900">Location (City)</span>
+              <span className="font-medium text-slate-900">Location (City)</span>
               <div className="space-y-1.5 pt-1">
                 {LOCATIONS.map((loc) => (
                   <label key={loc.id} className="flex items-center gap-2 font-medium text-slate-700">
@@ -1374,7 +1374,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
             {/* Mobile Speciality */}
             <div className="space-y-2 border-t border-slate-100 pt-3">
-              <span className="font-extrabold text-slate-900">Speciality</span>
+              <span className="font-medium text-slate-900">Speciality</span>
               <div className="space-y-1.5 pt-1">
                 {SPECIALITIES.map((spec) => (
                   <label key={spec.id} className="flex items-center gap-2 font-medium text-slate-700">
@@ -1392,7 +1392,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
             {/* Mobile Fulfillment */}
             <div className="space-y-2 border-t border-slate-100 pt-3">
-              <span className="font-extrabold text-slate-900">Service Fulfillment</span>
+              <span className="font-medium text-slate-900">Service Fulfillment</span>
               <div className="space-y-1.5 pt-1">
                 {FULFILLMENT_OPTIONS.map((ful) => (
                   <label key={ful.id} className="flex items-center gap-2 font-medium text-slate-700">
@@ -1410,7 +1410,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
             {/* Mobile Price */}
             <div className="space-y-2 border-t border-slate-100 pt-3">
-              <span className="font-extrabold text-slate-900">Price Range</span>
+              <span className="font-medium text-slate-900">Price Range</span>
               <div className="space-y-1.5 pt-1">
                 {PRICE_RANGES.map((range) => (
                   <label key={range.id} className="flex items-center gap-2 font-medium text-slate-700">
@@ -1429,7 +1429,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
             {/* Mobile Service Provider */}
             {providers.length > 0 && (
               <div className="space-y-2 border-t border-slate-100 pt-3">
-                <span className="font-extrabold text-slate-900">Service Provider</span>
+                <span className="font-medium text-slate-900">Service Provider</span>
                 <div className="space-y-1.5 pt-1">
                   <label className="flex items-center gap-2 font-medium text-slate-700">
                     <input
@@ -1458,7 +1458,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
             <div className="pt-4 border-t border-slate-100 space-y-2">
               <button
                 onClick={() => setIsMobileFilterOpen(false)}
-                className="w-full py-3 bg-purple-700 text-white font-extrabold rounded-xl text-center cursor-pointer"
+                className="w-full py-3 bg-purple-700 text-white font-medium rounded-xl text-center cursor-pointer"
               >
                 Apply Filters ({totalMatches.toLocaleString()})
               </button>
@@ -1491,7 +1491,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
             </button>
 
             <div className="space-y-1 pr-6">
-              <h3 className="text-lg font-black text-slate-900">
+              <h3 className="text-lg font-semibold text-slate-900">
                 Want Health Express in your area?
               </h3>
               <p className="text-xs text-slate-600">
@@ -1501,7 +1501,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
 
             {notifySuccess ? (
               <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-2">
-                <div className="flex items-center gap-2 font-extrabold text-sm">
+                <div className="flex items-center gap-2 font-medium text-sm">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                   <span>Request Submitted!</span>
                 </div>
@@ -1543,7 +1543,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 <button
                   type="submit"
                   disabled={notifySubmitting}
-                  className="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm shadow-sm cursor-pointer disabled:opacity-60"
+                  className="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-medium text-sm shadow-sm cursor-pointer disabled:opacity-60"
                 >
                   {notifySubmitting ? 'Submitting...' : 'Submit Request'}
                 </button>

@@ -198,10 +198,10 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
           
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <span className="text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-200">
+              <span className="text-[10px] font-semibold uppercase tracking-widest px-2.5 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-200">
                 Small / On-Demand Home Health Needs
               </span>
-              <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-2">
+              <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight mt-2">
                 Need something done at home? Just ask.
               </h2>
             </div>
@@ -297,14 +297,14 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
         <div className="space-y-4">
           {/* Badge */}
           <div>
-            <span className="text-[10px] font-black uppercase tracking-widest text-purple-900 bg-purple-100 px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 border border-purple-200 shadow-xs">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-purple-900 bg-purple-100 px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 border border-purple-200 shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
               Simpler Care Coordination
             </span>
           </div>
 
           {/* Heading */}
-          <h2 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 tracking-tight leading-tight">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-900 tracking-tight leading-tight">
             Expert Home Nursing Care, <span className="text-purple-700">Right at Your Doorstep</span>
           </h2>
 
@@ -325,7 +325,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
           <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-2xs transition-all hover:border-purple-200">
             <span className="w-2 h-2 rounded-full bg-purple-600 mt-1.5 shrink-0 shadow-xs" />
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              <strong className="text-purple-900 font-extrabold">Health Express</strong> helps make the process simpler. Tell us about your care requirement, location, preferred duration and the type of support you need to coordinate suitable options.
+              <strong className="text-purple-900 font-medium">Health Express</strong> helps make the process simpler. Tell us about your care requirement, location, preferred duration and the type of support you need to coordinate suitable options.
             </p>
           </div>
 
@@ -359,7 +359,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
               Comprehensive Care Services
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 font-medium">
@@ -370,10 +370,10 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
           {/* Category 1: Nursing & Clinical Support */}
           <div className="space-y-6">
             <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-black text-sm">
+              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-semibold text-sm">
                 1
               </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+              <h3 className="text-lg sm:text-xl font-medium text-slate-900">
                 Nursing & Clinical Support
               </h3>
             </div>
@@ -414,10 +414,10 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
           {/* Category 2: Everyday & Family Care */}
           <div className="space-y-6 pt-4">
             <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-black text-sm">
+              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-semibold text-sm">
                 2
               </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+              <h3 className="text-lg sm:text-xl font-medium text-slate-900">
                 Everyday & Family Care
               </h3>
             </div>
@@ -469,10 +469,10 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
 
           <div className="space-y-6 pt-4">
             <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-black text-sm">
+              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-semibold text-sm">
                 3
               </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+              <h3 className="text-lg sm:text-xl font-medium text-slate-900">
                 Mother & Baby Care
               </h3>
             </div>
@@ -483,10 +483,10 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                   <JapaCaregiverIcon className="w-14 h-14" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded">
                     Postpartum & Newborn Support
                   </span>
-                  <h4 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                  <h4 className="text-xl sm:text-2xl font-semibold text-slate-900 mt-1">
                     Japa Caregivers for New Mothers & Newborns
                   </h4>
                 </div>
@@ -497,7 +497,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
               </p>
 
               <div className="bg-white p-4 rounded-2xl border border-purple-200/80 text-xs text-slate-600 font-semibold space-y-1">
-                <span className="font-extrabold text-purple-900 uppercase text-[10px] tracking-wider block">
+                <span className="font-medium text-purple-900 uppercase text-[10px] tracking-wider block">
                   Important Care Distinction:
                 </span>
                 <p>
@@ -542,7 +542,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
     
     {/* Section Header / Badge */}
     <div className="text-center sm:text-left">
-      <span className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full bg-purple-800/90 text-purple-200 border border-purple-700 shadow-inner">
+      <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full bg-purple-800/90 text-purple-200 border border-purple-700 shadow-inner">
         <span className="relative flex h-2 w-2">
           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
           <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-300"></span>
@@ -580,7 +580,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
               )}
             </div>
 
-            <h4 className="text-lg font-black text-white tracking-tight group-hover:text-purple-200 transition-colors duration-300 pt-1">
+            <h4 className="text-lg font-semibold text-white tracking-tight group-hover:text-purple-200 transition-colors duration-300 pt-1">
               {strip.title}
             </h4>
             <p className="text-sm text-purple-200/90 leading-relaxed font-medium">
@@ -614,11 +614,11 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
     
     {/* Section Header */}
     <div className="text-center max-w-2xl mx-auto space-y-2">
-      <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200/80 shadow-xs">
+      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200/80 shadow-xs">
         <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
         Simple 4-Step Process
       </span>
-      <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+      <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
         How Health Express <span className="text-purple-700">Works</span>
       </h2>
       <p className="text-xs sm:text-sm text-slate-600 font-medium">
@@ -640,10 +640,10 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
               className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-purple-950/80 via-purple-950/20 to-transparent flex flex-col justify-end p-6 text-left">
-              <span className="text-[10px] font-black uppercase tracking-wider text-purple-200 bg-purple-900/80 backdrop-blur-md px-3 py-1 rounded-full w-fit mb-2 border border-purple-700/50">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-200 bg-purple-900/80 backdrop-blur-md px-3 py-1 rounded-full w-fit mb-2 border border-purple-700/50">
                 Trusted Care 24/7
               </span>
-              <h3 className="text-lg font-black text-white tracking-tight">
+              <h3 className="text-lg font-semibold text-white tracking-tight">
                 Compassionate Care Right at Your Doorstep
               </h3>
             </div>
@@ -659,16 +659,16 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
             className="bg-white p-6 rounded-3xl border border-purple-100/80 hover:border-purple-300 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-[0_12px_30px_rgba(126,34,206,0.08)] transition-all duration-300 space-y-3 group transform hover:-translate-y-1 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
-              <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-900 to-purple-800 text-white flex items-center justify-center font-black text-sm shadow-md shadow-purple-900/20 group-hover:scale-110 transition-transform duration-300">
+              <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-900 to-purple-800 text-white flex items-center justify-center font-semibold text-sm shadow-md shadow-purple-900/20 group-hover:scale-110 transition-transform duration-300">
                 {step.step}
               </span>
-              <span className="text-[10px] font-black text-purple-700 uppercase tracking-widest bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
+              <span className="text-[10px] font-semibold text-purple-700 uppercase tracking-widest bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
                 Step 0{step.step}
               </span>
             </div>
             
             <div className="space-y-1.5">
-              <h3 className="text-base font-extrabold text-slate-900 group-hover:text-purple-900 transition-colors">
+              <h3 className="text-base font-medium text-slate-900 group-hover:text-purple-900 transition-colors">
                 {step.title}
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed font-medium">
@@ -694,7 +694,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
       {/* 8. CTA SECTION */}
       <section className="py-14 bg-gradient-to-b from-purple-900 to-slate-900 text-white text-center">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             Tell Us What Your Family Needs
           </h2>
 
@@ -705,7 +705,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             <button
               onClick={() => handleWhatsAppAction()}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer touch-target active:scale-95"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer touch-target active:scale-95"
             >
               <MessageSquare className="w-4.5 h-4.5 text-white" />
               <span>Get Care at Home</span>
@@ -713,7 +713,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
 
             <button
               onClick={() => handleWhatsAppAction("Hi HealthExpress, I want to inquire about home nursing in Bengaluru.")}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-purple-900 font-extrabold text-sm flex items-center justify-center gap-2 shadow-md hover:bg-purple-50 transition-all cursor-pointer"
+              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-purple-900 font-medium text-sm flex items-center justify-center gap-2 shadow-md hover:bg-purple-50 transition-all cursor-pointer"
             >
               <span>WhatsApp Health Express</span>
             </button>
@@ -735,11 +735,11 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
     
     {/* Top Heading & Description */}
     <div className="text-center max-w-3xl mx-auto space-y-3">
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200/80 shadow-xs">
+      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200/80 shadow-xs">
         <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
         Got Questions?
       </span>
-      <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+      <h2 className="text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
         Frequently Asked <span className="text-purple-700">Questions</span>
       </h2>
       <p className="text-sm text-slate-600 font-medium leading-relaxed">
@@ -763,7 +763,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
             >
               <button
                 onClick={() => toggleFaq(idx)}
-                className="w-full p-5 flex items-center justify-between text-left text-xs sm:text-sm font-extrabold text-slate-900 hover:text-purple-900 cursor-pointer gap-4"
+                className="w-full p-5 flex items-center justify-between text-left text-xs sm:text-sm font-medium text-slate-900 hover:text-purple-900 cursor-pointer gap-4"
               >
                 <span className="leading-snug">{faq.q}</span>
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300 ${isOpen ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'}`}>
@@ -795,7 +795,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
             >
               <button
                 onClick={() => toggleFaq(idx)}
-                className="w-full p-5 flex items-center justify-between text-left text-xs sm:text-sm font-extrabold text-slate-900 hover:text-purple-900 cursor-pointer gap-4"
+                className="w-full p-5 flex items-center justify-between text-left text-xs sm:text-sm font-medium text-slate-900 hover:text-purple-900 cursor-pointer gap-4"
               >
                 <span className="leading-snug">{faq.q}</span>
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300 ${isOpen ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'}`}>
@@ -828,7 +828,7 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
       <section className="py-10 bg-white">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-3 text-left">
-            <div className="flex items-center gap-2 text-purple-900 font-extrabold text-xs">
+            <div className="flex items-center gap-2 text-purple-900 font-medium text-xs">
               <ShieldAlert className="w-4 h-4 text-purple-700 shrink-0" />
               <span>Trust & Safety Disclaimer</span>
             </div>
