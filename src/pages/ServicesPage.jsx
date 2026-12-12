@@ -278,7 +278,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
       speciality: selectedSpeciality,
       sortBy,
       page: currentPage,
-      pageSize: 25
+      pageSize: 30
     }).then(res => {
       if (isMounted) {
         setCatalogData(res);
