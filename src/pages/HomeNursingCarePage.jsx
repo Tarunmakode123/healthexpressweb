@@ -1,10 +1,10 @@
-import React, { useState, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Heart, ShieldCheck, Clock, MapPin, CheckCircle2, ChevronDown, ChevronUp, 
   MessageSquare, Stethoscope, Baby, Users, Home, Activity, Sparkles, 
   ArrowRight, ChevronLeft, ChevronRight, HelpCircle, UserCheck, ShieldAlert,
-  Droplet, Syringe, Pill, TestTube, Search, Upload
+  Droplet, Syringe, Pill, TestTube
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import {
@@ -141,10 +141,9 @@ const FAQS = [
   }
 ];
 
-export default function HomeNursingCarePage({ onOpenUploadModal }) {
-  const navigate = useNavigate();
-  const [nursingSearch, setNursingSearch] = useState('');
+export default function HomeNursingCarePage() {
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const [isCarouselPaused, setIsCarouselPaused] = useState(false);
   const carouselRef = useRef(null);
 
   const handleWhatsAppAction = (customText) => {
@@ -163,62 +162,30 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
     }
   };
 
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el || isCarouselPaused) return undefined;
+
+    let animId;
+    const step = () => {
+      if (el) {
+        el.scrollLeft += 0.8;
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth > 0 && el.scrollLeft >= halfWidth) {
+          el.scrollLeft -= halfWidth;
+        }
+      }
+      animId = window.requestAnimationFrame(step);
+    };
+
+    animId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(animId);
+  }, [isCarouselPaused]);
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans text-left">
-      
-      {/* 1. COMPACT PROMINENT SEARCH + UPLOAD PRESCRIPTION BAR */}
-      <div className="bg-purple-50/60 border-b border-purple-200/70 py-3.5">
-        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-col lg:flex-row lg:items-center gap-3">
-          <h1 className="text-lg sm:text-xl font-semibold text-slate-900 tracking-tight shrink-0">
-            Home Care &amp; Nursing
-          </h1>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const q = nursingSearch.trim();
-                navigate(q ? `/services?category=home-nursing&search=${encodeURIComponent(q)}` : '/services?category=home-nursing');
-              }}
-              className="relative flex items-center flex-1 bg-white border-2 border-purple-300 hover:border-purple-500 focus-within:border-purple-700 focus-within:ring-2 focus-within:ring-purple-200 transition-all shadow-xs"
-            >
-              <Search className="w-4 h-4 text-purple-700 ml-3 shrink-0" />
-              <input
-                type="text"
-                value={nursingSearch}
-                onChange={(e) => setNursingSearch(e.target.value)}
-                placeholder="Search home nursing, eldercare & physiotherapy..."
-                className="w-full py-2.5 pl-2.5 pr-3 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
-              >
-                <span>Search</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </form>
-
-            <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1 shrink-0">
-              OR
-            </span>
-
-            <button
-              type="button"
-              onClick={onOpenUploadModal}
-              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs sm:text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shrink-0"
-            >
-              <Upload className="w-4 h-4 text-emerald-100" />
-              <span>Upload Prescription</span>
-              <span className="text-[10px] font-semibold bg-white/20 px-1.5 py-0.5 uppercase tracking-wide">
-                Have a Rx?
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2. SLIDING CAROUSEL DIRECTLY BELOW HERO */}
+      {/* 1. AUTO-RUNNING ON-DEMAND HOME NURSING STRIP */}
       
       
       
@@ -255,17 +222,21 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
             </div>
           </div>
 
-          {/* Sliding Cards */}
+          {/* Auto-Running Sliding Cards */}
           <div
             ref={carouselRef}
-            className="flex items-stretch gap-4 overflow-x-auto no-scrollbar scroll-smooth pb-2 pt-1"
+            onMouseEnter={() => setIsCarouselPaused(true)}
+            onMouseLeave={() => setIsCarouselPaused(false)}
+            onTouchStart={() => setIsCarouselPaused(true)}
+            onTouchEnd={() => setIsCarouselPaused(false)}
+            className="flex items-stretch gap-4 overflow-x-auto no-scrollbar pb-2 pt-1"
           >
-            {ON_DEMAND_SERVICES.map((item) => {
+            {[...ON_DEMAND_SERVICES, ...ON_DEMAND_SERVICES].map((item, dupIdx) => {
               const IconComp = item.icon || Activity;
               return (
                 <div
-                  key={item.id}
-                  className="min-w-[240px] max-w-[260px] bg-slate-50 rounded-2xl p-4 border border-slate-200/90 hover:border-purple-300 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
+                  key={`${item.id}-${dupIdx}`}
+                  className="min-w-[240px] max-w-[260px] shrink-0 bg-slate-50 rounded-2xl p-4 border border-slate-200/90 hover:border-purple-300 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between group"
                 >
                   <div className="space-y-3">
                     <div className="w-11 h-11 rounded-xl p-0.5 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
