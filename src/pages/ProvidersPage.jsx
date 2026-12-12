@@ -130,99 +130,109 @@ export default function ProvidersPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/50 pb-20 relative overflow-hidden text-left">
-      
-      {/* Background ECG Heartbeat Accent */}
-      <div className="absolute top-20 left-0 right-0 h-48 opacity-10 pointer-events-none -z-10 flex items-center justify-center">
-        <svg viewBox="0 0 1200 120" className="w-full h-full text-purple-600 fill-none stroke-current stroke-[2] stroke-linecap-round">
-          <path d="M0,60 L250,60 L280,30 L300,90 L320,10 L340,110 L360,60 L390,60 L420,60 L1200,60" className="animate-ecg" />
-        </svg>
-      </div>
 
-      {/* Decorative Orbs */}
-      <div className="absolute top-0 right-1/4 w-96 h-96 bg-purple-200/40 rounded-full blur-3xl pointer-events-none -z-10 animate-pulse-glow" />
-      <div className="absolute bottom-10 left-10 w-80 h-80 bg-indigo-200/30 rounded-full blur-2xl pointer-events-none -z-10" />
+      {/* Compact Left-Aligned Page Header */}
+      <section className="bg-gradient-to-b from-purple-50/70 via-white to-slate-50/70 border-b border-slate-200/80 pt-5 pb-6">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div className="space-y-2 max-w-3xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-purple-200 text-xs font-semibold text-slate-800">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+              </span>
+              <span className="text-purple-900 uppercase tracking-wider text-[11px] font-bold">B2B Healthcare Network</span>
+              <span className="text-slate-300">|</span>
+              <span className="text-emerald-700 font-semibold">Partner Onboarding Active</span>
+            </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-12 relative z-10">
-        
-        {/* Animated Hero Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-purple-200 text-xs font-extrabold text-slate-800 shadow-2xs backdrop-blur-md">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="text-purple-900 uppercase tracking-wider text-[11px] font-extrabold">B2B HEALTHCARE NETWORK</span>
-            <span className="text-slate-300">|</span>
-            <span className="text-emerald-700 font-bold">Partner Onboarding Active</span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
+              Scale Your Healthcare Reach, <span className="text-purple-700">Powered by Health Express.</span>
+            </h1>
+
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Join Bengaluru’s fastest-growing connected healthcare network. We connect verified diagnostic labs, imaging centers, home nursing agencies, pharmacies, and specialty clinics with patients seamlessly.
+            </p>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            Scale Your Healthcare Reach,<br />
-            <span className="gradient-text-purple">Powered by Health Express.</span>
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            Join Bengaluru’s fastest-growing connected healthcare network. We connect verified diagnostic labs, imaging centers, home nursing agencies, pharmacies, and specialty clinics with patients seamlessly.
-          </p>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href="#partner-application-form"
+              className="px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors"
+            >
+              <span>Apply as Partner</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
+            <button
+              type="button"
+              onClick={() => openWhatsApp(DEFAULT_MESSAGES.provider)}
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>WhatsApp Partner Desk</span>
+            </button>
+          </div>
         </div>
+      </section>
+
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8 relative z-10">
 
         {/* Live Partner Telemetry Metrics Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
-          <div className="glass-card p-5 rounded-3xl border border-purple-200/80 shadow-sm space-y-2 text-center flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-2xl bg-purple-100 flex items-center justify-center">
-              <DispatchClockIcon className="w-6 h-6" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="bg-white p-4 border border-slate-200 hover:border-purple-300 hover:shadow-sm transition-all flex items-center gap-3.5">
+            <div className="w-10 h-10 bg-purple-50 border border-purple-100 flex items-center justify-center shrink-0">
+              <DispatchClockIcon className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-2xl font-black text-purple-900">30 Mins</div>
-              <div className="text-[11px] font-extrabold text-slate-500 uppercase">Avg Phlebotomist Dispatch</div>
+              <div className="text-xl font-bold text-purple-900 leading-tight">30 Mins</div>
+              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Avg Phlebotomist Dispatch</div>
             </div>
           </div>
 
-          <div className="glass-card p-5 rounded-3xl border border-purple-200/80 shadow-sm space-y-2 text-center flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-100 flex items-center justify-center">
-              <ColdChainTempIcon className="w-6 h-6" />
+          <div className="bg-white p-4 border border-slate-200 hover:border-purple-300 hover:shadow-sm transition-all flex items-center gap-3.5">
+            <div className="w-10 h-10 bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
+              <ColdChainTempIcon className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-2xl font-black text-emerald-700">100%</div>
-              <div className="text-[11px] font-extrabold text-slate-500 uppercase">Cold-Chain Temperature Log</div>
+              <div className="text-xl font-bold text-emerald-700 leading-tight">100%</div>
+              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Cold-Chain Temperature Log</div>
             </div>
           </div>
 
-          <div className="glass-card p-5 rounded-3xl border border-purple-200/80 shadow-sm space-y-2 text-center flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-2xl bg-amber-100 flex items-center justify-center">
-              <ZeroFeeIcon className="w-6 h-6" />
+          <div className="bg-white p-4 border border-slate-200 hover:border-purple-300 hover:shadow-sm transition-all flex items-center gap-3.5">
+            <div className="w-10 h-10 bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
+              <ZeroFeeIcon className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-2xl font-black text-purple-900">0%</div>
-              <div className="text-[11px] font-extrabold text-slate-500 uppercase">Partner Setup Fee</div>
+              <div className="text-xl font-bold text-purple-900 leading-tight">0%</div>
+              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Partner Setup Fee</div>
             </div>
           </div>
 
-          <div className="glass-card p-5 rounded-3xl border border-purple-200/80 shadow-sm space-y-2 text-center flex flex-col items-center justify-center">
-            <div className="w-10 h-10 rounded-2xl bg-sky-100 flex items-center justify-center">
-              <Desk247Icon className="w-6 h-6" />
+          <div className="bg-white p-4 border border-slate-200 hover:border-purple-300 hover:shadow-sm transition-all flex items-center gap-3.5">
+            <div className="w-10 h-10 bg-sky-50 border border-sky-100 flex items-center justify-center shrink-0">
+              <Desk247Icon className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-2xl font-black text-emerald-700">24/7</div>
-              <div className="text-[11px] font-extrabold text-slate-500 uppercase">Dedicated Care Desk</div>
+              <div className="text-xl font-bold text-emerald-700 leading-tight">24/7</div>
+              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Dedicated Care Desk</div>
             </div>
           </div>
         </div>
 
         {/* Interactive Provider Type Switcher */}
-        <div className="max-w-5xl mx-auto glass-card p-6 md:p-8 rounded-3xl border border-purple-200 shadow-xl space-y-6">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-purple-100 pb-4">
+        <div className="bg-white p-6 md:p-7 border border-slate-200 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
-              <h3 className="text-xl font-extrabold text-slate-900 flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-purple-700" />
+              <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-700" />
                 <span>Tailored Partner Integration</span>
-              </h3>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
                 Select your facility category to preview specific logistics & digital benefits
               </p>
             </div>
             
-            <span className="px-3.5 py-1 rounded-full bg-purple-100 text-purple-900 text-[11px] font-black uppercase">
+            <span className="px-3 py-1 bg-purple-50 border border-purple-200 text-purple-900 text-[11px] font-semibold uppercase tracking-wide">
               Select Facility Category Below
             </span>
           </div>
@@ -239,29 +249,29 @@ export default function ProvidersPage() {
                     setActiveProviderType(pt.id);
                     setFormData(prev => ({ ...prev, providerType: pt.id }));
                   }}
-                  className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2.5 ${
+                  className={`p-3 border text-left transition-all cursor-pointer flex flex-col justify-between space-y-2.5 ${
                     isSelected
-                      ? 'bg-purple-900 text-white border-purple-800 shadow-md scale-105'
-                      : 'bg-white hover:bg-purple-50 text-slate-900 border-purple-100'
+                      ? 'bg-purple-900 text-white border-purple-900 shadow-sm'
+                      : 'bg-slate-50/70 hover:bg-purple-50 text-slate-900 border-slate-200'
                   }`}
                 >
                   <IconComp className="w-6 h-6" isSelected={isSelected} />
-                  <div className="text-[11px] font-extrabold leading-tight">{pt.id}</div>
+                  <div className="text-[11px] font-semibold leading-tight">{pt.id}</div>
                 </button>
               );
             })}
           </div>
 
           {/* Active Provider Benefit Box */}
-          <div className="p-6 rounded-2xl bg-white border border-purple-200 shadow-sm space-y-4">
+          <div className="p-5 bg-slate-50/60 border border-slate-200 space-y-3.5">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-              <h4 className="text-lg font-extrabold text-slate-900">{currentProviderInfo.title}</h4>
-              <span className="text-[10px] font-black uppercase px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              <h3 className="text-base font-bold text-slate-900">{currentProviderInfo.title}</h3>
+              <span className="text-[11px] font-semibold uppercase px-3 py-1 bg-emerald-50 border border-emerald-200 text-emerald-800">
                 {currentProviderInfo.highlight}
               </span>
             </div>
 
-            <ul className="space-y-2.5 text-xs text-slate-700 font-semibold">
+            <ul className="space-y-2 text-xs text-slate-700 font-medium">
               {currentProviderInfo.benefits.map((b, i) => (
                 <li key={i} className="flex items-start gap-2.5">
                   <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
@@ -273,13 +283,13 @@ export default function ProvidersPage() {
         </div>
 
         {/* Interactive Partner Capacity Calculator */}
-        <div className="max-w-5xl mx-auto glass-card p-6 md:p-8 rounded-3xl border border-purple-200 shadow-lg space-y-6">
-          <div className="flex items-center justify-between border-b border-purple-100 pb-3">
-            <h3 className="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-emerald-600" />
+        <div className="bg-white p-6 md:p-7 border border-slate-200 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-emerald-600" />
               <span>Partner Capacity Estimator</span>
-            </h3>
-            <span className="text-xs text-slate-500 font-bold">Select Daily Processing Volume:</span>
+            </h2>
+            <span className="text-xs text-slate-500 font-medium">Select Daily Processing Volume:</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -287,10 +297,10 @@ export default function ProvidersPage() {
               <button
                 key={cap}
                 onClick={() => setDailyCapacity(cap)}
-                className={`py-3 px-4 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+                className={`py-3 px-4 text-xs font-semibold transition-all cursor-pointer border ${
                   dailyCapacity === cap
-                    ? 'bg-purple-700 text-white shadow-md scale-105'
-                    : 'bg-white hover:bg-purple-50 text-slate-700 border border-purple-100'
+                    ? 'bg-purple-700 text-white border-purple-700 shadow-sm'
+                    : 'bg-slate-50/70 hover:bg-purple-50 text-slate-700 border-slate-200'
                 }`}
               >
                 {cap} Samples/Day
@@ -298,14 +308,14 @@ export default function ProvidersPage() {
             ))}
           </div>
 
-          <div className="p-4 rounded-2xl bg-purple-50/80 border border-purple-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold text-slate-800">
+          <div className="p-4 bg-purple-50/70 border border-purple-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-800">
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-purple-700 fill-purple-700" />
-              <span>Estimated Logistics SLA: <strong className="text-purple-900 font-extrabold">30-Min Pickup Guarantee with Dedicated Phlebotomy Team</strong></span>
+              <Zap className="w-4 h-4 text-purple-700 fill-purple-700 shrink-0" />
+              <span>Estimated Logistics SLA: <strong className="text-purple-900 font-bold">30-Min Pickup Guarantee with Dedicated Phlebotomy Team</strong></span>
             </div>
             <button
               onClick={() => openWhatsApp(`Hello Health Express, I am interested in partnering as a ${activeProviderType} with daily processing capacity of ${dailyCapacity} samples/scans.`)}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[11px] shrink-0 transition-all cursor-pointer"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shrink-0 transition-colors cursor-pointer"
             >
               Request Custom Partner SLA
             </button>
@@ -313,33 +323,33 @@ export default function ProvidersPage() {
         </div>
 
         {/* Benefits Bento Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           
-          <div className="bento-card p-7 rounded-3xl border border-purple-200 shadow-sm space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center shadow-xs">
-              <ZeroCacIcon className="w-8 h-8" />
+          <div className="bg-white p-6 border border-slate-200 hover:border-purple-300 hover:shadow-sm transition-all space-y-3">
+            <div className="w-11 h-11 bg-emerald-50 border border-emerald-200/80 flex items-center justify-center">
+              <ZeroCacIcon className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-extrabold text-slate-900 leading-snug">Zero Customer Acquisition Cost</h3>
+            <h3 className="text-base font-bold text-slate-900 leading-snug">Zero Customer Acquisition Cost</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Health Express drives patient volume directly to your lab, nursing unit, or pharmacy without expensive marketing expenditure.
             </p>
           </div>
 
-          <div className="bento-card p-7 rounded-3xl border border-purple-200 shadow-sm space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200/80 flex items-center justify-center shadow-xs">
-              <CareManagerPartnerIcon className="w-8 h-8" />
+          <div className="bg-white p-6 border border-slate-200 hover:border-purple-300 hover:shadow-sm transition-all space-y-3">
+            <div className="w-11 h-11 bg-purple-50 border border-purple-200/80 flex items-center justify-center">
+              <CareManagerPartnerIcon className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-extrabold text-slate-900 leading-snug">Seamless Care Manager Desk</h3>
+            <h3 className="text-base font-bold text-slate-900 leading-snug">Seamless Care Manager Desk</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Our care coordinators validate prescriptions, handle patient queries, and ensure smooth post-report delivery.
             </p>
           </div>
 
-          <div className="bento-card p-7 rounded-3xl border border-purple-200 shadow-sm space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-200/80 flex items-center justify-center shadow-xs">
-              <PartnerTrustBadgeIcon className="w-8 h-8" />
+          <div className="bg-white p-6 border border-slate-200 hover:border-purple-300 hover:shadow-sm transition-all space-y-3">
+            <div className="w-11 h-11 bg-sky-50 border border-sky-200/80 flex items-center justify-center">
+              <PartnerTrustBadgeIcon className="w-7 h-7" />
             </div>
-            <h3 className="text-lg font-extrabold text-slate-900 leading-snug">Verified Partner Trust Badge</h3>
+            <h3 className="text-base font-bold text-slate-900 leading-snug">Verified Partner Trust Badge</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Showcase your NABL, ISO, or ICMR accreditation to build trust among patients across Bengaluru.
             </p>
@@ -348,24 +358,24 @@ export default function ProvidersPage() {
         </div>
 
         {/* Provider Contact Form Section */}
-        <div className="max-w-5xl mx-auto glass-card p-8 sm:p-10 rounded-3xl border border-purple-200 shadow-2xl space-y-6">
+        <div id="partner-application-form" className="bg-white p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
           
-          <div className="flex items-center gap-4 border-b border-purple-100 pb-5">
-            <div className="w-14 h-14 rounded-2xl bg-purple-700 text-white flex items-center justify-center shadow-md">
-              <Building2 className="w-7 h-7" />
+          <div className="flex items-center gap-4 border-b border-slate-100 pb-4">
+            <div className="w-12 h-12 bg-purple-700 text-white flex items-center justify-center shrink-0">
+              <Building2 className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-2xl font-extrabold text-slate-900">Provider Partnership Application</h3>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Direct submission to <strong className="text-purple-900 font-bold">hello@healthexpress.care</strong> & Provider Relations Desk
+              <h2 className="text-xl font-bold text-slate-900">Provider Partnership Application</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Direct submission to <strong className="text-purple-900 font-semibold">hello@healthexpress.care</strong> & Provider Relations Desk
               </p>
             </div>
           </div>
 
           {submitted ? (
-            <div className="bg-emerald-50 border border-emerald-300 rounded-3xl p-8 text-center space-y-4 animate-fadeIn">
-              <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-              <h4 className="text-xl font-extrabold text-slate-900">Partner Application Submitted!</h4>
+            <div className="bg-emerald-50 border border-emerald-300 p-8 text-center space-y-3 animate-fadeIn">
+              <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+              <h3 className="text-lg font-bold text-slate-900">Partner Application Submitted!</h3>
               <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
                 Thank you for your interest in joining the Health Express partner network. Our Provider Relations manager will review your details and contact you within 24 hours.
               </p>
@@ -375,63 +385,63 @@ export default function ProvidersPage() {
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-800 mb-1">Provider / Facility Name *</label>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">Provider / Facility Name *</label>
                   <input
                     type="text"
                     required
                     value={formData.providerName}
                     onChange={(e) => setFormData({ ...formData, providerName: e.target.value })}
                     placeholder="e.g., Apex Diagnostics Center"
-                    className="w-full px-4 py-3 rounded-2xl border border-purple-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white shadow-2xs"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-800 mb-1">Contact Person Name *</label>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">Contact Person Name *</label>
                   <input
                     type="text"
                     required
                     value={formData.contactPerson}
                     onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
                     placeholder="e.g., Dr. Rajesh Kumar (Lab Director)"
-                    className="w-full px-4 py-3 rounded-2xl border border-purple-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white shadow-2xs"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 bg-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-800 mb-1">Official Email Address *</label>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">Official Email Address *</label>
                   <input
                     type="email"
                     required
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="hello@facility.com"
-                    className="w-full px-4 py-3 rounded-2xl border border-purple-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white shadow-2xs"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-800 mb-1">Phone / WhatsApp Number *</label>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">Phone / WhatsApp Number *</label>
                   <input
                     type="tel"
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder="+91 98765 43210"
-                    className="w-full px-4 py-3 rounded-2xl border border-purple-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white shadow-2xs"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 bg-white"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-800 mb-1">Facility Category *</label>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">Facility Category *</label>
                   <select
                     value={formData.providerType}
                     onChange={(e) => setFormData({ ...formData, providerType: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl border border-purple-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white shadow-2xs cursor-pointer"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 bg-white cursor-pointer"
                   >
                     <option value="Diagnostic Lab">Diagnostic Laboratory</option>
                     <option value="Imaging Center">Imaging & Radiology Center</option>
@@ -445,11 +455,11 @@ export default function ProvidersPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-800 mb-1">Facility Accreditation</label>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">Facility Accreditation</label>
                   <select
                     value={formData.accreditation}
                     onChange={(e) => setFormData({ ...formData, accreditation: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl border border-purple-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white shadow-2xs cursor-pointer"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 bg-white cursor-pointer"
                   >
                     <option value="NABL Accredited">NABL Accredited</option>
                     <option value="ISO Certified">ISO 15189 Certified</option>
@@ -460,7 +470,7 @@ export default function ProvidersPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-extrabold text-slate-800 mb-1">Operational City *</label>
+                  <label className="block text-xs font-semibold text-slate-800 mb-1">Operational City *</label>
                   <CitySearchSelect
                     value={formData.city}
                     onChange={(selectedCity) => setFormData({ ...formData, city: selectedCity })}
@@ -470,21 +480,21 @@ export default function ProvidersPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-slate-800 mb-1">Message / Facility Overview</label>
+                <label className="block text-xs font-semibold text-slate-800 mb-1">Message / Facility Overview</label>
                 <textarea
                   rows="4"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="Tell us about your diagnostic equipment, daily sample capacity, and partnership goals..."
-                  className="w-full px-4 py-3 rounded-2xl border border-purple-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-purple-600 bg-white shadow-2xs"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-purple-600 focus:border-purple-600 bg-white"
                 ></textarea>
               </div>
 
-              <div className="pt-3 flex flex-col sm:flex-row items-center gap-4">
+              <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
                 
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-purple-700/25 transition-all hover:scale-102 active:scale-98 cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-3 bg-purple-700 hover:bg-purple-800 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Send className="w-4 h-4 text-purple-200" />
                   <span>Submit Partner Application</span>
@@ -493,7 +503,7 @@ export default function ProvidersPage() {
                 <button
                   type="button"
                   onClick={() => openWhatsApp(DEFAULT_MESSAGES.provider)}
-                  className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-extrabold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <MessageSquare className="w-4 h-4 text-emerald-600 fill-emerald-600/20" />
                   <span>Connect with Provider Desk on WhatsApp</span>
