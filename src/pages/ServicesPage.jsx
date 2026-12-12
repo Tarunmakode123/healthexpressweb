@@ -1116,7 +1116,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                     <div
                       key={service.id || service.slug}
                       onClick={() => navigate(`/services/${service.slug}`)}
-                      className="bg-white rounded-xl border border-slate-200/90 hover:border-purple-300 hover:shadow-sm p-3 sm:p-3.5 transition-all duration-150 flex flex-col justify-between text-left group h-full cursor-pointer"
+                      className="bg-white rounded-xl border border-slate-200/90 hover:border-purple-500 hover:bg-purple-50/25 hover:shadow-md hover:shadow-purple-900/10 hover:-translate-y-0.5 p-3 sm:p-3.5 transition-all duration-150 flex flex-col justify-between text-left group h-full cursor-pointer"
                     >
                       <div className="space-y-1.5">
                         {/* 1. Category label + icon (ONLY under All Services) */}

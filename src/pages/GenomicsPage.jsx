@@ -452,7 +452,7 @@ export default function GenomicsPage() {
                   <div
                     key={service.id || service.slug}
                     onClick={() => navigate(`/services/${service.slug}`)}
-                    className="bg-white rounded-2xl border border-slate-200/90 hover:border-purple-400 hover:shadow-md p-5 transition-all flex flex-col justify-between cursor-pointer group"
+                    className="bg-white rounded-2xl border border-slate-200/90 hover:border-purple-500 hover:bg-purple-50/25 hover:shadow-md hover:shadow-purple-900/10 hover:-translate-y-0.5 p-5 transition-all duration-150 flex flex-col justify-between cursor-pointer group"
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
