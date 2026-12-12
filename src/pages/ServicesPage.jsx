@@ -278,7 +278,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
       speciality: selectedSpeciality,
       sortBy,
       page: currentPage,
-      pageSize: 24
+      pageSize: 25
     }).then(res => {
       if (isMounted) {
         setCatalogData(res);
@@ -646,8 +646,8 @@ export default function ServicesPage({ onOpenUploadModal }) {
         </div>
       </div>
 
-      {/* 2. MAIN MARKETPLACE CONTENT AREA */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      {/* 2. MAIN MARKETPLACE CONTENT AREA (Full-width Amazon-style density) */}
+      <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 pt-4">
 
         {/* PIN CODE SERVICEABILITY BANNER (When a PIN code is entered & unavailable) */}
         {activePincode && pincodeStatus.checked && !pincodeStatus.isServiceable && (
@@ -841,13 +841,13 @@ export default function ServicesPage({ onOpenUploadModal }) {
           </div>
         </div>
 
-        {/* PARALLEL DUAL-COLUMN LAYOUT WITH STICKY BOTTOM BOUNDARY */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* PARALLEL DUAL-COLUMN LAYOUT (Compact Left Rail + 5-Column Amazon Grid) */}
+        <div className="flex flex-col lg:flex-row gap-4 items-start">
           
           {/* 3. LEFT FILTER SIDEBAR (DESKTOP) */}
-          <aside className="hidden lg:block lg:col-span-3">
-            <div className="sticky bottom-6 space-y-4">
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs p-4 space-y-5 text-xs">
+          <aside className="hidden lg:block w-[230px] shrink-0">
+            <div className="sticky top-20 space-y-3">
+              <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-3.5 space-y-4 text-xs">
                 
                 {/* Catalog Filters Header */}
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1071,24 +1071,24 @@ export default function ServicesPage({ onOpenUploadModal }) {
             </div>
           </aside>
 
-          {/* 4. RIGHT SERVICE RESULTS CATALOG (AT LEAST 3 CARDS IN A ROW ON DESKTOP) */}
-          <main className="col-span-1 lg:col-span-9 space-y-6">
+          {/* 4. RIGHT SERVICE RESULTS CATALOG (5 CARDS PER ROW ON DESKTOP) */}
+          <main className="flex-1 min-w-0 w-full space-y-4">
             
             {isLoading ? (
               /* SKELETON LOADING GRID */
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[1, 2, 3, 4, 5, 6].map(i => (
-                  <div key={i} className="bg-white rounded-2xl p-4 border border-slate-200 animate-pulse space-y-3 h-52">
-                    <div className="h-4 bg-slate-200 rounded w-1/3" />
-                    <div className="h-5 bg-slate-200 rounded w-3/4" />
-                    <div className="h-8 bg-slate-100 rounded w-full" />
-                    <div className="h-6 bg-slate-200 rounded w-1/2 mt-auto" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5">
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => (
+                  <div key={i} className="bg-white rounded-xl p-3 border border-slate-200 animate-pulse space-y-2.5 h-48">
+                    <div className="h-3.5 bg-slate-200 rounded w-1/3" />
+                    <div className="h-4 bg-slate-200 rounded w-3/4" />
+                    <div className="h-7 bg-slate-100 rounded w-full" />
+                    <div className="h-5 bg-slate-200 rounded w-1/2 mt-auto" />
                   </div>
                 ))}
               </div>
             ) : services.length > 0 ? (
-              /* SLEEK COMPACT MARKETPLACE CARDS (3 PER ROW ON DESKTOP) */
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+              /* SLEEK COMPACT AMAZON-STYLE MARKETPLACE CARDS (5 PER ROW ON DESKTOP) */
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 items-stretch">
                 {services.map((service) => {
                   const IconComp = categoryIconMap[service.category_id] || FlaskConical;
                   const isHomeNursing = service.service_type === 'home_nursing' || service.category_id === 'home-nursing' || service.subcategory === 'Home Nursing' || service.category_name === 'Home Nursing';
@@ -1116,58 +1116,58 @@ export default function ServicesPage({ onOpenUploadModal }) {
                     <div
                       key={service.id || service.slug}
                       onClick={() => navigate(`/services/${service.slug}`)}
-                      className="bg-white rounded-2xl border border-slate-200/80 hover:border-purple-300 hover:shadow-md p-4 sm:p-5 transition-all duration-200 flex flex-col justify-between text-left group shadow-2xs h-full cursor-pointer"
+                      className="bg-white rounded-xl border border-slate-200/90 hover:border-purple-300 hover:shadow-sm p-3 sm:p-3.5 transition-all duration-150 flex flex-col justify-between text-left group h-full cursor-pointer"
                     >
-                      <div className="space-y-2.5">
+                      <div className="space-y-1.5">
                         {/* 1. Category label + icon (ONLY under All Services) */}
                         {showCategoryPill && (
                           <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-900 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-100 inline-flex items-center gap-1 w-fit">
-                              <IconComp className="w-3 h-3 text-purple-700 shrink-0" />
+                            <span className="text-[9.5px] font-medium uppercase tracking-wider text-purple-800 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-100 inline-flex items-center gap-1 w-fit">
+                              <IconComp className="w-2.5 h-2.5 text-purple-700 shrink-0" />
                               <span>{displayCategoryName}</span>
                             </span>
                           </div>
                         )}
 
-                        {/* 2. Service / Test Name (2-3 lines, sleek Amazon-style typography, no square icon) */}
+                        {/* 2. Service / Test Name (sleek Amazon-style typography) */}
                         <Link
                           to={`/services/${service.slug}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-[15px] font-semibold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-3 leading-snug block"
+                          className="text-[13.5px] font-medium text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug block"
                           title={service.name}
                         >
                           {service.name}
                         </Link>
 
-                        {/* 3. Concise 1-line description ending with ... */}
-                        <p className="text-xs font-normal text-slate-500 leading-relaxed line-clamp-2">
+                        {/* 3. Concise 2-line description */}
+                        <p className="text-[11.5px] font-normal text-slate-500 leading-snug line-clamp-2">
                           {conciseDescription}
                         </p>
 
                         {/* Healthians-style parameter highlight for Health Packages only */}
                         {isHealthPackage && (service.parameters_count || service.tests_included) && (
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-100 text-[11px] font-medium text-teal-900">
-                            <ShieldCheck className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 border border-teal-100 text-[10.5px] font-medium text-teal-900">
+                            <ShieldCheck className="w-3 h-3 text-teal-600 shrink-0" />
                             <span>Includes {service.parameters_count || service.tests_included} Parameters</span>
                           </div>
                         )}
 
-                        {/* 4. Conditional high-value attribute badges (max 1-2; collapsed when empty) */}
+                        {/* 4. Conditional high-value attribute badges */}
                         {attributeBadges.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                          <div className="flex flex-wrap items-center gap-1 pt-0.5">
                             {attributeBadges.map((badge) => (
                               <span
                                 key={badge.key}
-                                className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1 ${
+                                className={`text-[10px] font-medium px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
                                   badge.tone === 'amber'
                                     ? 'bg-amber-50 text-amber-900 border-amber-200'
                                     : 'bg-sky-50 text-sky-900 border-sky-200'
                                 }`}
                               >
                                 {badge.tone === 'amber' ? (
-                                  <Clock className="w-3 h-3 text-amber-600 shrink-0" />
+                                  <Clock className="w-2.5 h-2.5 text-amber-600 shrink-0" />
                                 ) : (
-                                  <MapPin className="w-3 h-3 text-sky-600 shrink-0" />
+                                  <MapPin className="w-2.5 h-2.5 text-sky-600 shrink-0" />
                                 )}
                                 <span>{badge.label}</span>
                               </span>
@@ -1177,27 +1177,27 @@ export default function ServicesPage({ onOpenUploadModal }) {
                       </div>
 
                       {/* 5. Price & 6. Primary CTA */}
-                      <div className="pt-3 border-t border-slate-100 space-y-2.5 mt-4">
+                      <div className="pt-2.5 border-t border-slate-100 space-y-2 mt-3">
                         {!isHomeNursing && (
-                          <div className="flex items-baseline justify-between gap-2 min-h-[26px]">
+                          <div className="flex items-baseline gap-1.5 flex-wrap min-h-[22px]">
                             {priceInfo.hasPrice ? (
-                              <div className="flex items-baseline gap-2 flex-wrap">
-                                <span className="text-base sm:text-[17px] font-semibold text-slate-900">
-                                  {priceInfo.displayPriceText}
+                              <>
+                                <span className="text-[15px] font-semibold text-slate-900">
+                                  ₹{Number(priceInfo.effectivePrice || 0).toLocaleString('en-IN')}
                                 </span>
                                 {priceInfo.mrpPrice && (
-                                  <span className="text-xs font-normal text-slate-400 line-through">
+                                  <span className="text-[11px] font-normal text-slate-400 line-through">
                                     ₹{priceInfo.mrpPrice.toLocaleString('en-IN')}
                                   </span>
                                 )}
-                              </div>
+                                {priceInfo.discountPercent && (
+                                  <span className="text-[10.5px] font-medium text-rose-700">
+                                    ({priceInfo.discountPercent.toLowerCase()} off)
+                                  </span>
+                                )}
+                              </>
                             ) : (
-                              <span className="text-xs font-medium text-slate-600">Price on request</span>
-                            )}
-                            {priceInfo.discountPercent && (
-                              <span className="text-[10px] font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200 shrink-0">
-                                {priceInfo.discountPercent}
-                              </span>
+                              <span className="text-[11.5px] font-medium text-slate-600">Price on request</span>
                             )}
                           </div>
                         )}
@@ -1214,7 +1214,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                             }
                             handleBookNow(e, service, priceInfo.effectivePrice);
                           }}
-                          className={`w-full py-2.5 px-3 rounded-xl font-medium text-xs sm:text-[13px] flex items-center justify-center gap-1.5 transition-all text-center cursor-pointer border disabled:opacity-50 disabled:cursor-not-allowed ${
+                          className={`w-full py-1.5 px-2.5 rounded-lg font-medium text-xs flex items-center justify-center gap-1 transition-all text-center cursor-pointer border disabled:opacity-50 disabled:cursor-not-allowed ${
                             isHomeNursing
                               ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
                               : 'bg-purple-700 hover:bg-purple-800 text-white border-purple-700'
