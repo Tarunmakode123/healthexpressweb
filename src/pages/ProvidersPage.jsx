@@ -4,6 +4,7 @@ import {
   MessageSquare, Sparkles, Zap, ArrowRight, Activity, Clock
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import CitySearchSelect from '../components/common/CitySearchSelect';
 import {
   ProviderLabIcon, ProviderImagingIcon, ProviderNursingIcon, ProviderPharmacyIcon,
@@ -14,6 +15,8 @@ import {
 
 export default function ProvidersPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [activeProviderType, setActiveProviderType] = useState('Diagnostic Lab');
   const [dailyCapacity, setDailyCapacity] = useState('50-200');
   
@@ -110,22 +113,41 @@ export default function ProvidersPage() {
 
   const currentProviderInfo = providerTypesData.find(p => p.id === activeProviderType) || providerTypesData[0];
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const mailtoSubject = encodeURIComponent(`Provider Partnership Application: ${formData.providerName}`);
-    const mailtoBody = encodeURIComponent(
-      `Provider Name: ${formData.providerName}\n` +
-      `Contact Person: ${formData.contactPerson}\n` +
-      `Email: ${formData.email}\n` +
-      `Phone: ${formData.phone}\n` +
-      `Type: ${formData.providerType}\n` +
-      `City: ${formData.city}\n` +
-      `Accreditation: ${formData.accreditation}\n\n` +
-      `Message / Details:\n${formData.message}`
-    );
-    
-    window.location.href = `mailto:hello@healthexpress.care?subject=${mailtoSubject}&body=${mailtoBody}`;
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError('');
+
+    const payload = {
+      full_name: `${formData.providerName.trim()} (${formData.contactPerson.trim()})`,
+      phone_e164: formData.phone.trim(),
+      city: formData.city.trim(),
+      status: 'provider_pending',
+      notes: JSON.stringify({
+        source: 'provider_application',
+        providerName: formData.providerName.trim(),
+        contactPerson: formData.contactPerson.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        providerType: formData.providerType,
+        accreditation: formData.accreditation,
+        city: formData.city.trim(),
+        message: formData.message.trim(),
+      }),
+    };
+
+    try {
+      if (isSupabaseConfigured && supabase) {
+        const { error } = await supabase.from('enquiries').insert([payload]);
+        if (error) throw error;
+      }
+      setSubmitted(true);
+    } catch (err) {
+      console.error('Failed to submit provider application:', err);
+      setSubmitError('Unable to save your application right now. Please try again or reach us on WhatsApp.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -490,14 +512,21 @@ export default function ProvidersPage() {
                 ></textarea>
               </div>
 
+              {submitError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                  {submitError}
+                </div>
+              )}
+
               <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
                 
                 <button
                   type="submit"
-                  className="w-full sm:w-auto px-6 py-3 bg-purple-700 hover:bg-purple-800 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  disabled={submitting}
+                  className="w-full sm:w-auto px-6 py-3 bg-purple-700 hover:bg-purple-800 disabled:opacity-60 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Send className="w-4 h-4 text-purple-200" />
-                  <span>Submit Partner Application</span>
+                  <span>{submitting ? 'Submitting...' : 'Submit Partner Application'}</span>
                 </button>
 
                 <button

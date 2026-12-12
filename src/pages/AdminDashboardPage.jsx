@@ -6,7 +6,7 @@ import {
   BarChart2, Activity, Calendar, ArrowUpRight, CheckSquare, Layers, UserCheck, Menu, Settings,
   CreditCard as PaymentIcon, Bell, Tag, Percent, Plus, Layers3, Coins, Gift, History, Award,
   Cpu, Sparkles, Key, EyeOff, Play, Server, Globe, TrendingUp, ArrowUp, ArrowDown, FolderTree,
-  Upload, Paperclip, Copy, IndianRupee
+  Upload, Paperclip, Copy, IndianRupee, Building2
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import AdminNotificationsPanel from '../components/admin/AdminNotificationsPanel';
@@ -18,6 +18,7 @@ import AdminPrescriptionQuoteModal from '../components/admin/AdminPrescriptionQu
 import AdminCodReconciliationPanel from '../components/admin/AdminCodReconciliationPanel';
 import AdminServiceabilityPanel from '../components/admin/AdminServiceabilityPanel';
 import AdminPinEnquiriesPanel from '../components/admin/AdminPinEnquiriesPanel';
+import AdminProviderApplicationsPanel from '../components/admin/AdminProviderApplicationsPanel';
 import AdminOrderItemAddBox from '../components/admin/AdminOrderItemAddBox';
 import { removeOrderItem } from '../services/orderAdjustmentService';
 import { canRemoveOrderItem, canAddOrderItem } from '../utils/orderAdjustmentHelpers';
@@ -2171,6 +2172,7 @@ function AdminDashboardPage() {
             { id: 'cod-reconciliation', label: 'COD Cash Ledger', icon: IndianRupee },
             { id: 'serviceability', label: 'Pincodes & Slots', icon: MapPin },
             { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell },
+            { id: 'provider-applications', label: 'Provider Applications', icon: Building2 },
             { id: 'dispatch', label: 'Dispatch', icon: Truck },
             { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck },
             { id: 'customers', label: 'Customers', icon: Users, badge: (patients || []).length },
@@ -4070,6 +4072,11 @@ function AdminDashboardPage() {
         {/* NAV SECTION: PIN CODE ENQUIRIES (WAITLIST) */}
         {activeNav === 'pin-enquiries' && (
           <AdminPinEnquiriesPanel onToast={(type, text) => showToast(text, type)} />
+        )}
+
+        {/* NAV SECTION: PROVIDER PARTNERSHIP APPLICATIONS */}
+        {activeNav === 'provider-applications' && (
+          <AdminProviderApplicationsPanel onToast={(type, text) => showToast(text, type)} />
         )}
 
         {quoteModalEnquiry && (
