@@ -136,73 +136,73 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
           })}
         </div>
 
-        {/* Featured Article Spotlight (Only show when not filtered by search) */}
+        {/* Featured Article Spotlight (Compact Horizontal Card) */}
         {!searchTerm && selectedCategory === 'All' && featuredArticle && (
-          <div className="bg-white p-6 sm:p-8 border border-slate-200 shadow-xs relative overflow-hidden group">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-white p-4 sm:p-5 border border-slate-200 shadow-xs relative overflow-hidden group">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
               
-              <div className="lg:col-span-6 relative h-64 sm:h-80 overflow-hidden shadow-xs">
+              <div className="lg:col-span-4 relative h-44 sm:h-48 overflow-hidden bg-slate-100">
                 <img
                   src={featuredArticle.image}
                   alt={featuredArticle.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
-                <div className="absolute top-4 left-4 px-3 py-1 rounded-full bg-purple-700 text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md">
-                  <FeaturedGuideStarIcon className="w-3.5 h-3.5" />
-                  <span>FEATURED GUIDE</span>
+                <div className="absolute top-2.5 left-2.5 px-2.5 py-0.5 bg-purple-700 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-xs">
+                  <FeaturedGuideStarIcon className="w-3 h-3" />
+                  <span>Featured Guide</span>
                 </div>
               </div>
 
-              <div className="lg:col-span-6 space-y-4">
-                <div className="flex items-center gap-3 text-xs font-extrabold text-purple-700">
-                  <span className="px-3 py-1 rounded-full bg-purple-100 border border-purple-200 flex items-center gap-1.5">
-                    <ArticleTopicIcon slug={featuredArticle.slug} category={featuredArticle.category} className="w-4 h-4 shrink-0" />
+              <div className="lg:col-span-8 space-y-2.5">
+                <div className="flex items-center gap-3 text-[11px] font-semibold text-purple-700">
+                  <span className="px-2.5 py-0.5 bg-purple-50 border border-purple-200 flex items-center gap-1.5">
+                    <ArticleTopicIcon slug={featuredArticle.slug} category={featuredArticle.category} className="w-3.5 h-3.5 shrink-0" />
                     <span>{featuredArticle.category}</span>
                   </span>
                   <span className="flex items-center gap-1 text-slate-500">
-                    <Clock className="w-3.5 h-3.5" />
+                    <Clock className="w-3 h-3" />
                     {featuredArticle.readTime}
                   </span>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 group-hover:text-purple-950 transition-colors">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 group-hover:text-purple-950 transition-colors leading-snug">
                   {featuredArticle.title}
                 </h2>
 
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
                   {featuredArticle.summary}
                 </p>
 
                 {/* Key Takeaways Box */}
-                <div className="p-4 rounded-2xl bg-purple-50/70 border border-purple-100 space-y-2">
-                  <div className="text-xs font-extrabold text-purple-900 flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 fill-purple-700 text-purple-700" />
+                <div className="p-3 bg-purple-50/60 border border-purple-100 space-y-1">
+                  <div className="text-[11px] font-bold text-purple-900 flex items-center gap-1.5">
+                    <Zap className="w-3 h-3 fill-purple-700 text-purple-700" />
                     <span>Quick Takeaways:</span>
                   </div>
-                  <ul className="space-y-1 text-xs text-slate-700 font-medium">
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-slate-700 font-medium">
                     {featuredArticle.keyTakeaways?.map((kt, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0 mt-0.5" />
+                      <li key={idx} className="flex items-start gap-1.5">
+                        <CheckCircle2 className="w-3 h-3 text-purple-600 shrink-0 mt-0.5" />
                         <span>{kt}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="pt-2 flex flex-col sm:flex-row gap-3">
+                <div className="pt-1 flex flex-wrap gap-2.5">
                   <Link
                     to={`/health-library/${featuredArticle.slug}`}
-                    className="px-6 py-3.5 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-xs flex items-center justify-center gap-2 transition-all shadow-md active:scale-95"
+                    className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
                   >
                     <span>Read Full Guide</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
 
                   <button
                     onClick={() => openWhatsApp(DEFAULT_MESSAGES.service(featuredArticle.title))}
-                    className="px-5 py-3.5 rounded-2xl bg-white hover:bg-purple-50 border border-purple-200 text-purple-900 font-extrabold text-xs flex items-center justify-center gap-2 transition-all"
+                    className="px-4 py-2 bg-white hover:bg-purple-50 border border-slate-300 text-purple-900 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <MessageSquare className="w-4 h-4 text-emerald-600" />
+                    <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
                     <span>Inquire About {featuredArticle.relatedTest}</span>
                   </button>
                 </div>
@@ -213,80 +213,80 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
         )}
 
         {/* Articles Grid Header */}
-        <div className="flex items-center justify-between text-xs font-bold text-slate-500 border-b border-purple-100 pb-3">
+        <div className="flex items-center justify-between text-xs font-semibold text-slate-500 border-b border-slate-200 pb-2.5">
           <span>Found <strong className="text-purple-900">{filteredArticles.length}</strong> Evidence-Informed Guides</span>
-          <span className="text-emerald-700 font-extrabold flex items-center gap-1.5">
+          <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
             <DoctorApprovedSealIcon className="w-4 h-4 text-emerald-600" />
             <span>100% Doctor Approved</span>
           </span>
         </div>
 
-        {/* Articles Bento Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Articles Compact Grid (Amazon-style 5-column density) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5">
           {filteredArticles.map((article) => {
             const isTakeawayExpanded = expandedTakeawayId === article.id;
             return (
               <div
                 key={article.id}
-                className="bg-white border border-slate-200 hover:border-purple-300 hover:shadow-md overflow-hidden flex flex-col justify-between group cursor-pointer transition-all duration-300"
+                className="bg-white border border-slate-200 hover:border-purple-400 hover:shadow-md overflow-hidden flex flex-col justify-between group cursor-pointer transition-all duration-200"
               >
                 <div>
                   
-                  {/* Image Container with Zoom */}
-                  <div className="relative h-52 overflow-hidden bg-slate-100">
+                  {/* Compact Image Container */}
+                  <div className="relative h-36 overflow-hidden bg-slate-100">
                     <img
                       src={article.image}
                       alt={article.title}
-                      className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     
-                    <div className="absolute top-3 left-3 flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[10px] font-extrabold text-purple-900 shadow-2xs flex items-center gap-1.5">
-                        <ArticleTopicIcon slug={article.slug} category={article.category} className="w-3.5 h-3.5" />
+                    <div className="absolute top-2 left-2 flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 bg-white/95 backdrop-blur-md text-[10px] font-semibold text-purple-900 shadow-2xs flex items-center gap-1">
+                        <ArticleTopicIcon slug={article.slug} category={article.category} className="w-3 h-3" />
                         <span>{article.category}</span>
                       </span>
                     </div>
 
-                    <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md text-[10px] font-bold text-white flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-purple-300" />
+                    <div className="absolute bottom-2 right-2 px-2 py-0.5 bg-slate-950/80 backdrop-blur-md text-[10px] font-medium text-white flex items-center gap-1">
+                      <Clock className="w-2.5 h-2.5 text-purple-300" />
                       <span>{article.readTime}</span>
                     </div>
                   </div>
 
-                  {/* Article Content */}
-                  <div className="p-6 space-y-3">
+                  {/* Compact Article Content */}
+                  <div className="p-3.5 space-y-2">
                     
-                    <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-bold">
-                      <DoctorApprovedSealIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                      <span>{article.author || 'Medical Care Board'}</span>
+                    <div className="flex items-center gap-1 text-[10px] text-emerald-700 font-semibold">
+                      <DoctorApprovedSealIcon className="w-3 h-3 text-emerald-600 shrink-0" />
+                      <span className="truncate">{article.author || 'Medical Care Board'}</span>
                     </div>
 
                     <Link to={`/health-library/${article.slug}`} className="block">
-                      <h3 className="text-lg font-extrabold text-slate-900 group-hover:text-purple-900 transition-colors leading-snug">
+                      <h3 className="text-sm font-semibold text-slate-900 group-hover:text-purple-800 transition-colors leading-snug line-clamp-2">
                         {article.title}
                       </h3>
                     </Link>
 
-                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                    <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
                       {article.summary}
                     </p>
 
                     {/* Quick Takeaways Accordion */}
                     {article.keyTakeaways && (
-                      <div className="pt-2">
+                      <div className="pt-1">
                         <button
                           onClick={(e) => toggleTakeaways(e, article.id)}
-                          className="w-full py-1.5 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-100 text-purple-900 text-[11px] font-extrabold flex items-center justify-between transition-colors"
+                          className="w-full py-1 px-2.5 bg-purple-50 hover:bg-purple-100 border border-purple-100 text-purple-900 text-[10px] font-semibold flex items-center justify-between transition-colors cursor-pointer"
                         >
                           <span>⚡ Quick Takeaways</span>
-                          {isTakeawayExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                          {isTakeawayExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
                         </button>
 
                         {isTakeawayExpanded && (
-                          <div className="mt-2 p-3 rounded-xl bg-white border border-purple-200 space-y-1.5 text-left text-xs animate-fadeIn">
+                          <div className="mt-1.5 p-2.5 bg-slate-50 border border-purple-200 space-y-1 text-left text-[10px] animate-fadeIn">
                             {article.keyTakeaways.map((kt, i) => (
-                              <div key={i} className="flex items-start gap-1.5 text-slate-700 text-[11px]">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 shrink-0 mt-0.5" />
+                              <div key={i} className="flex items-start gap-1 text-slate-700">
+                                <CheckCircle2 className="w-3 h-3 text-purple-600 shrink-0 mt-0.5" />
                                 <span>{kt}</span>
                               </div>
                             ))}
@@ -299,8 +299,8 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
 
                 </div>
 
-                {/* Footer Action */}
-                <div className="p-6 pt-0 border-t border-slate-100/60 mt-3 flex items-center justify-between">
+                {/* Compact Footer Action */}
+                <div className="px-3.5 py-2.5 border-t border-slate-100 flex items-center justify-between">
                   <Link
                     to={`/health-library/${article.slug}`}
                     className="inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-700 group-hover:text-purple-900 group-hover:translate-x-1 transition-all"
