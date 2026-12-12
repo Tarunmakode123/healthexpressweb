@@ -2,16 +2,11 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HEALTH_ARTICLES } from '../data/articles';
 import { 
-  Search, Clock, ArrowRight, BookOpen, ShieldCheck, Sparkles, 
+  Search, Clock, ArrowRight, BookOpen, ShieldCheck, 
   CheckCircle2, ChevronDown, ChevronUp, MessageSquare, Upload, Zap, Activity, X
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import {
-  BloodTestConcernIcon,
-  DiabetesConcernIcon,
-  HeartLipidConcernIcon,
-  FullBodyConcernIcon,
-  PrepareTestConcernIcon,
   LibraryAllIcon,
   LibraryDiagnosticsIcon,
   LibraryPreventiveIcon,
@@ -37,27 +32,8 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [expandedTakeawayId, setExpandedTakeawayId] = useState(null);
-  const [activeConcernPill, setActiveConcernPill] = useState(null);
 
   const categories = ['All', 'Diagnostics', 'Preventive Health', 'Wellness & Screening', 'Patient Guide'];
-
-  const concerns = [
-    { label: 'Blood Test Basics', term: 'cbc', Icon: BloodTestConcernIcon },
-    { label: 'Diabetes & HbA1c', term: 'hba1c', Icon: DiabetesConcernIcon },
-    { label: 'Heart & Cholesterol', term: 'lipid', Icon: HeartLipidConcernIcon },
-    { label: 'Fatigue & Full Body Checkup', term: 'full-body', Icon: FullBodyConcernIcon },
-    { label: 'Preparing for Test', term: 'prepare', Icon: PrepareTestConcernIcon }
-  ];
-
-  const handleConcernClick = (term) => {
-    if (activeConcernPill === term) {
-      setActiveConcernPill(null);
-      setSearchTerm('');
-    } else {
-      setActiveConcernPill(term);
-      setSearchTerm(term);
-    }
-  };
 
   const toggleTakeaways = (e, id) => {
     e.preventDefault();
@@ -137,86 +113,35 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-12 relative z-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8 relative z-10">
 
-        {/* Interactive Symptom & Topic Finder Widget */}
-        <div className="max-w-4xl mx-auto glass-card p-6 rounded-3xl border border-purple-200 shadow-lg space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="text-xs font-extrabold text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-600" />
-              <span>Interactive Topic Finder: Select a health concern</span>
-            </div>
-            <span className="text-[10px] text-slate-400 font-bold">Instant Filter</span>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {concerns.map((c) => {
-              const ConcernIcon = c.Icon;
-              return (
-                <button
-                  key={c.term}
-                  onClick={() => handleConcernClick(c.term)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-2 ${
-                    activeConcernPill === c.term
-                      ? 'bg-purple-700 text-white shadow-md scale-105'
-                      : 'bg-white hover:bg-purple-50 text-slate-700 border border-purple-100 hover:border-purple-200'
-                  }`}
-                >
-                  <ConcernIcon className="w-4 h-4 shrink-0" />
-                  <span>{c.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Search & Category Tabs */}
-        <div className="bg-white p-4 sm:p-6 rounded-3xl border border-purple-200 shadow-md flex flex-col md:flex-row items-center justify-between gap-5">
-          
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-            {categories.map((cat) => {
-              const CatIcon = categoryIconMap[cat];
-              return (
-                <button
-                  key={cat}
-                  onClick={() => {
-                    setSelectedCategory(cat);
-                    setActiveConcernPill(null);
-                  }}
-                  className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
-                    selectedCategory === cat
-                      ? 'bg-purple-700 text-white shadow-md shadow-purple-700/20 scale-105'
-                      : 'bg-slate-100 hover:bg-purple-50 text-slate-600 hover:text-purple-900'
-                  }`}
-                >
-                  {CatIcon && <CatIcon className="w-3.5 h-3.5 shrink-0" />}
-                  <span>{cat}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Search Input */}
-          <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search guides, blood tests, HbA1c..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-purple-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-600 bg-slate-50/50"
-            />
-          </div>
-
+        {/* Category Filter Tabs */}
+        <div className="bg-white p-3.5 sm:p-4 border border-slate-200 shadow-xs flex flex-wrap items-center gap-2">
+          {categories.map((cat) => {
+            const CatIcon = categoryIconMap[cat];
+            return (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-4 py-2 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border ${
+                  selectedCategory === cat
+                    ? 'bg-purple-700 text-white border-purple-700 shadow-xs'
+                    : 'bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-900 border-slate-200'
+                }`}
+              >
+                {CatIcon && <CatIcon className="w-3.5 h-3.5 shrink-0" />}
+                <span>{cat}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Featured Article Spotlight (Only show when not filtered by search) */}
         {!searchTerm && selectedCategory === 'All' && featuredArticle && (
-          <div className="glass-card rounded-3xl p-6 sm:p-8 border border-purple-200 shadow-xl relative overflow-hidden group">
+          <div className="bg-white p-6 sm:p-8 border border-slate-200 shadow-xs relative overflow-hidden group">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               
-              <div className="lg:col-span-6 relative h-64 sm:h-80 rounded-2xl overflow-hidden shadow-md">
+              <div className="lg:col-span-6 relative h-64 sm:h-80 overflow-hidden shadow-xs">
                 <img
                   src={featuredArticle.image}
                   alt={featuredArticle.title}
@@ -297,13 +222,13 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
         </div>
 
         {/* Articles Bento Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredArticles.map((article) => {
             const isTakeawayExpanded = expandedTakeawayId === article.id;
             return (
               <div
                 key={article.id}
-                className="bento-card rounded-3xl overflow-hidden flex flex-col justify-between group cursor-pointer transition-all duration-300"
+                className="bg-white border border-slate-200 hover:border-purple-300 hover:shadow-md overflow-hidden flex flex-col justify-between group cursor-pointer transition-all duration-300"
               >
                 <div>
                   
