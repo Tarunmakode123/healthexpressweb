@@ -1192,7 +1192,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                                 )}
                                 {priceInfo.discountPercent && (
                                   <span className="text-[10.5px] font-medium text-rose-700">
-                                    ({priceInfo.discountPercent.toLowerCase()} off)
+                                    ({priceInfo.discountPercent.toLowerCase()})
                                   </span>
                                 )}
                               </>
