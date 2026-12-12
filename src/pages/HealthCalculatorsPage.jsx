@@ -120,89 +120,97 @@ export default function HealthCalculatorsPage() {
   return (
     <div className="min-h-screen bg-slate-50/70 pb-20 text-left">
       {/* COMPACT STUDIO HEADER */}
-      <section className="bg-gradient-to-b from-purple-50/70 via-white to-slate-50/70 border-b border-slate-200/80 pt-5 pb-6">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div className="space-y-2 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-widest">
-                <Sparkles className="w-3 h-3 text-purple-700" />
-                INTERACTIVE HEALTH CALCULATORS
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Know Your Numbers — Live Clinical Studio
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium">
-                Slide or type your measurements for instant, private estimates backed by CDC, WHO, AHA &amp; ACOG formulas.
-              </p>
+      <section className="bg-gradient-to-b from-purple-50/70 via-white to-slate-50/70 border-b border-slate-200/80 pt-5 pb-5">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div className="space-y-1.5 max-w-3xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 bg-purple-100 text-purple-900 border border-purple-200 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
+              <Sparkles className="w-3 h-3 text-purple-700" />
+              INTERACTIVE HEALTH CALCULATORS
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              Know Your Numbers — Live Clinical Studio
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium">
+              Slide or type your measurements for instant, private estimates backed by CDC, WHO, AHA &amp; ACOG formulas.
+            </p>
+          </div>
+
+          {/* Unified Filter Tabs + Search Toolbar */}
+          <div className="bg-white border border-slate-200 p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-2xs">
+            {/* Category Filter Pills (Non-empty categories only) */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setActiveCategory('all')}
+                className={`px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 border ${
+                  activeCategory === 'all'
+                    ? 'bg-purple-700 text-white border-purple-700 shadow-2xs'
+                    : 'bg-slate-50 hover:bg-purple-50 text-slate-700 border-slate-200'
+                }`}
+              >
+                <CategoryAllToolsIcon className="w-3.5 h-3.5" />
+                <span>All Tools ({CALCULATORS.length})</span>
+              </button>
+
+              {nonEmptyCategories.map((cat) => {
+                const count = CALCULATORS.filter((c) => c.category === cat.id).length;
+                const CatIcon = categoryIconMap[cat.id];
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer flex items-center gap-1.5 border ${
+                      activeCategory === cat.id
+                        ? 'bg-purple-700 text-white border-purple-700 shadow-2xs'
+                        : 'bg-slate-50 hover:bg-purple-50 text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {CatIcon && <CatIcon className="w-3.5 h-3.5" />}
+                    <span>
+                      {cat.name} ({count})
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Search Input */}
-            <div className="w-full lg:w-80">
-              <div className="relative flex items-center bg-white rounded-xl border border-slate-200 focus-within:border-purple-600 focus-within:ring-2 focus-within:ring-purple-100 shadow-2xs">
+            {/* Structured Search Bar */}
+            <div className="w-full lg:w-96 shrink-0">
+              <div className="flex items-center bg-slate-50/60 border border-slate-300 focus-within:border-purple-600 focus-within:ring-1 focus-within:ring-purple-600">
                 <Search className="w-4 h-4 text-purple-700 ml-3 shrink-0" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Find a calculator (BMI, BMR, Due Date)..."
-                  className="w-full py-2.5 pl-2.5 pr-9 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+                  className="w-full py-2 pl-2.5 pr-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Clear search"
-                    className="pr-3 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="px-2 text-slate-400 hover:text-slate-700 cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3.5 h-3.5" />
                   </button>
                 )}
+                <button
+                  type="button"
+                  onClick={() => {}}
+                  className="px-3.5 py-2 bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold shrink-0 cursor-pointer transition-colors"
+                >
+                  Search
+                </button>
               </div>
             </div>
-          </div>
-
-          {/* Category Filter Pills (Non-empty categories only) */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            <button
-              type="button"
-              onClick={() => setActiveCategory('all')}
-              className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                activeCategory === 'all'
-                  ? 'bg-purple-700 text-white shadow-sm'
-                  : 'bg-white hover:bg-purple-50 text-slate-700 border border-slate-200'
-              }`}
-            >
-              <CategoryAllToolsIcon className="w-3.5 h-3.5" />
-              <span>All Tools ({CALCULATORS.length})</span>
-            </button>
-
-            {nonEmptyCategories.map((cat) => {
-              const count = CALCULATORS.filter((c) => c.category === cat.id).length;
-              const CatIcon = categoryIconMap[cat.id];
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`px-4 py-2 rounded-full text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 ${
-                    activeCategory === cat.id
-                      ? 'bg-purple-700 text-white shadow-sm'
-                      : 'bg-white hover:bg-purple-50 text-slate-700 border border-slate-200'
-                  }`}
-                >
-                  {CatIcon && <CatIcon className="w-3.5 h-3.5" />}
-                  <span>
-                    {cat.name} ({count})
-                  </span>
-                </button>
-              );
-            })}
           </div>
         </div>
       </section>
 
       {/* INTERACTIVE 2-PANE CALCULATOR WORKSPACE */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         {filteredCalculators.length === 0 ? (
           <div className="bg-white rounded-3xl p-10 border border-slate-200 text-center space-y-3">
             <p className="text-sm font-bold text-slate-700">
