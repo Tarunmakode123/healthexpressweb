@@ -268,99 +268,72 @@ export default function HomeNursingCarePage() {
       </section>
 
       {/* 3. INTRO / SEO BODY */}
-     <section className="py-16 sm:py-20 bg-white border-b border-slate-200 overflow-hidden">
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
-      
-      {/* Left Column: Big Image with Purple Shadow & Equal Height Match */}
-      <div className="lg:col-span-6 relative flex items-center">
-        {/* Soft rich purple ambient glow behind the image */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-purple-700/25 via-indigo-600/15 to-purple-500/10 rounded-[2.5rem] blur-3xl transform scale-95" />
-        
-        {/* Image Container matching content height */}
-        <div className="relative w-full h-full min-h-[380px] sm:min-h-[440px] rounded-[2.5rem] overflow-hidden border-2 border-purple-200/80 shadow-[0_25px_60px_rgba(126,34,206,0.22)] bg-purple-50/50 group flex">
-          <img
-            src="/images/services/homecareimge.png"
-            alt="Home Nursing Care Coordination"
-            className="w-full h-full object-cover object-center transform transition-transform duration-700 group-hover:scale-105"
-            onError={(e) => {
-              e.target.style.display = 'none';
-            }}
-          />
-          {/* Subtle bottom gradient vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-purple-950/30 via-transparent to-transparent pointer-events-none" />
+      <section className="py-8 bg-white border-b border-slate-200 overflow-hidden">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            
+            {/* Left Column: Compact Image */}
+            <div className="lg:col-span-5 relative flex items-center">
+              <div className="relative w-full h-full min-h-[240px] sm:min-h-[280px] overflow-hidden border border-slate-200 shadow-xs bg-purple-50/40 group flex">
+                <img
+                  src="/images/services/homecareimge.png"
+                  alt="Home Nursing Care Coordination"
+                  className="w-full h-full object-cover object-center transform transition-transform duration-700 group-hover:scale-105"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-purple-950/25 via-transparent to-transparent pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Right Column: Content & Details */}
+            <div className="lg:col-span-7 flex flex-col justify-between space-y-4 text-left">
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-purple-900 bg-purple-50 px-3 py-1 inline-flex items-center gap-1.5 border border-purple-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
+                  Simpler Care Coordination
+                </span>
+
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-snug">
+                  Expert Home Nursing Care, <span className="text-purple-700">Right at Your Doorstep</span>
+                </h2>
+              </div>
+
+              <div className="space-y-2.5 text-xs text-slate-600 font-medium leading-relaxed bg-slate-50/70 p-4 border border-slate-200 text-left">
+                <div className="flex items-start gap-2.5 p-2.5 bg-white border border-slate-200/80">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-600 mt-1.5 shrink-0" />
+                  <p>
+                    Finding the right support for a loved one can be <strong className="text-slate-900 font-semibold">time-consuming</strong> — especially after a hospital stay, surgery, childbirth, illness or when an elderly family member needs help at home.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-2.5 p-2.5 bg-white border border-slate-200/80">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-600 mt-1.5 shrink-0" />
+                  <p>
+                    <strong className="text-purple-900 font-semibold">Health Express</strong> helps make the process simpler. Tell us about your care requirement, location, preferred duration and the type of support you need to coordinate suitable options.
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-2.5 p-2.5 bg-white border border-slate-200/80">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-600 mt-1.5 shrink-0" />
+                  <p>
+                    From home nursing and elderly care to post-operative support, patient caregiving, and postpartum assistance, Health Express gives your family <strong className="text-slate-900 font-semibold">one place to start</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+          </div>
         </div>
-      </div>
-
-      {/* Right Column: Content & Details (Equal Height Alignment) */}
-      <div className="lg:col-span-6 flex flex-col justify-between space-y-6 text-center sm:text-left">
-        
-        <div className="space-y-4">
-          {/* Badge */}
-          <div>
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-purple-900 bg-purple-100 px-3.5 py-1.5 rounded-full inline-flex items-center gap-1.5 border border-purple-200 shadow-xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
-              Simpler Care Coordination
-            </span>
-          </div>
-
-          {/* Heading */}
-          <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold text-slate-900 tracking-tight leading-tight">
-            Expert Home Nursing Care, <span className="text-purple-700">Right at Your Doorstep</span>
-          </h2>
-
-        </div>
-
-        {/* Eye-Catching Styled Content Container */}
-        <div className="space-y-3.5 text-xs sm:text-sm text-slate-600 font-medium leading-relaxed bg-gradient-to-br from-slate-50 via-white to-purple-50/30 p-5 sm:p-6 rounded-3xl border border-purple-100/80 shadow-xs text-left flex flex-col justify-center">
-          
-          {/* Paragraph 1 */}
-          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-2xs transition-all hover:border-purple-200">
-            <span className="w-2 h-2 rounded-full bg-purple-600 mt-1.5 shrink-0 shadow-xs" />
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              Finding the right support for a loved one can be <strong className="text-slate-900 font-bold">time-consuming</strong> — especially after a hospital stay, surgery, childbirth, illness or when an elderly family member needs help at home.
-            </p>
-          </div>
-
-          {/* Paragraph 2 */}
-          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-2xs transition-all hover:border-purple-200">
-            <span className="w-2 h-2 rounded-full bg-purple-600 mt-1.5 shrink-0 shadow-xs" />
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              <strong className="text-purple-900 font-medium">Health Express</strong> helps make the process simpler. Tell us about your care requirement, location, preferred duration and the type of support you need to coordinate suitable options.
-            </p>
-          </div>
-
-          {/* Paragraph 3 */}
-          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-slate-200/70 shadow-2xs transition-all hover:border-purple-200">
-            <span className="w-2 h-2 rounded-full bg-purple-600 mt-1.5 shrink-0 shadow-xs" />
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-              From home nursing and elderly care to post-operative support, patient caregiving, and postpartum assistance, Health Express gives your family <strong className="text-slate-900 font-bold">one place to start</strong>.
-            </p>
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-  </div>
-</section>
-
-
-
-
-
+      </section>
 
       {/* 4. CARE SERVICES */}
-
-
-
-
-      <section className="py-14 bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <section className="py-8 bg-white border-b border-slate-200">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
+          <div className="text-left space-y-1">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
               Comprehensive Care Services
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 font-medium">
@@ -369,43 +342,49 @@ export default function HomeNursingCarePage() {
           </div>
 
           {/* Category 1: Nursing & Clinical Support */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-semibold text-sm">
+          <div className="space-y-3.5">
+            <div className="flex items-center gap-2.5 border-b border-slate-200 pb-2">
+              <div className="w-6 h-6 bg-purple-100 text-purple-900 flex items-center justify-center font-bold text-xs">
                 1
               </div>
-              <h3 className="text-lg sm:text-xl font-medium text-slate-900">
-                Nursing & Clinical Support
+              <h3 className="text-base font-bold text-slate-900">
+                Nursing &amp; Clinical Support
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-purple-300 transition-all space-y-3">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
-                  <ClinicalNursingCareIcon className="w-12 h-12" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="bg-slate-50/70 p-4 border border-slate-200 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 flex items-center justify-center shrink-0">
+                    <ClinicalNursingCareIcon className="w-9 h-9" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-900">Home Nursing Care</h4>
                 </div>
-                <h4 className="text-base font-semibold text-slate-900">Home Nursing Care</h4>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Professional nursing support for medical needs, recovery, medication, catheter/wound care, and ongoing clinical monitoring at home.
                 </p>
               </div>
 
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-purple-300 transition-all space-y-3">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
-                  <PostHospitalRecoveryIcon className="w-12 h-12" />
+              <div className="bg-slate-50/70 p-4 border border-slate-200 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 flex items-center justify-center shrink-0">
+                    <PostHospitalRecoveryIcon className="w-9 h-9" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-900">Post-Hospital &amp; Recovery Care</h4>
                 </div>
-                <h4 className="text-base font-semibold text-slate-900">Post-Hospital & Recovery Care</h4>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Assistance with transition from hospital to home, managing treatment plans, vitals monitoring, and rehabilitation support.
                 </p>
               </div>
 
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-purple-300 transition-all space-y-3">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
-                  <PostOperativeCareIcon className="w-12 h-12" />
+              <div className="bg-slate-50/70 p-4 border border-slate-200 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 flex items-center justify-center shrink-0">
+                    <PostOperativeCareIcon className="w-9 h-9" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-900">Post-Operative Care at Home</h4>
                 </div>
-                <h4 className="text-base font-semibold text-slate-900">Post-Operative Care at Home</h4>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Specialized clinical care following surgical procedures to ensure wound healing, pain management, and complication prevention.
                 </p>
               </div>
@@ -413,92 +392,87 @@ export default function HomeNursingCarePage() {
           </div>
 
           {/* Category 2: Everyday & Family Care */}
-          <div className="space-y-6 pt-4">
-            <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-semibold text-sm">
+          <div className="space-y-3.5">
+            <div className="flex items-center gap-2.5 border-b border-slate-200 pb-2">
+              <div className="w-6 h-6 bg-purple-100 text-purple-900 flex items-center justify-center font-bold text-xs">
                 2
               </div>
-              <h3 className="text-lg sm:text-xl font-medium text-slate-900">
-                Everyday & Family Care
+              <h3 className="text-base font-bold text-slate-900">
+                Everyday &amp; Family Care
               </h3>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-purple-300 transition-all space-y-3">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
-                  <ElderlyCareIcon className="w-12 h-12" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="bg-slate-50/70 p-4 border border-slate-200 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 flex items-center justify-center shrink-0">
+                    <ElderlyCareIcon className="w-9 h-9" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-900">Elderly Care</h4>
                 </div>
-                <h4 className="text-base font-semibold text-slate-900">Elderly Care</h4>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Compassionate daily living assistance, mobility support, companionship, and medication reminders for senior family members.
                 </p>
               </div>
 
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-purple-300 transition-all space-y-3">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
-                  <BedsideCaregiverIcon className="w-12 h-12" />
+              <div className="bg-slate-50/70 p-4 border border-slate-200 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 flex items-center justify-center shrink-0">
+                    <BedsideCaregiverIcon className="w-9 h-9" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-900">Patient Caregivers</h4>
                 </div>
-                <h4 className="text-base font-semibold text-slate-900">Patient Caregivers</h4>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Dedicated non-clinical attendant support helping patients with hygiene, feeding, mobility, and day-to-day comfort.
                 </p>
               </div>
 
-              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200 hover:border-purple-300 transition-all space-y-3">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center shrink-0">
-                  <RespiteCareIcon className="w-12 h-12" />
+              <div className="bg-slate-50/70 p-4 border border-slate-200 hover:border-purple-300 hover:shadow-xs transition-all space-y-2">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 flex items-center justify-center shrink-0">
+                    <RespiteCareIcon className="w-9 h-9" />
+                  </div>
+                  <h4 className="text-sm font-semibold text-slate-900">Respite Care - Care for Caregivers</h4>
                 </div>
-                <h4 className="text-base font-semibold text-slate-900">Respite Care - Care for Caregivers</h4>
-                <p className="text-xs text-slate-600 leading-relaxed font-medium">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   Temporary relief support for primary family caregivers to rest, recharge, or handle personal commitments.
                 </p>
               </div>
             </div>
           </div>
 
-
-
-
-
-
-
-
           {/* Category 3: Mother & Baby Care */}
-
-
-
-
-          <div className="space-y-6 pt-4">
-            <div className="flex items-center gap-3 border-b border-slate-200 pb-3">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-900 flex items-center justify-center font-semibold text-sm">
+          <div className="space-y-3.5">
+            <div className="flex items-center gap-2.5 border-b border-slate-200 pb-2">
+              <div className="w-6 h-6 bg-purple-100 text-purple-900 flex items-center justify-center font-bold text-xs">
                 3
               </div>
-              <h3 className="text-lg sm:text-xl font-medium text-slate-900">
-                Mother & Baby Care
+              <h3 className="text-base font-bold text-slate-900">
+                Mother &amp; Baby Care
               </h3>
             </div>
 
-            <div className="bg-gradient-to-r from-purple-50 to-pink-50/50 rounded-3xl p-6 sm:p-8 border border-purple-200 space-y-4">
+            <div className="bg-gradient-to-r from-purple-50 to-pink-50/50 p-4 sm:p-5 border border-purple-200 space-y-3">
               <div className="flex items-center gap-3">
-                <div className="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0">
-                  <JapaCaregiverIcon className="w-14 h-14" />
+                <div className="w-11 h-11 flex items-center justify-center shrink-0">
+                  <JapaCaregiverIcon className="w-11 h-11" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded">
-                    Postpartum & Newborn Support
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-800 bg-purple-100 px-2 py-0.5">
+                    Postpartum &amp; Newborn Support
                   </span>
-                  <h4 className="text-xl sm:text-2xl font-semibold text-slate-900 mt-1">
-                    Japa Caregivers for New Mothers & Newborns
+                  <h4 className="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
+                    Japa Caregivers for New Mothers &amp; Newborns
                   </h4>
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium max-w-3xl">
+              <p className="text-xs text-slate-700 leading-relaxed">
                 Traditional postpartum care for new mothers and infants including newborn bathing, mother recovery support, infant care guidance, and daily newborn assistance.
               </p>
 
-              <div className="bg-white p-4 rounded-2xl border border-purple-200/80 text-xs text-slate-600 font-semibold space-y-1">
-                <span className="font-medium text-purple-900 uppercase text-[10px] tracking-wider block">
+              <div className="bg-white p-3 border border-purple-200/80 text-xs text-slate-600 space-y-0.5">
+                <span className="font-bold text-purple-900 uppercase text-[10px] tracking-wider block">
                   Important Care Distinction:
                 </span>
                 <p>
@@ -534,309 +508,239 @@ export default function HomeNursingCarePage() {
       
 
       {/* 5. RUNNING CAROUSEL / STRIP */}
-     <section className="bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950 py-20 overflow-hidden relative border-b border-purple-800/40 shadow-2xl">
-  {/* Ambient background glow elements */}
-  <div className="absolute top-0 right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-  <div className="absolute bottom-0 left-10 w-80 h-80 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none" />
-
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 relative z-10">
-    
-    {/* Section Header / Badge */}
-    <div className="text-center sm:text-left">
-      <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full bg-purple-800/90 text-purple-200 border border-purple-700 shadow-inner">
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-300"></span>
-        </span>
-        Specialized Care Programs
-      </span>
-    </div>
-
-    {/* Cards Grid */}
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-      {RUNNING_CARE_STRIP.map((strip) => {
-        const StripIcon = strip.icon;
-        return (
-          <div
-            key={strip.id}
-            className="bg-purple-900/40 hover:bg-purple-900/80 backdrop-blur-md p-7 rounded-3xl border border-purple-700/50 
-                       shadow-[0_10px_30px_-10px_rgba(0,0,0,0.3)] 
-                       hover:border-purple-400 
-                       hover:shadow-[0_20px_50px_-10px_rgba(168,85,247,0.4)] 
-                       transition-all duration-500 space-y-3 text-left group transform hover:-translate-y-1.5"
-          >
-            {/* Animated Icon Area */}
-            <div className="w-12 h-12 rounded-2xl bg-purple-800/80 border border-purple-600/60 flex items-center justify-center text-purple-200 group-hover:bg-purple-600 group-hover:text-white transition-all duration-500 shadow-inner group-hover:scale-105">
-              {StripIcon ? (
-                <StripIcon className="w-6 h-6 transition-transform duration-500 group-hover:scale-110" />
-              ) : (
-                <svg 
-                  className="w-6 h-6 transition-transform duration-500 group-hover:rotate-[360deg]" 
-                  fill="none" 
-                  viewBox="0 0 24 24" 
-                  stroke="currentColor"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                </svg>
-              )}
-            </div>
-
-            <h4 className="text-lg font-semibold text-white tracking-tight group-hover:text-purple-200 transition-colors duration-300 pt-1">
-              {strip.title}
-            </h4>
-            <p className="text-sm text-purple-200/90 leading-relaxed font-medium">
-              {strip.desc}
-            </p>
-            
-            {/* Decorative hover line */}
-            <div className="h-1 w-0 bg-gradient-to-r from-purple-400 to-indigo-300 rounded-full group-hover:w-full transition-all duration-500 mt-4"></div>
+      <section className="bg-gradient-to-b from-purple-950 via-purple-900 to-indigo-950 py-8 overflow-hidden relative border-b border-purple-800/40">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5 relative z-10">
+          <div className="text-left">
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest px-3 py-1 bg-purple-800/90 text-purple-200 border border-purple-700">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-300"></span>
+              </span>
+              Specialized Care Programs
+            </span>
           </div>
-        );
-      })}
-    </div>
 
-  </div>
-</section>
-
-
-
-
-
-
-
-      
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {RUNNING_CARE_STRIP.map((strip) => {
+              const StripIcon = strip.icon;
+              return (
+                <div
+                  key={strip.id}
+                  className="bg-purple-900/40 hover:bg-purple-900/80 backdrop-blur-md p-4 border border-purple-700/50 hover:border-purple-400 transition-all duration-300 space-y-2 text-left group"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 bg-purple-800/80 border border-purple-600/60 flex items-center justify-center text-purple-200 group-hover:bg-purple-600 group-hover:text-white transition-colors shrink-0">
+                      {StripIcon ? (
+                        <StripIcon className="w-5 h-5" />
+                      ) : (
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </div>
+                    <h4 className="text-sm font-semibold text-white group-hover:text-purple-200 transition-colors">
+                      {strip.title}
+                    </h4>
+                  </div>
+                  <p className="text-xs text-purple-200/90 leading-relaxed">
+                    {strip.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* 6. HOW HEALTH EXPRESS WORKS */}
+      <section className="py-8 bg-white border-b border-slate-200">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="text-left space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 bg-purple-50 text-purple-900 border border-purple-200">
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
+              Simple 4-Step Process
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              How Health Express <span className="text-purple-700">Works</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium">
+              Getting professional and reliable home nursing support for your family is simple, transparent, and structured.
+            </p>
+          </div>
 
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Left Column: Compact Image Banner */}
+            <div className="lg:col-span-5 relative group">
+              <div className="relative h-full min-h-[220px] sm:min-h-[260px] w-full overflow-hidden border border-slate-200 bg-purple-950">
+                <img
+                  src="/images/services/smileimagetewo.jpg"
+                  alt="Health Express Home Care Support"
+                  className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-purple-950/80 via-purple-950/20 to-transparent flex flex-col justify-end p-5 text-left">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-200 bg-purple-900/80 px-2.5 py-0.5 w-fit mb-1.5 border border-purple-700/50">
+                    Trusted Care 24/7
+                  </span>
+                  <h3 className="text-base font-semibold text-white tracking-tight">
+                    Compassionate Care Right at Your Doorstep
+                  </h3>
+                </div>
+              </div>
+            </div>
 
+            {/* Right Column: 4-Step Grid */}
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
+              {HOW_IT_WORKS_STEPS.map((step) => (
+                <div
+                  key={step.step}
+                  className="bg-slate-50/70 p-4 border border-slate-200 hover:border-purple-300 hover:shadow-xs transition-all space-y-2 flex flex-col justify-between"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="w-7 h-7 bg-purple-900 text-white flex items-center justify-center font-bold text-xs">
+                      {step.step}
+                    </span>
+                    <span className="text-[10px] font-semibold text-purple-700 uppercase tracking-widest bg-purple-50 px-2 py-0.5 border border-purple-100">
+                      Step 0{step.step}
+                    </span>
+                  </div>
 
-      <section className="py-20 bg-gradient-to-b from-white via-slate-50/50 to-purple-50/20 border-b border-slate-200">
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-    
-    {/* Section Header */}
-    <div className="text-center max-w-2xl mx-auto space-y-2">
-      <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200/80 shadow-xs">
-        <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
-        Simple 4-Step Process
-      </span>
-      <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 tracking-tight">
-        How Health Express <span className="text-purple-700">Works</span>
-      </h2>
-      <p className="text-xs sm:text-sm text-slate-600 font-medium">
-        Getting professional and reliable home nursing support for your family is simple, transparent, and structured.
-      </p>
-    </div>
-
-    {/* Main Split Layout: Left Image Card & Right 4 Steps */}
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-      
-      {/* Left Column: Visual Image Banner Card */}
-      <div className="lg:col-span-5 relative group">
-        <div className="absolute -inset-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl blur-md opacity-25 group-hover:opacity-40 transition duration-500"></div>
-        <div className="relative bg-white p-3 rounded-3xl border border-purple-100 shadow-xl overflow-hidden space-y-4">
-          <div className="relative h-72 sm:h-80 w-full rounded-2xl overflow-hidden bg-purple-950">
-            <img 
-              src="/images/services/smileimagetewo.jpg" 
-              alt="Health Express Home Care Support" 
-              className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-purple-950/80 via-purple-950/20 to-transparent flex flex-col justify-end p-6 text-left">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-200 bg-purple-900/80 backdrop-blur-md px-3 py-1 rounded-full w-fit mb-2 border border-purple-700/50">
-                Trusted Care 24/7
-              </span>
-              <h3 className="text-lg font-semibold text-white tracking-tight">
-                Compassionate Care Right at Your Doorstep
-              </h3>
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-semibold text-slate-900">{step.title}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">{step.desc}</p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Right Column: 4-Step Grid/List */}
-      <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5 text-left">
-        {HOW_IT_WORKS_STEPS.map((step) => (
-          <div
-            key={step.step}
-            className="bg-white p-6 rounded-3xl border border-purple-100/80 hover:border-purple-300 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-[0_12px_30px_rgba(126,34,206,0.08)] transition-all duration-300 space-y-3 group transform hover:-translate-y-1 flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between">
-              <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-900 to-purple-800 text-white flex items-center justify-center font-semibold text-sm shadow-md shadow-purple-900/20 group-hover:scale-110 transition-transform duration-300">
-                {step.step}
-              </span>
-              <span className="text-[10px] font-semibold text-purple-700 uppercase tracking-widest bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
-                Step 0{step.step}
-              </span>
-            </div>
-            
-            <div className="space-y-1.5">
-              <h3 className="text-base font-medium text-slate-900 group-hover:text-purple-900 transition-colors">
-                {step.title}
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                {step.desc}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-    </div>
-
-  </div>
-</section>
-
-
-
-
-
-      {/* 7. WHY FAMILIES USE HEALTH EXPRESS */}
-      
+      </section>
 
       {/* 8. CTA SECTION */}
-      <section className="py-14 bg-gradient-to-b from-purple-900 to-slate-900 text-white text-center">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-            Tell Us What Your Family Needs
-          </h2>
+      <section className="py-8 bg-gradient-to-b from-purple-900 to-slate-900 text-white text-left">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-1.5 max-w-2xl">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Tell Us What Your Family Needs
+            </h2>
+            <p className="text-xs sm:text-sm text-purple-100 leading-relaxed">
+              Whether you need a home nurse, elderly caregiver, patient caregiver, respite care or a Japa caregiver after childbirth, start by telling us what you need. Health Express will help coordinate the next step.
+            </p>
+            <p className="text-[11px] text-purple-300">
+              Availability, pricing and caregiver details are confirmed based on your specific requirement and location.
+            </p>
+          </div>
 
-          <p className="text-xs sm:text-sm text-purple-100 font-medium leading-relaxed">
-            Whether you need a home nurse, elderly caregiver, patient caregiver, respite care or a Japa caregiver after childbirth, start by telling us what you need. Health Express will help coordinate the next step.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               onClick={() => handleWhatsAppAction()}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer touch-target active:scale-95"
+              className="px-5 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
-              <MessageSquare className="w-4.5 h-4.5 text-white" />
+              <MessageSquare className="w-4 h-4 text-white" />
               <span>Get Care at Home</span>
             </button>
 
             <button
               onClick={() => handleWhatsAppAction("Hi HealthExpress, I want to inquire about home nursing in Bengaluru.")}
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white text-purple-900 font-medium text-sm flex items-center justify-center gap-2 shadow-md hover:bg-purple-50 transition-all cursor-pointer"
+              className="px-5 py-3 bg-white text-purple-900 font-semibold text-xs flex items-center justify-center gap-2 hover:bg-purple-50 transition-colors cursor-pointer"
             >
               <span>WhatsApp Health Express</span>
             </button>
           </div>
-
-          <p className="text-[11px] text-purple-300 font-medium pt-2">
-            Availability, pricing and caregiver details are confirmed based on your specific requirement and location.
-          </p>
         </div>
       </section>
 
       {/* 9. FAQ SECTION */}
+      <section className="py-8 bg-slate-50/50 border-b border-slate-200">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="text-left space-y-1">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 bg-purple-50 text-purple-900 border border-purple-200">
+              Got Questions?
+            </span>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              Frequently Asked <span className="text-purple-700">Questions</span>
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 font-medium">
+              Find clear, straightforward answers regarding our home nursing care services, caregiver arrangements, scheduling flexibility, and clinical safety protocols.
+            </p>
+          </div>
 
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            <div className="space-y-2.5 text-left">
+              {FAQS.slice(0, 5).map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div
+                    key={idx}
+                    className={`bg-white border transition-colors overflow-hidden ${
+                      isOpen ? 'border-purple-300' : 'border-slate-200 hover:border-purple-200'
+                    }`}
+                  >
+                    <button
+                      onClick={() => toggleFaq(idx)}
+                      className="w-full p-3.5 flex items-center justify-between text-left text-xs font-semibold text-slate-900 hover:text-purple-900 cursor-pointer gap-3"
+                    >
+                      <span className="leading-snug">{faq.q}</span>
+                      <div className={`w-6 h-6 flex items-center justify-center shrink-0 ${isOpen ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'}`}>
+                        {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </div>
+                    </button>
 
-
-
-     <section className="py-20 bg-gradient-to-b from-white via-slate-50/50 to-purple-50/20 border-b border-slate-200">
-  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-    
-    {/* Top Heading & Description */}
-    <div className="text-center max-w-3xl mx-auto space-y-3">
-      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200/80 shadow-xs">
-        <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-pulse" />
-        Got Questions?
-      </span>
-      <h2 className="text-3xl sm:text-4xl font-semibold text-slate-900 tracking-tight leading-tight">
-        Frequently Asked <span className="text-purple-700">Questions</span>
-      </h2>
-      <p className="text-sm text-slate-600 font-medium leading-relaxed">
-        Find clear, straightforward answers regarding our home nursing care services, caregiver arrangements, scheduling flexibility, and clinical safety protocols.
-      </p>
-    </div>
-
-    {/* Bottom 5-5 Left & Right Column Layout */}
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-      
-      {/* Left Column: First 5 FAQs */}
-      <div className="space-y-3.5 text-left">
-        {FAQS.slice(0, 5).map((faq, idx) => {
-          const isOpen = openFaqIndex === idx;
-          return (
-            <div
-              key={idx}
-              className={`bg-white rounded-2xl border transition-all duration-300 overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.02)] ${
-                isOpen ? 'border-purple-300 shadow-[0_8px_30px_rgba(126,34,206,0.08)]' : 'border-slate-200/85 hover:border-purple-200'
-              }`}
-            >
-              <button
-                onClick={() => toggleFaq(idx)}
-                className="w-full p-5 flex items-center justify-between text-left text-xs sm:text-sm font-medium text-slate-900 hover:text-purple-900 cursor-pointer gap-4"
-              >
-                <span className="leading-snug">{faq.q}</span>
-                <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300 ${isOpen ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'}`}>
-                  {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </div>
-              </button>
-
-              {isOpen && (
-                <div className="px-5 pb-5 text-xs sm:text-sm text-slate-600 font-medium leading-relaxed border-t border-purple-50 pt-3 bg-purple-50/25">
-                  {faq.a}
-                </div>
-              )}
+                    {isOpen && (
+                      <div className="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5 bg-purple-50/20">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-      </div>
 
-      {/* Right Column: Remaining FAQs */}
-      <div className="space-y-3.5 text-left">
-        {FAQS.slice(5, 10).map((faq, sliceIdx) => {
-          const idx = sliceIdx + 5; // Offset index to keep state aligned with FAQS array
-          const isOpen = openFaqIndex === idx;
-          return (
-            <div
-              key={idx}
-              className={`bg-white rounded-2xl border transition-all duration-300 overflow-hidden shadow-[0_4px_20px_rgba(0,0,0,0.02)] ${
-                isOpen ? 'border-purple-300 shadow-[0_8px_30px_rgba(126,34,206,0.08)]' : 'border-slate-200/85 hover:border-purple-200'
-              }`}
-            >
-              <button
-                onClick={() => toggleFaq(idx)}
-                className="w-full p-5 flex items-center justify-between text-left text-xs sm:text-sm font-medium text-slate-900 hover:text-purple-900 cursor-pointer gap-4"
-              >
-                <span className="leading-snug">{faq.q}</span>
-                <div className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors duration-300 ${isOpen ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'}`}>
-                  {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                </div>
-              </button>
+            <div className="space-y-2.5 text-left">
+              {FAQS.slice(5, 10).map((faq, sliceIdx) => {
+                const idx = sliceIdx + 5;
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div
+                    key={idx}
+                    className={`bg-white border transition-colors overflow-hidden ${
+                      isOpen ? 'border-purple-300' : 'border-slate-200 hover:border-purple-200'
+                    }`}
+                  >
+                    <button
+                      onClick={() => toggleFaq(idx)}
+                      className="w-full p-3.5 flex items-center justify-between text-left text-xs font-semibold text-slate-900 hover:text-purple-900 cursor-pointer gap-3"
+                    >
+                      <span className="leading-snug">{faq.q}</span>
+                      <div className={`w-6 h-6 flex items-center justify-center shrink-0 ${isOpen ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-500'}`}>
+                        {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                      </div>
+                    </button>
 
-              {isOpen && (
-                <div className="px-5 pb-5 text-xs sm:text-sm text-slate-600 font-medium leading-relaxed border-t border-purple-50 pt-3 bg-purple-50/25">
-                  {faq.a}
-                </div>
-              )}
+                    {isOpen && (
+                      <div className="px-3.5 pb-3.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 pt-2.5 bg-purple-50/20">
+                        {faq.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-      </div>
-
-    </div>
-
-  </div>
-</section>
-
-
-
-
-
-      
+          </div>
+        </div>
+      </section>
 
       {/* 10. TRUST & SAFETY */}
-      <section className="py-10 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-3 text-left">
-            <div className="flex items-center gap-2 text-purple-900 font-medium text-xs">
+      <section className="py-6 bg-white">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-slate-50 p-4 border border-slate-200 space-y-2 text-left">
+            <div className="flex items-center gap-2 text-purple-900 font-bold text-xs">
               <ShieldAlert className="w-4 h-4 text-purple-700 shrink-0" />
-              <span>Trust & Safety Disclaimer</span>
+              <span>Trust &amp; Safety Disclaimer</span>
             </div>
-            <p className="text-[11px] sm:text-xs text-slate-600 font-medium leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
               Care requirements are different for every family. Health Express coordinates options based on the information you provide, but caregiver qualifications, availability, responsibilities, pricing and scope of services should always be confirmed before care begins.
             </p>
-            <p className="text-[11px] sm:text-xs text-slate-600 font-medium leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-slate-600 leading-relaxed">
               For medical or clinical needs, families should use appropriately qualified healthcare professionals and follow the advice of the treating doctor or healthcare team.
             </p>
           </div>
