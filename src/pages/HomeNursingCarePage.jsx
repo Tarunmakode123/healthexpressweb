@@ -1,13 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   Heart, ShieldCheck, Clock, MapPin, CheckCircle2, ChevronDown, ChevronUp, 
   MessageSquare, Stethoscope, Baby, Users, Home, Activity, Sparkles, 
   ArrowRight, ChevronLeft, ChevronRight, HelpCircle, UserCheck, ShieldAlert,
-  Droplet, Syringe, Pill, TestTube
+  Droplet, Syringe, Pill, TestTube, Search, Upload
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
-import PageHeroBanner from '../components/common/PageHeroBanner';
 import {
   InjectionNursingIcon,
   IvDripNursingIcon,
@@ -143,6 +142,8 @@ const FAQS = [
 ];
 
 export default function HomeNursingCarePage({ onOpenUploadModal }) {
+  const navigate = useNavigate();
+  const [nursingSearch, setNursingSearch] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const carouselRef = useRef(null);
 
@@ -165,28 +166,50 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans text-left">
       
-      {/* 1. HERO SECTION */}
+      {/* 1. COMPACT SEARCH + UPLOAD PRESCRIPTION BAR */}
+      <div className="bg-white border-b border-slate-200/90 py-3">
+        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <h1 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight shrink-0">
+            Home Care &amp; Nursing
+          </h1>
 
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-3xl md:justify-end">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = nursingSearch.trim();
+                navigate(q ? `/services?category=home-nursing&search=${encodeURIComponent(q)}` : '/services?category=home-nursing');
+              }}
+              className="relative flex items-center flex-1 bg-slate-50 border border-slate-300 hover:border-purple-400 focus-within:bg-white focus-within:border-purple-600 focus-within:ring-2 focus-within:ring-purple-100 transition-all"
+            >
+              <Search className="w-4 h-4 text-purple-700 ml-3 shrink-0" />
+              <input
+                type="text"
+                value={nursingSearch}
+                onChange={(e) => setNursingSearch(e.target.value)}
+                placeholder="Search home nursing, eldercare & physiotherapy..."
+                className="w-full py-2 pl-2.5 pr-3 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+              />
+              <button
+                type="submit"
+                className="mr-1.5 px-2.5 py-1 bg-white border border-slate-200 text-[11px] font-medium text-slate-600 hover:text-purple-800 inline-flex items-center gap-1 cursor-pointer shrink-0"
+              >
+                <span>Search</span>
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            </form>
 
-
-
-
-    
-
-      {/* 1. HERO BANNER */}
-      <PageHeroBanner
-        badge="HOME NURSING CARE"
-        headline="Care at Home"
-        supportingLine="Skilled support. Familiar comfort."
-        searchPlaceholder="Search home nursing, eldercare & physiotherapy..."
-        onOpenUploadModal={onOpenUploadModal}
-        bgImage="/images/services/nursingbanne.png"
-        highlights={[
-          'Verified ICU & Home Nurses',
-          'Short Visits & 12/24h Care',
-          'Doctor-Guided Care Plans',
-        ]}
-      />
+            <button
+              type="button"
+              onClick={onOpenUploadModal}
+              className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-medium text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <Upload className="w-4 h-4 text-purple-200" />
+              <span>Upload Prescription</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* 2. SLIDING CAROUSEL DIRECTLY BELOW HERO */}
       

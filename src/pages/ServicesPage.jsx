@@ -496,153 +496,53 @@ export default function ServicesPage({ onOpenUploadModal }) {
   return (
     <div className="min-h-screen bg-slate-50/70 pb-20 text-slate-900 text-left font-sans">
       
-      {/* 1. HERO BANNER: CATEGORY-ADAPTIVE HEADLINE + SEARCH + WHATSAPP CARD */}
-      <div className="bg-gradient-to-b from-slate-50 via-purple-50/15 to-white border-b border-slate-200/80 pt-3 pb-8 sm:pt-4 sm:pb-8 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          
-          {/* Top Notice: Up to 70% off with WhatsApp link */}
-          <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 sm:px-5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2.5 text-xs font-medium">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-amber-400 text-slate-950 font-semibold px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
-                OFFER
-              </span>
-              <span className="font-medium text-amber-300 text-xs sm:text-sm">Upto 70% off</span>
-              <span className="text-slate-300">on select services.</span>
+      {/* 1. COMPACT SEARCH + UPLOAD PRESCRIPTION BAR */}
+      <div className="bg-white border-b border-slate-200/90 py-3">
+        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <h1 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight">
+              {selectedCategory === 'all'
+                ? 'All Services'
+                : (categories.find((c) => c.id === selectedCategory || c.slug === selectedCategory)?.name || currentHero.badge)}
+            </h1>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-3xl md:justify-end">
+            <div className="relative flex items-center flex-1 bg-slate-50 border border-slate-300 hover:border-purple-400 focus-within:bg-white focus-within:border-purple-600 focus-within:ring-2 focus-within:ring-purple-100 transition-all">
+              <Search className="w-4 h-4 text-purple-700 ml-3 shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                placeholder={currentHero.placeholder}
+                className="w-full py-2 pl-2.5 pr-8 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => handleSearchChange('')}
+                  className="pr-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              ) : (
+                <span className="mr-2 hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-white border border-slate-200 px-2 py-0.5 shrink-0">
+                  <span>Search</span>
+                  <ArrowRight className="w-3 h-3" />
+                </span>
+              )}
             </div>
 
             <button
-              onClick={() => openWhatsApp("Hello Health Express, I would like to connect with my Care Manager today for the up to 70% discount offer.")}
-              className="text-amber-300 hover:text-white font-bold underline transition-colors cursor-pointer inline-flex items-center gap-1 active:scale-95"
+              type="button"
+              onClick={onOpenUploadModal}
+              className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-medium text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             >
-              <span>Connect with your Care Manager Today</span>
-              <span>→</span>
+              <Upload className="w-4 h-4 text-purple-200" />
+              <span>Upload Prescription</span>
             </button>
           </div>
-
-          <div className="max-w-4xl space-y-3.5 text-left pt-2">
-            <div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-[10px] sm:text-[11px] font-medium uppercase tracking-widest">
-                <Sparkles className="w-3 h-3 text-purple-700" />
-                {currentHero.badge}
-              </span>
-            </div>
-
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-medium text-slate-900 tracking-tight leading-tight">
-              {currentHero.headline}
-            </h1>
-
-            <p className="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed max-w-2xl">
-              {currentHero.supportingLine}
-            </p>
-
-            {/* Search Bar + Upload Prescription Row */}
-            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-start gap-3">
-              <div className="flex-1 space-y-1.5 max-w-xl">
-                <div className="relative flex items-center bg-white rounded-xl border-2 border-slate-200 hover:border-purple-300 focus-within:border-purple-600 focus-within:ring-3 focus-within:ring-purple-100 transition-all shadow-xs">
-                  <div className="pl-3.5 text-purple-700">
-                    <Search className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </div>
-
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => handleSearchChange(e.target.value)}
-                    placeholder={currentHero.placeholder}
-                    className="w-full py-3 pl-2.5 pr-20 text-xs sm:text-sm font-semibold text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
-                  />
-
-                  {searchQuery ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSearchChange('')}
-                      className="pr-3 text-slate-400 hover:text-slate-600 text-xs font-bold cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <div className="mr-2 hidden sm:flex items-center gap-1 text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
-                      <span>Search</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </div>
-                  )}
-                </div>
-
-                <p className="text-[11px] sm:text-xs text-slate-500 font-medium italic pl-1">
-                  Book with confidence—your Health Manager will call with preparation instructions.
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={onOpenUploadModal}
-                className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-medium text-sm shadow-md shadow-purple-700/20 transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer shrink-0"
-              >
-                <Upload className="w-4 h-4 text-purple-200" />
-                <span>Upload Prescription</span>
-              </button>
-            </div>
-
-            {/* Category-Specific Compact Trust Strip (Non-Genomics) */}
-            {selectedCategory !== 'genetics' && (
-              <div className="pt-1 flex flex-wrap items-center gap-2">
-                {(selectedCategory === 'imaging'
-                  ? [
-                      'AERB & NABH Partner Centres',
-                      'MRI, CT, Ultrasound & X-Ray',
-                      'Priority Slot Coordination',
-                    ]
-                  : [
-                      'NABL Certified Partner Labs',
-                      'Free Home Sample Collection',
-                      'Digital Reports in 24–48 hrs',
-                    ]
-                ).map((item) => (
-                  <span
-                    key={item}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200/90 text-[11px] sm:text-xs font-semibold text-slate-700 shadow-2xs"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>{item}</span>
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Dedicated Genomics Trust & Technology Highlights Strip */}
-          {selectedCategory === 'genetics' && (
-            <div className="bg-gradient-to-r from-pink-50/90 via-purple-50/70 to-indigo-50/90 rounded-2xl p-4 sm:p-5 border border-pink-200/80 mt-3 grid grid-cols-2 lg:grid-cols-4 gap-4 text-left shadow-2xs">
-              <div className="flex items-center gap-3">
-                <DnaSampleCollectionIcon className="w-10 h-10 shrink-0" />
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-900">Painless Sample Collection</h4>
-                  <p className="text-[11px] text-slate-600 font-medium">Buccal Swab or Doorstep Blood Draw</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <NgsSequencingIcon className="w-10 h-10 shrink-0" />
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-900">Next-Gen NGS Technology</h4>
-                  <p className="text-[11px] text-slate-600 font-medium">NABL & CAP Accredited Genomics Labs</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <GeneticCounselorSessionIcon className="w-10 h-10 shrink-0" />
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-900">Expert Genetic Counseling</h4>
-                  <p className="text-[11px] text-slate-600 font-medium">1-on-1 Pre & Post Test Clinical Guidance</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <HealthVaultDnaIcon className="w-10 h-10 shrink-0" />
-                <div>
-                  <h4 className="text-xs font-semibold text-slate-900">Lifetime Genetic Privacy</h4>
-                  <p className="text-[11px] text-slate-600 font-medium">100% Encrypted Patient Health Vault</p>
-                </div>
-              </div>
-            </div>
-          )}
-
         </div>
       </div>
 
