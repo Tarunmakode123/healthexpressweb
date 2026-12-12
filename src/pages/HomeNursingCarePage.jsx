@@ -166,21 +166,21 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans text-left">
       
-      {/* 1. COMPACT SEARCH + UPLOAD PRESCRIPTION BAR */}
-      <div className="bg-white border-b border-slate-200/90 py-3">
-        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <h1 className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight shrink-0">
+      {/* 1. COMPACT PROMINENT SEARCH + UPLOAD PRESCRIPTION BAR */}
+      <div className="bg-purple-50/60 border-b border-purple-200/70 py-3.5">
+        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-col lg:flex-row lg:items-center gap-3">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-900 tracking-tight shrink-0">
             Home Care &amp; Nursing
           </h1>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-3xl md:justify-end">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 const q = nursingSearch.trim();
                 navigate(q ? `/services?category=home-nursing&search=${encodeURIComponent(q)}` : '/services?category=home-nursing');
               }}
-              className="relative flex items-center flex-1 bg-slate-50 border border-slate-300 hover:border-purple-400 focus-within:bg-white focus-within:border-purple-600 focus-within:ring-2 focus-within:ring-purple-100 transition-all"
+              className="relative flex items-center flex-1 bg-white border-2 border-purple-300 hover:border-purple-500 focus-within:border-purple-700 focus-within:ring-2 focus-within:ring-purple-200 transition-all shadow-xs"
             >
               <Search className="w-4 h-4 text-purple-700 ml-3 shrink-0" />
               <input
@@ -188,24 +188,31 @@ export default function HomeNursingCarePage({ onOpenUploadModal }) {
                 value={nursingSearch}
                 onChange={(e) => setNursingSearch(e.target.value)}
                 placeholder="Search home nursing, eldercare & physiotherapy..."
-                className="w-full py-2 pl-2.5 pr-3 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+                className="w-full py-2.5 pl-2.5 pr-3 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
               />
               <button
                 type="submit"
-                className="mr-1.5 px-2.5 py-1 bg-white border border-slate-200 text-[11px] font-medium text-slate-600 hover:text-purple-800 inline-flex items-center gap-1 cursor-pointer shrink-0"
+                className="px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
               >
                 <span>Search</span>
-                <ArrowRight className="w-3 h-3" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </form>
+
+            <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1 shrink-0">
+              OR
+            </span>
 
             <button
               type="button"
               onClick={onOpenUploadModal}
-              className="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-medium text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs sm:text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shrink-0"
             >
-              <Upload className="w-4 h-4 text-purple-200" />
+              <Upload className="w-4 h-4 text-emerald-100" />
               <span>Upload Prescription</span>
+              <span className="text-[10px] font-semibold bg-white/20 px-1.5 py-0.5 uppercase tracking-wide">
+                Have a Rx?
+              </span>
             </button>
           </div>
         </div>
