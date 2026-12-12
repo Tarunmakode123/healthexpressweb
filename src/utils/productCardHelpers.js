@@ -126,24 +126,26 @@ export function getConciseCardDescription(service = {}) {
 
   if (raw) {
     const clean = raw.replace(/[.…]+$/, '');
-    if (clean.length <= 86) return `${clean}...`;
-    return `${clean.slice(0, 83).trimEnd()}...`;
+    if (clean.length <= 68) return clean;
+    const sliced = clean.slice(0, 68);
+    const lastSpace = sliced.lastIndexOf(' ');
+    return (lastSpace > 40 ? sliced.slice(0, lastSpace) : sliced).trimEnd();
   }
 
   const cat = String(service.category_name || service.category || '').toLowerCase();
   if (cat.includes('radiology') || cat.includes('imaging')) {
-    return 'Diagnostic imaging scan for accurate clinical evaluation...';
+    return 'Diagnostic imaging scan for accurate clinical evaluation';
   }
   if (cat.includes('genomic')) {
-    return 'Targeted genetic & molecular screening test for personalized insights...';
+    return 'Targeted genetic & molecular screening test for personalized insights';
   }
   if (cat.includes('package')) {
-    return 'Comprehensive multi-parameter preventive health checkup package...';
+    return 'Comprehensive multi-parameter preventive health checkup package';
   }
   if (cat.includes('nursing') || cat.includes('home care')) {
-    return 'Trained bedside clinical & nursing care support at home...';
+    return 'Trained bedside clinical & nursing care support at home';
   }
-  return 'Diagnostic test for clinical screening and health monitoring...';
+  return 'Diagnostic test for clinical screening and health monitoring';
 }
 
 export function getCategoryPrimaryCta(category = '', availabilityStatus = 'bookable') {

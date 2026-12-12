@@ -1139,9 +1139,10 @@ export default function ServicesPage({ onOpenUploadModal }) {
                           {service.name}
                         </Link>
 
-                        {/* 3. Concise 2-line description */}
-                        <p className="text-[11.5px] font-normal text-slate-500 leading-snug line-clamp-2">
-                          {conciseDescription}
+                        {/* 3. Concise description + bold "see more" */}
+                        <p className="text-[11.5px] font-normal text-slate-500 leading-snug">
+                          {conciseDescription}{' '}
+                          <span className="font-semibold text-purple-800 group-hover:underline">see more</span>
                         </p>
 
                         {/* Healthians-style parameter highlight for Health Packages only */}

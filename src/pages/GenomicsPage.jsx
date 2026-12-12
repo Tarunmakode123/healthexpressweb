@@ -443,10 +443,14 @@ export default function GenomicsPage() {
                 const selling = Number(service.selling_price || service.discount_price || service.mrp || 0);
                 const mrp = Number(service.mrp || service.price || selling);
                 const hasDiscount = mrp > selling && selling > 0;
-                const oneLiner =
+                const rawOneLiner = (
                   service.card_summary ||
                   service.description ||
-                  'Clinical-grade genomic testing with actionable digital reporting.';
+                  'Clinical-grade genomic testing with actionable digital reporting'
+                ).replace(/\s+/g, ' ').replace(/[.…]+$/, '').trim();
+                const oneLiner = rawOneLiner.length <= 88
+                  ? rawOneLiner
+                  : rawOneLiner.slice(0, 88).replace(/\s+\S*$/, '').trimEnd();
 
                 return (
                   <div
@@ -468,8 +472,9 @@ export default function GenomicsPage() {
                         {service.name}
                       </h3>
 
-                      <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
-                        {oneLiner}
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        {oneLiner}{' '}
+                        <span className="font-semibold text-purple-800 group-hover:underline">see more</span>
                       </p>
 
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 pt-1">
