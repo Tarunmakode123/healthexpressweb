@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { 
   SURGERY_SPECIALITIES, POPULAR_SURGERIES_CATEGORIES, SURGERIES_FAQ 
 } from '../data/surgeries';
 import { 
   Stethoscope, Upload, MessageSquare, ArrowRight, ShieldCheck, ChevronRight, 
   ChevronDown, HelpCircle, CheckCircle2, UserCheck, Activity, Heart, Brain, 
-  Eye, Bone, Dna, Sparkles, ShieldAlert, Shield, Clock, Building2, X, Phone
+  Eye, Bone, Dna, Sparkles, ShieldAlert, Shield, Clock, Building2, X, Phone, Search
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import { HEALTH_MANAGER_PHONE } from '../config/constants';
 import DiscountHeroBanner from '../components/common/DiscountHeroBanner';
-import PageHeroBanner from '../components/common/PageHeroBanner';
 import SurgerySpecialityIcon, {
   SurgeryCategoryIcon,
   SpecialistMatchIcon,
@@ -26,6 +25,8 @@ const iconMap = {
 };
 
 export default function SurgeriesPage({ onOpenUploadModal }) {
+  const navigate = useNavigate();
+  const [surgerySearch, setSurgerySearch] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
 
   const toggleFaq = (idx) => {
@@ -56,20 +57,58 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
   return (
     <div className="min-h-screen bg-slate-50/50 pb-20 text-left relative">
       
-      {/* 1. HERO BANNER */}
-      <PageHeroBanner
-        badge="SURGERIES & SPECIALIST CARE"
-        headline="Surgery, Simplified"
-        supportingLine="Trusted care from consultation to recovery."
-        searchPlaceholder="Search surgical procedures (e.g. Laser Piles, Hernia, Gallbladder, Knee)..."
-        bgImage="/images/services/surgeryicon.png"
-        onOpenUploadModal={onOpenUploadModal}
-        highlights={[
-          '40+ NABH Partner Hospitals',
-          'Free Cost Estimate & Second Opinion',
-          'Cashless Insurance Assistance',
-        ]}
-      />
+      {/* 1. COMPACT PROMINENT SEARCH + UPLOAD PRESCRIPTION BAR */}
+      <div className="bg-purple-50/60 border-b border-purple-200/70 py-3.5">
+        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-col lg:flex-row lg:items-center gap-3">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-900 tracking-tight shrink-0">
+            Surgeries &amp; Specialist Care
+          </h1>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = surgerySearch.trim();
+                if (!q) return;
+                navigate(`/services?search=${encodeURIComponent(q)}`);
+              }}
+              className="relative flex items-center flex-1 bg-white border-2 border-purple-300 hover:border-purple-500 focus-within:border-purple-700 focus-within:ring-2 focus-within:ring-purple-200 transition-all shadow-xs"
+            >
+              <Search className="w-4 h-4 text-purple-700 ml-3 shrink-0" />
+              <input
+                type="text"
+                value={surgerySearch}
+                onChange={(e) => setSurgerySearch(e.target.value)}
+                placeholder="Search surgical procedures (e.g. Laser Piles, Hernia, Gallbladder, Knee)..."
+                className="w-full py-2.5 pl-2.5 pr-3 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+              >
+                <span>Search</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </form>
+
+            <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1 shrink-0">
+              OR
+            </span>
+
+            <button
+              type="button"
+              onClick={onOpenUploadModal}
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs sm:text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            >
+              <Upload className="w-4 h-4 text-emerald-100" />
+              <span>Upload Prescription</span>
+              <span className="text-[10px] font-semibold bg-white/20 px-1.5 py-0.5 uppercase tracking-wide">
+                Have a Rx?
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 space-y-16">
         
