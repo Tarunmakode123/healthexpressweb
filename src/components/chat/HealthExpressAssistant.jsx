@@ -1,19 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   MessageSquare, X, Send, Sparkles, Phone, Upload, ArrowRight, 
-  RotateCcw, ShieldCheck, CheckCircle2, ChevronDown, Activity, ChevronRight, User, PhoneCall
+  RotateCcw, ShieldCheck, CheckCircle2, ChevronDown, Activity, ChevronRight, User, PhoneCall,
+  FileText, ThumbsUp, ThumbsDown, Clock, Building2
 } from 'lucide-react';
 import { askGeminiAssistant } from '../../services/geminiService';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import { useAuth } from '../../context/AuthContext';
 import { HEX_SPECIFICATION } from '../../data/chatbotKnowledge';
+import ChatMarkdown from './ChatMarkdown';
 
 export default function HealthExpressAssistant({ onOpenUploadModal }) {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputQuery, setInputQuery] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [loadingLabel, setLoadingLabel] = useState('HEX is finding the relevant information...');
+  const [feedbackMap, setFeedbackMap] = useState(() => {
+    try {
+      const saved = localStorage.getItem('hex_chat_feedback');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
+  });
 
   // User Lead Capture (Rule 19)
   const [guestName, setGuestName] = useState('');
@@ -110,6 +121,9 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
     const query = textToSend.trim();
     if (!query) return;
 
+    // Capture prior conversation history before appending the new user message (avoids duplicate turn)
+    const priorHistory = messages.slice(-6);
+
     // Append User Message
     const userMsg = {
       id: Date.now(),
@@ -119,20 +133,41 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
 
     setMessages((prev) => [...prev, userMsg]);
     setInputQuery('');
+    const isServiceQuery = /\b(price|cost|rate|test|cbc|package|scan|mri|ct|lab|nursing|slot|pincode|pin)\b/i.test(query);
+    setLoadingLabel(
+      isServiceQuery
+        ? 'HEX is checking the latest service information...'
+        : 'HEX is finding the relevant information...',
+    );
     setIsTyping(true);
 
+    let activePincode = null;
     try {
-      const response = await askGeminiAssistant(query, messages, {
-        userName: guestName || user?.name,
-        userPhone: guestPhone || user?.phone
+      activePincode = sessionStorage.getItem('he_user_pincode') || null;
+    } catch {
+      activePincode = null;
+    }
+
+    try {
+      const response = await askGeminiAssistant(query, priorHistory, {
+        currentPath: location.pathname,
+        pincode: activePincode,
+        userName: guestName || user?.name
       });
 
       const assistantMsg = {
         id: Date.now() + 1,
         sender: 'assistant',
+        canRate: true,
         text: response.text,
-        quickReplies: response.quickReplies,
-        whatsappMsg: response.whatsappMsg
+        links: Array.isArray(response.links) ? response.links : [],
+        sources: Array.isArray(response.sources) ? response.sources : [],
+        serviceCards: Array.isArray(response.serviceCards) ? response.serviceCards : [],
+        provider: response.provider || null,
+        answerType: response.answerType || null,
+        toolsUsed: Array.isArray(response.toolsUsed) ? response.toolsUsed : [],
+        quickReplies: Array.isArray(response.quickReplies) ? response.quickReplies : [],
+        whatsappMsg: response.whatsappMsg || null
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
@@ -141,7 +176,10 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
       const fallbackMsg = {
         id: Date.now() + 1,
         sender: 'assistant',
+        canRate: true,
         text: "I am having a brief connection glitch. Please allow me to connect you directly with your Health Manager on WhatsApp.",
+        sources: [],
+        serviceCards: [],
         quickReplies: [
           { label: "💬 Connect with Health Manager", action: "whatsapp_general" }
         ]
@@ -149,6 +187,20 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
       setMessages((prev) => [...prev, fallbackMsg]);
     } finally {
       setIsTyping(false);
+    }
+  };
+
+  const handleFeedback = (msgId, rating) => {
+    if (!msgId || feedbackMap[msgId]) return;
+    const next = {
+      ...feedbackMap,
+      [msgId]: { rating, ratedAt: new Date().toISOString() },
+    };
+    setFeedbackMap(next);
+    try {
+      localStorage.setItem('hex_chat_feedback', JSON.stringify(next));
+    } catch {
+      // Ignore storage quota errors
     }
   };
 
@@ -275,9 +327,167 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
                         : 'bg-white text-slate-800 border border-purple-100 rounded-bl-xs'
                     }`}
                   >
-                    <p className="whitespace-pre-line">{msg.text}</p>
+                    {msg.sender === 'assistant' ? (
+                      <ChatMarkdown text={msg.text} onNavigate={() => setIsOpen(false)} />
+                    ) : (
+                      <p className="whitespace-pre-line">{msg.text}</p>
+                    )}
                   </div>
                 </div>
+
+                {/* Live Service Cards (only when Supabase returned structured catalog items) */}
+                {msg.sender === 'assistant' && msg.serviceCards && msg.serviceCards.length > 0 && (
+                  <div className="w-full max-w-[95%] pl-9 space-y-2">
+                    {msg.serviceCards.map((card, idx) => (
+                      <div
+                        key={card.slug || idx}
+                        className="p-2.5 rounded-xl bg-white border border-purple-100 shadow-xs space-y-1.5"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="font-bold text-slate-900 text-[11px] leading-snug">
+                            {card.name}
+                          </div>
+                          <div className="text-right shrink-0">
+                            {card.price_status === 'QUOTATION_REQUIRED' || !card.selling_price ? (
+                              <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">
+                                Quotation Required
+                              </span>
+                            ) : (
+                              <div className="flex items-baseline gap-1 justify-end">
+                                <span className="text-xs font-extrabold text-purple-900">
+                                  ₹{card.selling_price}
+                                </span>
+                                {card.mrp && card.mrp > card.selling_price && (
+                                  <span className="text-[10px] text-slate-400 line-through">
+                                    ₹{card.mrp}
+                                  </span>
+                                )}
+                                {card.discount_percentage > 0 && (
+                                  <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full">
+                                    {card.discount_percentage}% off
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-600">
+                          {card.provider && (
+                            <span className="inline-flex items-center gap-1">
+                              <Building2 className="w-3 h-3 text-purple-500" />
+                              <span>{card.provider}</span>
+                            </span>
+                          )}
+                          {card.turnaround_time && (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-purple-500" />
+                              <span>{card.turnaround_time}</span>
+                            </span>
+                          )}
+                        </div>
+
+                        {card.patient_preparation && (
+                          <div className="text-[10px] text-slate-600 bg-slate-50 px-2 py-1 rounded-lg">
+                            <span className="font-semibold text-slate-700">Prep:</span> {card.patient_preparation}
+                          </div>
+                        )}
+
+                        {card.url_path && (
+                          <div className="pt-0.5">
+                            <Link
+                              to={card.url_path}
+                              onClick={() => setIsOpen(false)}
+                              className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 hover:text-purple-900"
+                            >
+                              <span>View Service</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Source Citations (rendered only when non-empty) */}
+                {msg.sender === 'assistant' && msg.sources && msg.sources.length > 0 && (
+                  <div className="w-full max-w-[95%] pl-9">
+                    <div className="px-2.5 py-2 rounded-xl bg-slate-100/80 border border-slate-200/80 space-y-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                        Sources
+                      </div>
+                      <ul className="space-y-1">
+                        {msg.sources.map((src, idx) => (
+                          <li key={`${src.path}-${idx}`} className="flex items-center gap-1.5 text-[11px]">
+                            <FileText className="w-3 h-3 text-purple-600 shrink-0" />
+                            <Link
+                              to={src.path}
+                              onClick={() => setIsOpen(false)}
+                              className="font-medium text-purple-800 hover:underline truncate"
+                            >
+                              {src.title}
+                            </Link>
+                            <span className="text-[10px] text-slate-500 shrink-0">
+                              — {src.type === 'live_catalog' ? 'Live catalog' : src.type === 'verified_data' ? 'Verified guide' : 'Official website'}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                {/* Clickable Page & Service Links (shown when no sources/cards already link them) */}
+                {msg.links && msg.links.length > 0 && !(msg.sources && msg.sources.length > 0) && (
+                  <div className="flex flex-wrap gap-1.5 pt-0.5 max-w-[95%]">
+                    {msg.links.map((link, idx) => (
+                      <Link
+                        key={idx}
+                        to={link.path || '/services'}
+                        onClick={() => setIsOpen(false)}
+                        className="px-2.5 py-1 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>{link.label || 'View Details'}</span>
+                        <ArrowRight className="w-3 h-3 text-purple-600" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+
+                {/* Answer Feedback Controls */}
+                {msg.sender === 'assistant' && msg.canRate && (
+                  <div className="flex items-center gap-1.5 pl-9 pt-0.5">
+                    {feedbackMap[msg.id] ? (
+                      <span className="text-[10px] text-slate-500 font-medium">
+                        Thanks for your feedback ({feedbackMap[msg.id].rating === 'up' ? 'Helpful' : 'Not helpful'})
+                      </span>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleFeedback(msg.id, 'up')}
+                          aria-label="Mark answer helpful"
+                          aria-pressed={false}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors cursor-pointer"
+                        >
+                          <ThumbsUp className="w-3 h-3" />
+                          <span>Helpful</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleFeedback(msg.id, 'down')}
+                          aria-label="Mark answer not helpful"
+                          aria-pressed={false}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium text-slate-500 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                        >
+                          <ThumbsDown className="w-3 h-3" />
+                          <span>Not helpful</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
 
                 {/* Direct WhatsApp Callout Banner */}
                 {msg.whatsappMsg && (
@@ -353,7 +563,7 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
                   <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce [animation-delay:0.2s]"></span>
                   <span className="w-1.5 h-1.5 rounded-full bg-purple-600 animate-bounce [animation-delay:0.4s]"></span>
                 </div>
-                <span>HEX is retrieving approved information...</span>
+                <span>{loadingLabel}</span>
               </div>
             )}
 

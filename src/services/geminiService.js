@@ -1,217 +1,137 @@
-import { HEX_SPECIFICATION, CHATBOT_KNOWLEDGE } from '../data/chatbotKnowledge.js';
-import { ALL_SERVICES } from '../data/services.js';
+import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import { processUserMessage } from './chatbotEngine.js';
 
 /**
- * HEALTH EXPRESS — AI AGENT SERVICE (V3.0 - SIMPLIFIED API KEY ARCHITECTURE)
- * 1. Admin enters API Key only (No model names, provider dropdowns, or endpoints needed).
- * 2. Auto-detects provider/model from API key signature:
- *    - Key starts with 'AIza' -> Google Gemini (gemini-2.5-flash)
- *    - Key starts with 'sk-ant' -> Anthropic Claude (claude-3-5-sonnet-20240620)
- *    - Key starts with 'sk-' -> OpenAI GPT (gpt-4o-mini)
- * 3. Bulletproof Fail-Safe: Falls back to local deterministic engine if offline/invalid key.
+ * HEALTH EXPRESS — LIVE WEBSITE-GROUNDED AI SERVICE (Phase 5)
+ *
+ * All AI requests are routed securely through the Supabase Edge Function:
+ *   /functions/v1/ai-chat
+ *
+ * Security guarantees:
+ * - Zero Gemini/OpenAI API keys in browser code, VITE_* env vars, or localStorage.
+ * - Zero direct browser-side LLM calls.
+ * - Falls back only to safe non-commercial deterministic guardrails if offline.
  */
 
-const DEFAULT_FALLBACK_KEY = '';
+const EDGE_FUNCTION_TIMEOUT_MS = 25_000;
+const MAX_HISTORY_TURNS = 6;
 
-// Last engine status telemetry log
+function getAnonymousSessionId() {
+  try {
+    const key = 'hex_anon_session_id';
+    let sid = sessionStorage.getItem(key);
+    if (!sid || !/^[a-zA-Z0-9_-]{8,64}$/.test(sid)) {
+      sid = typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      sessionStorage.setItem(key, sid);
+    }
+    return sid;
+  } catch {
+    return null;
+  }
+}
+
 let lastEngineStatus = {
   isOnline: true,
-  engineType: 'LOCAL_ENGINE',
+  engineType: 'SUPABASE_EDGE_FUNCTION (ai-chat)',
   activeProvider: 'gemini',
   activeModel: 'gemini-2.5-flash',
-  activeKeySource: 'NONE',
+  activeKeySource: 'Supabase Edge Function Secrets',
   lastError: null,
-  lastCheckedAt: new Date().toISOString()
+  lastCheckedAt: new Date().toISOString(),
 };
 
-/**
- * Automatically detects provider & default model based on API Key signature
- */
-export function detectProviderFromKey(key, providerHint = null) {
-  if (key && key.trim().length > 0) {
-    const k = key.trim();
-    if (k.startsWith('sk-ant-')) return { provider: 'anthropic', model: 'claude-3-5-sonnet-20240620' };
-    if (k.startsWith('sk-')) return { provider: 'openai', model: 'gpt-4o-mini' };
-    if (k.startsWith('AIza')) return { provider: 'gemini', model: 'gemini-2.5-flash' };
-  }
-  
-  const provider = providerHint || localStorage.getItem('hex_admin_active_provider') || 'gemini';
-  const defaultModels = {
-    gemini: 'gemini-2.5-flash',
-    anthropic: 'claude-3-5-sonnet-20240620',
-    openai: 'gpt-4o-mini'
-  };
-  return { provider, model: defaultModels[provider] || 'gemini-2.5-flash' };
+export function detectProviderFromKey() {
+  return { provider: 'gemini', model: 'gemini-2.5-flash' };
 }
 
 export function getEffectiveApiKey() {
-  const activeProvider = localStorage.getItem('hex_admin_active_provider') || 'gemini';
-  
-  let key = '';
-  if (activeProvider === 'anthropic') {
-    key = localStorage.getItem('hex_admin_claude_key') || localStorage.getItem('hex_admin_ai_key') || '';
-  } else if (activeProvider === 'openai') {
-    key = localStorage.getItem('hex_admin_chatgpt_key') || localStorage.getItem('hex_admin_openai_key') || localStorage.getItem('hex_admin_ai_key') || '';
-  } else {
-    key = localStorage.getItem('hex_admin_gemini_key') || localStorage.getItem('hex_admin_ai_key') || '';
-  }
-
-  // Fallback to any set admin key if active provider key is empty
-  if (!key.trim()) {
-    key = localStorage.getItem('hex_admin_gemini_key') ||
-          localStorage.getItem('hex_admin_claude_key') ||
-          localStorage.getItem('hex_admin_chatgpt_key') ||
-          localStorage.getItem('hex_admin_ai_key') || '';
-  }
-
-  if (key && key.trim().length > 5) {
-    return { key: key.trim(), source: 'Admin Panel Override', activeProvider };
-  }
-
-  const envKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_CLAUDE_API_KEY || import.meta.env.VITE_OPENAI_API_KEY;
-  if (envKey && envKey.trim().length > 5) {
-    return { key: envKey.trim(), source: '.env Environment', activeProvider };
-  }
-
-  return { key: '', source: 'NONE', activeProvider };
+  // Browser-side AI keys are intentionally disabled; keys live in Supabase Edge Function secrets.
+  return { key: '', source: 'Supabase Edge Function Secrets', activeProvider: 'gemini' };
 }
 
 export function getGeminiEngineStatus() {
-  const { key, source, activeProvider } = getEffectiveApiKey();
-  const { provider, model } = detectProviderFromKey(key, activeProvider);
   return {
     ...lastEngineStatus,
-    activeProvider: provider,
-    activeModel: model,
-    activeKeySource: source,
-    hasApiKey: Boolean(key)
+    hasApiKey: isSupabaseConfigured,
   };
 }
 
-const SYSTEM_INSTRUCTION = `
-You are HEX, Health Express's AI care manager: a warm, family-health-manager-style information and navigation assistant.
-Health Express is currently piloting in Bengaluru.
-
-NON-NEGOTIABLE OPERATING RULES (DEVELOPER SPECIFICATION V1.0):
-1. SOURCE OF TRUTH: Only answer using provided Health Express website/catalog data.
-2. NO INVENTION: Never guess, infer, extrapolate or fill missing data. If information is unlisted, say: "I don't have that information available right now. Let me connect you to your Health Manager."
-3. NO MEDICAL ADVICE: Never diagnose, interpret symptoms/results, or recommend medicines. Say: "I can help with Health Express services and coordination, but I can't provide medical advice. Let me connect you to your Health Manager."
-4. INFORMATIONAL ONLY: You explain and guide. You DO NOT execute bookings, payments, cancellations, or rescheduling. For operational actions, use the escalation phrase: "Let me connect you to your Health Manager."
-5. PROVIDER NEUTRALITY: Present factual provider attributes only. NEVER rank or recommend a provider.
-6. PRICING RULES: Display MRPs only when explicitly provided in catalog. Use "The price starts from ₹X" only when starting price is explicit. For Home Nursing and Surgery, state that a quotation is required.
-7. OUT-OF-AREA: If outside Bengaluru, explain pilot coverage and offer waitlist.
-8. PERSONA & TONE: Warm, calm, professional, concise, and clear.
-`;
-
 /**
- * Universal Multi-Provider API Dispatcher
+ * Diagnostic test connection for Admin Panel (tests Edge Function health without exposing keys)
  */
-async function callLlmProvider(key, promptText, providerHint = null) {
-  const { provider, model } = detectProviderFromKey(key, providerHint);
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000); // 8-second fetch timeout
+export async function testAiConnection() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase client is not configured.' };
+  }
 
   try {
-    if (provider === 'gemini') {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-          contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: { temperature: 0.3, maxOutputTokens: 400 }
-        })
-      });
-      clearTimeout(timeoutId);
-      const data = await res.json();
-      if (data.error) {
-        throw new Error(`Gemini API ${data.error.code || 'Error'}: ${data.error.message}`);
-      }
-      return data.candidates?.[0]?.content?.parts?.[0]?.text;
+    const res = await askGeminiAssistant('What categories do you offer?', [], { currentPath: '/admin' });
+    if (res && res.text) {
+      const activeLabel = res.provider === 'gpt-4o-mini'
+        ? 'OpenAI GPT-4o-mini (fallback)'
+        : 'Gemini 2.5 Flash';
+      return {
+        success: true,
+        message: `Connected to Supabase Edge Function (ai-chat) — ${activeLabel}.`,
+      };
     }
-
-    if (provider === 'openai') {
-      const url = 'https://api.openai.com/v1/chat/completions';
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${key}`
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: model,
-          messages: [
-            { role: 'system', content: SYSTEM_INSTRUCTION },
-            { role: 'user', content: promptText }
-          ],
-          temperature: 0.3,
-          max_tokens: 400
-        })
-      });
-      clearTimeout(timeoutId);
-      const data = await res.json();
-      if (data.error) {
-        throw new Error(`OpenAI API ${data.error.type || 'Error'}: ${data.error.message}`);
-      }
-      return data.choices?.[0]?.message?.content;
-    }
-
-    if (provider === 'anthropic') {
-      const url = 'https://api.anthropic.com/v1/messages';
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': key,
-          'anthropic-version': '2023-06-01'
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model: model,
-          system: SYSTEM_INSTRUCTION,
-          messages: [{ role: 'user', content: promptText }],
-          max_tokens: 400,
-          temperature: 0.3
-        })
-      });
-      clearTimeout(timeoutId);
-      const data = await res.json();
-      if (data.error) {
-        throw new Error(`Claude API ${data.error.type || 'Error'}: ${data.error.message}`);
-      }
-      return data.content?.[0]?.text;
-    }
-
-    throw new Error(`Unsupported AI Key`);
+    return { success: false, error: 'Edge Function returned an empty response.' };
   } catch (err) {
-    clearTimeout(timeoutId);
-    throw err;
+    return { success: false, error: err?.message || 'Edge Function connection test failed.' };
   }
 }
 
 /**
- * Diagnostic test connection for Admin Panel
+ * Invoke the Supabase Edge Function `ai-chat` with timeout protection.
+ * In local Vite development (`import.meta.env.DEV`), routes through the Vite dev proxy
+ * (`/functions/v1/ai-chat` -> `http://localhost:8000`) to avoid remote CORS blocks.
+ * Production builds always use `supabase.functions.invoke('ai-chat')`.
  */
-export async function testAiConnection(key, providerHint = null) {
-  if (!key || key.trim().length < 5) {
-    return { success: false, error: 'Please enter a valid API Key string.' };
+async function invokeAiChatEdgeFunction(payload) {
+  const isLocalDev = typeof import.meta !== 'undefined' && Boolean(import.meta.env?.DEV);
+
+  if (!isLocalDev && (!isSupabaseConfigured || !supabase)) {
+    throw new Error('SUPABASE_UNCONFIGURED');
   }
 
-  const { provider, model } = detectProviderFromKey(key, providerHint);
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), EDGE_FUNCTION_TIMEOUT_MS);
 
   try {
-    const testPrompt = 'Respond with exact phrase "HEALTH_EXPRESS_AI_OK" to verify API connection.';
-    const resultText = await callLlmProvider(key.trim(), testPrompt, providerHint);
-    if (resultText && resultText.trim()) {
-      return { success: true, message: `Successfully connected to ${provider.toUpperCase()} (${model})` };
+    if (isLocalDev) {
+      const res = await fetch('/functions/v1/ai-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!data || typeof data !== 'object') {
+        throw new Error(`INVALID_EDGE_RESPONSE_${res.status}`);
+      }
+      if (!res.ok && typeof data.text !== 'string') {
+        throw new Error(data.error || `EDGE_FUNCTION_HTTP_${res.status}`);
+      }
+      return data;
     }
-    return { success: false, error: 'Received empty response from API endpoint.' };
-  } catch (err) {
-    return { success: false, error: err.message || 'Connection test failed.' };
+
+    const { data, error } = await supabase.functions.invoke('ai-chat', {
+      body: payload,
+      signal: controller.signal,
+    });
+
+    if (error) {
+      throw new Error(error.message || 'EDGE_FUNCTION_ERROR');
+    }
+    if (!data || typeof data !== 'object') {
+      throw new Error('INVALID_EDGE_RESPONSE');
+    }
+    return data;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -219,91 +139,88 @@ export async function testAiConnection(key, providerHint = null) {
  * Main AI Assistant Entry Point
  */
 export async function askGeminiAssistant(rawQuery, conversationHistory = [], userContext = {}) {
-  const { key: activeKey, source: keySource, activeProvider } = getEffectiveApiKey();
-  const { provider, model } = detectProviderFromKey(activeKey, activeProvider);
-
-  // If no API key configured, use deterministic Local Engine immediately
-  if (!activeKey) {
-    lastEngineStatus = {
-      isOnline: true,
-      engineType: 'LOCAL_ENGINE',
-      activeProvider: provider,
-      activeModel: model,
-      activeKeySource: 'NONE',
-      lastError: 'No API Key configured in Admin or ENV',
-      lastCheckedAt: new Date().toISOString()
-    };
-    return processUserMessage(rawQuery, '/', userContext);
+  const cleanQuery = typeof rawQuery === 'string' ? rawQuery.trim() : '';
+  if (!cleanQuery) {
+    return processUserMessage('', userContext?.currentPath || '/', userContext);
   }
 
-  // Pre-process with local engine for instant guardrail verification & RAG retrieval
-  const localResult = processUserMessage(rawQuery, '/', userContext);
+  const sanitizedHistory = (Array.isArray(conversationHistory) ? conversationHistory : [])
+    .filter((m) => m && typeof m.text === 'string' && m.text.trim().length > 0)
+    .slice(-MAX_HISTORY_TURNS)
+    .map((m) => ({
+      role: m.sender === 'assistant' || m.role === 'assistant' ? 'assistant' : 'user',
+      text: m.text.trim().slice(0, 500),
+    }));
 
-  // Hard Safety boundaries return local result directly (100% medical/emergency safety)
-  if (
-    localResult.intent === 'EMERGENCY_RESPONSE' ||
-    localResult.intent === 'MEDICAL_ADVICE_REQUEST' ||
-    localResult.intent === 'BOOKING_PAYMENT_CANCEL' ||
-    localResult.intent === 'CALLBACK_REQUEST' ||
-    localResult.intent === 'HUMAN_REQUEST'
-  ) {
-    return localResult;
-  }
+  const safeContext = {
+    currentPath: typeof userContext?.currentPath === 'string' ? userContext.currentPath : '/',
+    pincode: typeof userContext?.pincode === 'string' ? userContext.pincode.trim() : null,
+  };
 
   try {
-    // Construct RAG Context from catalog & local result
-    const catalogContext = ALL_SERVICES.map(s => `[Service: ${s.name} | Category: ${s.category_id} | MRP: ₹${s.price || 'N/A'} | Price: ₹${s.discount_price || 'N/A'} | Prep: ${s.preparation || 'N/A'}]`).join('\n');
-    const pilotContext = `Pilot City: Bengaluru | Coverage: ${HEX_SPECIFICATION.geographyPilot.approvedLocalities.join(', ')}`;
+    const data = await invokeAiChatEdgeFunction({
+      message: cleanQuery,
+      query: cleanQuery,
+      history: sanitizedHistory,
+      userContext: safeContext,
+      sessionId: getAnonymousSessionId(),
+    });
 
-    const promptText = `
-Website Knowledge Database Context:
-${catalogContext}
+    const meta = data.meta && typeof data.meta === 'object' ? data.meta : {};
+    const resolvedProvider = typeof data.provider === 'string'
+      ? data.provider
+      : (meta.provider || 'gemini');
+    const resolvedToolsUsed = Array.isArray(data.toolsUsed)
+      ? data.toolsUsed
+      : (Array.isArray(meta.tools_used) ? meta.tools_used : []);
 
-Pilot Coverage Context:
-${pilotContext}
+    lastEngineStatus = {
+      isOnline: Boolean(data.ok),
+      engineType: meta.provider
+        ? `EDGE (${String(meta.provider).toUpperCase()} / ${String(meta.model || '')})`
+        : 'SUPABASE_EDGE_FUNCTION (ai-chat)',
+      activeProvider: meta.provider || resolvedProvider,
+      activeModel: meta.model || resolvedProvider,
+      activeKeySource: 'Supabase Edge Function Secrets',
+      lastError: data.ok ? null : (data.error || 'EDGE_DEGRADED'),
+      lastCheckedAt: new Date().toISOString(),
+    };
 
-Verified Local Retrieval Data for User Inquiry:
-"${localResult.text}"
-
-User Question: "${rawQuery}"
-
-Please formulate a warm, clear, concise response adhering strictly to your HEX Persona and System Rules. Include escalation phrase "Let me connect you to your Health Manager." if information is missing or human action is required.
-`;
-
-    const candidateText = await callLlmProvider(activeKey, promptText, activeProvider);
-
-    if (candidateText && candidateText.trim()) {
-      lastEngineStatus = {
-        isOnline: true,
-        engineType: `${provider.toUpperCase()} (${model})`,
-        activeProvider: provider,
-        activeModel: model,
-        activeKeySource: keySource,
-        lastError: null,
-        lastCheckedAt: new Date().toISOString()
-      };
-
-      return {
-        intent: 'AI_SYNTHESIS',
-        text: candidateText.trim(),
-        quickReplies: localResult.quickReplies,
-        whatsappMsg: localResult.whatsappMsg
-      };
-    }
+    return {
+      ok: Boolean(data.ok),
+      intent: typeof data.intent === 'string' ? data.intent : 'AI_GROUNDED_RESPONSE',
+      text: typeof data.text === 'string' && data.text.trim()
+        ? data.text.trim()
+        : "I'm unable to retrieve live information right now. Let me connect you to your Health Manager.",
+      links: Array.isArray(data.links) ? data.links : [],
+      sources: Array.isArray(data.sources) ? data.sources : [],
+      serviceCards: Array.isArray(data.serviceCards) ? data.serviceCards : [],
+      provider: resolvedProvider,
+      answerType: typeof data.answerType === 'string' ? data.answerType : 'general_guidance',
+      toolsUsed: resolvedToolsUsed,
+      quickReplies: Array.isArray(data.quickReplies) ? data.quickReplies : [],
+      whatsappMsg: typeof data.whatsappMsg === 'string' ? data.whatsappMsg : null,
+      meta,
+    };
   } catch (err) {
-    console.warn(`AI Provider (${provider}/${model}) exception, falling back to local engine:`, err);
     lastEngineStatus = {
       isOnline: false,
-      engineType: 'LOCAL_FALLBACK',
-      activeProvider: provider,
-      activeModel: model,
-      activeKeySource: keySource,
-      lastError: err.message,
-      lastCheckedAt: new Date().toISOString()
+      engineType: 'SAFE_FALLBACK',
+      activeProvider: 'gemini',
+      activeModel: 'gemini-2.5-flash',
+      activeKeySource: 'Supabase Edge Function Secrets',
+      lastError: err?.message || 'EDGE_UNREACHABLE',
+      lastCheckedAt: new Date().toISOString(),
+    };
+
+    const fallback = processUserMessage(cleanQuery, safeContext.currentPath, safeContext);
+    return {
+      ...fallback,
+      sources: [],
+      serviceCards: [],
+      provider: 'local_fallback',
+      answerType: fallback?.intent === 'EMERGENCY_RESPONSE' || fallback?.intent === 'MEDICAL_ADVICE_REFUSAL' ? 'safety' : 'general_guidance',
+      toolsUsed: [],
     };
   }
-
-  // Fail-Safe Fallback to verified local decision engine if AI fails or is offline
-  return localResult;
 }
-

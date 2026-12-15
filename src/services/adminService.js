@@ -1160,3 +1160,37 @@ export async function toggleAdminServiceStatus(id, activeStatus) {
     return { success: false, error: err.message };
   }
 }
+
+/**
+ * Fetch AI Chatbot Usage, Token & Cost Summary for Admin Dashboard (Phase 9)
+ */
+export async function fetchAdminAiUsageSummary(range = 'month') {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.', migrationPending: false };
+  }
+
+  try {
+    const { data, error } = await supabase.rpc('get_admin_ai_usage_summary', {
+      p_range: range,
+    });
+
+    if (error) {
+      const msg = error.message || '';
+      const isMissingRpc =
+        error.code === 'PGRST202' ||
+        error.code === '42883' ||
+        msg.includes('get_admin_ai_usage_summary');
+      return {
+        success: false,
+        migrationPending: isMissingRpc,
+        error: isMissingRpc
+          ? 'Phase 9 SQL migration (20261216_ai_usage_budget_and_rate_limit.sql) has not been executed yet.'
+          : msg,
+      };
+    }
+
+    return { success: true, data };
+  } catch (err) {
+    return { success: false, migrationPending: false, error: err?.message || 'Failed to load AI usage summary.' };
+  }
+}

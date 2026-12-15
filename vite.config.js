@@ -42,4 +42,12 @@ export default defineConfig({
     tailwindcss(),
     authSmsHookPlugin()
   ],
+  server: {
+    proxy: {
+      '/functions/v1/ai-chat': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+    },
+  },
 });

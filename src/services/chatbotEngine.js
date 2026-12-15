@@ -1,117 +1,14 @@
-import { CHATBOT_KNOWLEDGE, HEX_SPECIFICATION } from '../data/chatbotKnowledge.js';
-import { ALL_SERVICES, CATEGORIES } from '../data/services.js';
+import { HEX_SPECIFICATION } from '../data/chatbotKnowledge.js';
 import { DEFAULT_MESSAGES } from '../utils/whatsapp.js';
 
 /**
- * HEALTH EXPRESS — HEX AI AGENT DECISION & INTENT ENGINE (V1.0)
- * Robust Intent Parser & Non-Negotiable Specification Enforcer
+ * HEALTH EXPRESS — DETERMINISTIC OFFLINE FALLBACK ENGINE
+ *
+ * Used ONLY when the live Supabase Edge Function (`ai-chat`) is unreachable.
+ * IMPORTANT: Never quotes hardcoded prices, discounts, or service counts.
  */
 
-// Search Intent Stop Words (Intent terms stripped out so product name matching is 100% accurate)
-const STOP_WORDS = new Set([
-  'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
-  'and', 'or', 'but', 'if', 'so', 'as', 'also', 'yet', 'nor', 'not',
-  'what', 'which', 'who', 'whom', 'this', 'that', 'these', 'those',
-  'am', 'do', 'does', 'did', 'doing', 'have', 'has', 'had', 'having',
-  'how', 'much', 'many', 'cost', 'costs', 'price', 'prices', 'pricing',
-  'mrp', 'rate', 'rates', 'fee', 'fees', 'charge', 'charges', 'pay', 'payment',
-  'for', 'of', 'in', 'on', 'at', 'by', 'to', 'from', 'with', 'about',
-  'tell', 'me', 'give', 'can', 'you', 'show', 'where', 'available',
-  'provide', 'provides', 'provider', 'offer', 'offers', 'offering',
-  'service', 'services', 'test', 'tests', 'scan', 'scans', 'checkup',
-  'checkups', 'package', 'packages', 'profile', 'profiles', 'panel', 'panels',
-  'please', 'thanks', 'thank', 'good', 'hi', 'hello', 'hey', 'need', 'want',
-  'require', 'looking', 'bengaluru', 'bangalore', 'sample', 'collection', 'home',
-  'get', 'list', 'details', 'detail', 'info', 'information'
-]);
-
-// Service Aliases for 100% accurate matching
-const SERVICE_ALIASES = [
-  { keywords: ['full body', 'master health', 'full checkup', 'whole body', 'body checkup', 'body package'], targetId: 'full-body-health-package' },
-  { keywords: ['cbc', 'complete blood count', 'blood count', 'hemoglobin'], targetId: 'cbc' },
-  { keywords: ['hba1c', 'glycated hemoglobin', 'sugar 3 month', 'diabetes test'], targetId: 'hba1c' },
-  { keywords: ['thyroid', 't3 t4 tsh', 'tsh'], targetId: 'thyroid-profile' },
-  { keywords: ['lipid', 'cholesterol', 'triglyceride'], targetId: 'lipid-profile' },
-  { keywords: ['vitamin d', '25-oh', 'vit d'], targetId: 'vitamin-d-25-hydroxy' },
-  { keywords: ['vitamin b12', 'vit b12', 'b12'], targetId: 'vitamin-b12' },
-  { keywords: ['lft', 'liver function', 'liver test'], targetId: 'lft' },
-  { keywords: ['kft', 'rft', 'kidney function', 'renal function', 'creatinine'], targetId: 'kft' },
-  { keywords: ['mri', 'mri brain'], targetId: 'mri-brain' },
-  { keywords: ['ct scan', 'hrct', 'ct chest'], targetId: 'ct-scan-chest' },
-  { keywords: ['ultrasound', 'usg', 'sonography', 'ultrasound abdomen'], targetId: 'ultrasound-abdomen' },
-  { keywords: ['xray', 'x-ray', 'chest xray'], targetId: 'xray-chest' },
-  { keywords: ['ecg', 'ecg at home'], targetId: 'ecg-at-home' },
-  { keywords: ['nursing', 'caregiver', 'japa', 'elderly care', 'home care'], targetId: 'home-nursing-care' },
-  { keywords: ['surgery', 'laparoscopic', 'surgical consult'], targetId: 'laparoscopic-gallbladder-consult' }
-];
-
-function extractSearchKeywords(rawQuery) {
-  const clean = rawQuery.toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
-  return clean.split(' ').filter((t) => t.length > 1 && !STOP_WORDS.has(t));
-}
-
-function searchCatalogServices(rawQuery) {
-  const clean = rawQuery.toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!clean || clean.length < 3) return [];
-
-  // 1. Alias Matching
-  for (const alias of SERVICE_ALIASES) {
-    if (alias.keywords.some((kw) => clean === kw || clean.includes(kw))) {
-      const found = ALL_SERVICES.find((s) => 
-        s.id === alias.targetId || 
-        s.slug === alias.targetId ||
-        alias.keywords.some(kw => s.name.toLowerCase().includes(kw) || s.slug.toLowerCase().includes(kw))
-      );
-      if (found) return [found];
-    }
-  }
-
-  // 2. Exact ID, slug, or exact name match
-  const exactMatch = ALL_SERVICES.filter((s) => 
-    s.id.toLowerCase() === clean || 
-    s.slug.toLowerCase() === clean || 
-    s.name.toLowerCase() === clean
-  );
-  if (exactMatch.length > 0) return exactMatch;
-
-  // 3. Substring match on service name using word boundary or clean length >= 4
-  if (clean.length >= 3) {
-    const safeClean = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const wordRegex = new RegExp(`\\b${safeClean}`, 'i');
-    const nameMatches = ALL_SERVICES.filter((s) => wordRegex.test(s.name.toLowerCase()) || (s.subcategory || '').toLowerCase().includes(clean));
-    if (nameMatches.length > 0) return nameMatches.slice(0, 3);
-  }
-
-  // 4. Keyword Match after stripping stop words
-  const keywords = extractSearchKeywords(rawQuery);
-  if (keywords.length === 0) return [];
-
-  const scoredServices = ALL_SERVICES.map((s) => {
-    const sNameLower = s.name.toLowerCase();
-    const sIdLower = s.id.toLowerCase();
-    const sSlugLower = s.slug.toLowerCase();
-    const sSubcatLower = (s.subcategory || '').toLowerCase();
-
-    let matchedCount = 0;
-    keywords.forEach((kw) => {
-      const safeKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const kwRegex = new RegExp(`\\b${safeKw}\\b`, 'i');
-      if (kwRegex.test(sNameLower) || kwRegex.test(sSlugLower) || kwRegex.test(sIdLower) || kwRegex.test(sSubcatLower)) {
-        matchedCount++;
-      }
-    });
-
-    const matchRatio = matchedCount / keywords.length;
-    return { service: s, matchedCount, matchRatio };
-  }).filter((item) => item.matchedCount > 0 && (keywords.length === 1 || item.matchRatio >= 0.5));
-
-  if (scoredServices.length > 0) {
-    scoredServices.sort((a, b) => b.matchedCount - a.matchedCount);
-    return scoredServices.slice(0, 3).map((item) => item.service);
-  }
-
-  return [];
-}
+// Offline fallback never queries static ALL_SERVICES prices.
 
 function evaluateGeographyCoverage(rawQuery) {
   const cleanQuery = rawQuery.toLowerCase().replace(/[^\w\s]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -223,7 +120,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   ) {
     return {
       intent: 'ABOUT_HEALTHEXPRESS',
-      text: `🏥 **About Health Express**\n\nHealth Express is your dedicated technology-enabled personal health manager in Bengaluru! We simplify and coordinate healthcare for you and your family:\n\n• 🔬 **NABL Diagnostics**: 1,764 blood & pathology tests with free home sample collection across Bengaluru.\n• 🩻 **Radiology & Imaging**: High-precision MRI, CT, Ultrasound & X-Rays at accredited partner centers.\n• 🏡 **Home Care & Nursing**: Professional nurses, elderly caregivers, and Japa care at home.\n• 🧬 **Genetics & Genomics**: DNA screening & hereditary risk profiling.\n• 🩺 **Surgery Assistance**: Expert surgical second opinions & hospital admission coordination.`,
+      text: `🏥 **About Health Express**\n\nHealth Express is your dedicated technology-enabled personal health manager in Bengaluru! We simplify and coordinate healthcare for you and your family:\n\n• 🔬 **NABL Diagnostics**: Blood & pathology tests with home sample collection across serviceable Bengaluru PIN codes.\n• 🩻 **Radiology & Imaging**: MRI, CT, Ultrasound & X-Rays at accredited partner centers.\n• 🏡 **Home Care & Nursing**: Professional nurses, elderly caregivers, and Japa care at home.\n• 🧬 **Genetics & Genomics**: DNA screening & hereditary risk profiling.\n• 🩺 **Surgery Assistance**: Expert surgical second opinions & hospital admission coordination.`,
       quickReplies: [
         { label: "🧪 Explore All Services", action: "nav_services" },
         { label: "📄 Upload Prescription", action: "open_upload_modal" },
@@ -260,7 +157,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   ) {
     return {
       intent: 'SERVICES_OVERVIEW',
-      text: `🧪 **Health Express Services (Bengaluru Pilot)**\n\nWe provide complete, coordinated healthcare services directly to your home or at accredited partner centers:\n\n1. 🔬 **Lab Diagnostics**: 1,764 active NABL blood & pathology tests with free home sample collection.\n2. 🩻 **Radiology & Imaging**: X-Rays, Ultrasound, MRI & CT Scans at accredited partner centers.\n3. 🏥 **Health Packages**: Full Body Checkups & preventive screening from ₹1,499.\n4. 🧬 **Genetics & Genomics**: DNA screening & hereditary risk profiling.\n5. 🏡 **Home Nursing & Care**: Professional nurses, elderly care, Japa care & recovery support.\n6. 🩺 **Surgery Coordination**: Surgical second opinions & hospital admission guidance.\n\nWhich service would you like to explore?`,
+      text: `🧪 **Health Express Services (Bengaluru Pilot)**\n\nWe coordinate healthcare services at home or at accredited partner centers:\n\n1. 🔬 **Lab Diagnostics**: NABL blood & pathology tests with home sample collection.\n2. 🩻 **Radiology & Imaging**: X-Rays, Ultrasound, MRI & CT Scans at accredited partner centers.\n3. 🏥 **Health Packages**: Full Body Checkups & preventive screening.\n4. 🧬 **Genetics & Genomics**: DNA screening & hereditary risk profiling.\n5. 🏡 **Home Nursing & Care**: Professional nurses, elderly care, Japa care & recovery support.\n6. 🩺 **Surgery Coordination**: Surgical second opinions & hospital admission guidance.\n\nPlease browse the live catalog or connect with your Health Manager for current pricing.`,
       quickReplies: [
         { label: "🧪 Lab Diagnostics", action: "nav_services" },
         { label: "🏥 Health Packages", action: "nav_services" },
@@ -286,7 +183,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   ) {
     return {
       intent: 'HOW_IT_WORKS',
-      text: `⚡ **How Health Express Works**\n\n1️⃣ **Browse & Select**: Choose from 2,200+ lab tests, checkup packages, or home nursing services.\n2️⃣ **Book or Upload**: Schedule your preferred time slot or upload your prescription directly.\n3️⃣ **Doorstep Service**: NABL-certified phlebotomist visits your home for sample collection.\n4️⃣ **Digital Reports**: Verified digital reports delivered to your phone & WhatsApp within 24-48 hours.\n\nNeed assistance choosing a test or uploading a prescription?`,
+      text: `⚡ **How Health Express Works**\n\n1️⃣ **Browse & Select**: Choose from our live catalog of lab tests, checkup packages, or home nursing services.\n2️⃣ **Book or Upload**: Schedule your preferred time slot or upload your prescription directly.\n3️⃣ **Doorstep Service**: NABL-certified phlebotomist visits your home for sample collection.\n4️⃣ **Digital Reports**: Verified digital reports delivered to your phone & WhatsApp.\n\nNeed assistance choosing a test or uploading a prescription?`,
       quickReplies: [
         { label: "🧪 Browse Services", action: "nav_services" },
         { label: "📄 Upload Prescription", action: "open_upload_modal" },
@@ -339,7 +236,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   ) {
     return {
       intent: 'PRICING_QUERY',
-      text: `💰 **Transparent Pricing Overview**\n\nHealth Express guarantees transparent NABL lab prices with **free home sample collection** in Bengaluru:\n\n• **Lab Diagnostics & Blood Tests**: Starts from ₹299 (e.g. CBC ₹299, Thyroid ₹499, HbA1c ₹399)\n• **Preventive Health Packages**: Starts from ₹1,499 (Full Body 65+ parameters)\n• **Radiology & Imaging Scans**: Starts from ₹1,200 (X-Ray, Ultrasound, CT, MRI)\n• **Home Nursing Care**: Personalized quotation based on clinical requirement\n\nType the exact test name to see its MRP and discounted price!`,
+      text: `💰 **Live Pricing & Quotations**\n\nHealth Express displays live NABL lab prices and discounts directly on our Services catalog.\n\n• **Lab Diagnostics, Radiology & Health Packages**: Check live prices on the Services page.\n• **Home Nursing & Surgery**: Personalized quotation based on clinical requirement.\n\n${ESCALATION}`,
       quickReplies: [
         { label: "🧪 Browse All Prices", action: "nav_services" },
         { label: "💬 Request Free Quotation", action: "whatsapp_general" }
@@ -349,14 +246,14 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   }
 
   // ----------------------------------------------------
-  // 1F. CATEGORY-SPECIFIC OVERVIEWS
+  // 1F. CATEGORY-SPECIFIC OVERVIEWS (No hardcoded prices)
   // ----------------------------------------------------
   if (cleanQuery === 'lab tests' || cleanQuery === 'lab test' || cleanQuery === 'blood tests' || cleanQuery === 'blood test' || cleanQuery === 'pathology') {
     return {
       intent: 'LAB_TESTS_OVERVIEW',
-      text: `🔬 **Lab Diagnostics & Pathology Tests**\n\nHealth Express offers **1,764 NABL-accredited lab tests** with free home sample collection across Bengaluru!\n\nPopular tests available:\n• **CBC (Complete Blood Count)** — ₹299\n• **Thyroid Profile (T3, T4, TSH)** — ₹499\n• **HbA1c (Diabetes 3-Month)** — ₹399\n• **Lipid Profile (Cholesterol)** — ₹599\n• **Vitamin D (25-OH)** — ₹1,199\n• **Liver & Kidney Function (LFT/KFT)** — ₹699 each\n\nSearch any test name above or click below to view all tests!`,
+      text: `🔬 **Lab Diagnostics & Pathology Tests**\n\nHealth Express coordinates NABL-accredited lab tests with home sample collection across serviceable Bengaluru PIN codes. Browse our live catalog for current test prices and preparation details.`,
       quickReplies: [
-        { label: "🧪 View 1,700+ Lab Tests", action: "nav_services" },
+        { label: "🧪 Browse Lab Tests", action: "nav_services" },
         { label: "📄 Upload Prescription", action: "open_upload_modal" },
         { label: "💬 Ask Health Manager", action: "whatsapp_general" }
       ],
@@ -367,7 +264,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   if (cleanQuery === 'health packages' || cleanQuery === 'health package' || cleanQuery === 'full body checkup' || cleanQuery === 'full body checkups' || cleanQuery === 'master health checkup') {
     return {
       intent: 'HEALTH_PACKAGES_OVERVIEW',
-      text: `🏥 **Preventive Health Packages**\n\nHealth Express provides comprehensive preventive health screening collected directly at home:\n\n• **Full Body Health Package** (65+ Vital Parameters) — starting from ₹1,499\n• **Diabetes Care Package** — ₹999\n• **Cardiac Wellness Profile** — ₹1,899\n• **Executive Senior Citizen Package** — ₹2,499\n\nIncludes free home sample collection across Bengaluru.`,
+      text: `🏥 **Preventive Health Packages**\n\nHealth Express provides comprehensive preventive health screening packages collected directly at home. Please check the live catalog for current package inclusions and pricing.`,
       quickReplies: [
         { label: "🏥 Explore Health Packages", action: "nav_services" },
         { label: "💬 Book Package via WhatsApp", action: "whatsapp_general" }
@@ -379,7 +276,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   if (cleanQuery === 'radiology' || cleanQuery === 'imaging' || cleanQuery === 'scans' || cleanQuery === 'mri scan' || cleanQuery === 'ct scan' || cleanQuery === 'ultrasound' || cleanQuery === 'xray') {
     return {
       intent: 'RADIOLOGY_IMAGING_OVERVIEW',
-      text: `🩻 **Radiology & Diagnostic Imaging**\n\nHealth Express coordinates high-precision diagnostic imaging at top NABL & NABH accredited centers in Bengaluru:\n\n• **MRI Scans** (Brain, Spine, Joints) — starting from ₹3,500\n• **CT Scans & HRCT Chest** — starting from ₹2,500\n• **Ultrasound & Sonography** — starting from ₹1,200\n• **Digital X-Rays** — starting from ₹450\n\nConnect with your Health Manager for instant slot booking at a partner center near you!`,
+      text: `🩻 **Radiology & Diagnostic Imaging**\n\nHealth Express coordinates diagnostic imaging (MRI, CT, Ultrasound, X-Ray) at NABL & NABH accredited centers in Bengaluru. Check the live catalog or connect with your Health Manager for current pricing and slots.`,
       quickReplies: [
         { label: "🩻 Browse Imaging Scans", action: "nav_services" },
         { label: "💬 Book Scan Slot on WhatsApp", action: "whatsapp_general" }
@@ -610,51 +507,13 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   }
 
   // ----------------------------------------------------
-  // 11. CATALOG SERVICE & PRICING LOOKUP (Rules 4, 8, 9)
-  // ----------------------------------------------------
-  const matchedServices = searchCatalogServices(rawQuery);
-
-  if (matchedServices.length > 0) {
-    const primary = matchedServices[0];
-    const descText = primary.short_description || primary.shortDesc || primary.description || '';
-    let replyText = `🧪 **${primary.name}**${descText ? '\n' + descText : ''}`;
-
-    if (primary.price_type === 'QUOTE_REQUIRED') {
-      replyText += `\n\n💰 **Pricing**: A personalized quotation is required for this service.\n\n${ESCALATION}`;
-    } else if (primary.price) {
-      replyText += `\n\n💰 **Listed MRP**: ₹${primary.price}`;
-      if (primary.discount_price && primary.discount_price < primary.price) {
-        replyText += ` (Offer Price: ₹${primary.discount_price})`;
-      }
-    } else if (primary.discount_price) {
-      replyText += `\n\n💰 **Price**: The price starts from ₹${primary.discount_price}`;
-    } else {
-      replyText += `\n\n💰 ${HEX_SPECIFICATION.exampleResponses.unlistedPrice}`;
-    }
-
-    if (primary.turnaround_time) replyText += `\n⏱️ **TAT**: ${primary.turnaround_time}`;
-    if (primary.fasting_required !== undefined) replyText += `\n🥣 **Preparation**: ${primary.fasting_required ? '10-12 Hrs Fasting Required' : 'No Fasting Required'}`;
-
-    return {
-      intent: 'SERVICE_PRICE_QUERY',
-      text: replyText,
-      quickReplies: [
-        { label: `Enquire ${primary.name.split(' ')[0]}`, action: `whatsapp_test_${primary.id}` },
-        { label: "Talk to Health Manager", action: "whatsapp_general" }
-      ],
-      whatsappMsg: `Namaste Health Express! I am inquiring about ${primary.name}. Please assist.`
-    };
-  }
-
-
-
-  // ----------------------------------------------------
-  // 13. GOLDEN RULE FALLBACK (Rule 25)
+  // 11. LIVE CATALOG UNAVAILABLE / GOLDEN RULE FALLBACK
   // ----------------------------------------------------
   return {
-    intent: 'MISSING_INFORMATION_HANDOFF',
-    text: HEX_SPECIFICATION.exampleResponses.unknownInformation,
+    intent: 'LIVE_DATA_UNAVAILABLE_HANDOFF',
+    text: `Live catalog pricing and availability could not be retrieved right now. Please browse the Services page or let me connect you to your Health Manager for the latest details.`,
     quickReplies: [
+      { label: "🧪 Browse Live Services", action: "nav_services" },
       { label: "Connect to Health Manager", action: "whatsapp_general" },
       { label: "Send Prescription", action: "whatsapp_prescription" }
     ],

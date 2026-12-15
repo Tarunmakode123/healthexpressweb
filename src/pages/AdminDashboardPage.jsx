@@ -19,6 +19,7 @@ import AdminCodReconciliationPanel from '../components/admin/AdminCodReconciliat
 import AdminServiceabilityPanel from '../components/admin/AdminServiceabilityPanel';
 import AdminPinEnquiriesPanel from '../components/admin/AdminPinEnquiriesPanel';
 import AdminProviderApplicationsPanel from '../components/admin/AdminProviderApplicationsPanel';
+import AdminAiUsagePanel from '../components/admin/AdminAiUsagePanel';
 import AdminOrderItemAddBox from '../components/admin/AdminOrderItemAddBox';
 import { removeOrderItem } from '../services/orderAdjustmentService';
 import { canRemoveOrderItem, canAddOrderItem } from '../utils/orderAdjustmentHelpers';
@@ -2183,6 +2184,7 @@ function AdminDashboardPage() {
             { id: 'analytics', label: 'Revenue Analytics', icon: BarChart2 },
             { id: 'activity', label: 'Activity Logs', icon: Layers },
             { id: 'notifications', label: 'Notifications', icon: Bell },
+            { id: 'ai-usage', label: 'AI Usage & Cost', icon: Sparkles },
             { id: 'settings', label: 'System Settings', icon: Settings },
           ].map((item) => {
             const IconComponent = item.icon;
@@ -2254,6 +2256,7 @@ function AdminDashboardPage() {
                 {activeNav === 'analytics' && 'Revenue & Order Analytics'}
                 {activeNav === 'activity' && 'Event Logs'}
                 {activeNav === 'notifications' && 'Notifications & Broadcasts'}
+                {activeNav === 'ai-usage' && 'AI Usage & Cost Monitoring'}
                 {activeNav === 'settings' && 'System Configuration'}
               </h1>
               <p className="text-xs text-purple-300/80 font-medium">Real-time Supabase Production Data</p>
@@ -4077,6 +4080,10 @@ function AdminDashboardPage() {
         {/* NAV SECTION: PROVIDER PARTNERSHIP APPLICATIONS */}
         {activeNav === 'provider-applications' && (
           <AdminProviderApplicationsPanel onToast={(type, text) => showToast(text, type)} />
+        )}
+
+        {activeNav === 'ai-usage' && (
+          <AdminAiUsagePanel />
         )}
 
         {quoteModalEnquiry && (
