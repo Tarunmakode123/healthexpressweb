@@ -41,7 +41,7 @@ export default function AboutPage({ onOpenUploadModal }) {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 relative overflow-hidden text-left">
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 relative overflow-hidden text-left">
       
       {/* Background ECG Heartbeat Accent */}
       <div className="absolute top-20 left-0 right-0 h-48 opacity-10 pointer-events-none -z-10 flex items-center justify-center">

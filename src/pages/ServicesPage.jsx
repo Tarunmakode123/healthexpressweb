@@ -494,7 +494,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
   const currentHero = CATEGORY_HERO_DATA[selectedCategory] || CATEGORY_HERO_DATA['all'];
 
   return (
-    <div className="min-h-screen bg-slate-50/70 pb-20 text-slate-900 text-left font-sans">
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 text-slate-900 text-left font-sans">
       
       {/* 1. COMPACT PROMINENT SEARCH + UPLOAD PRESCRIPTION BAR */}
       <div className="bg-purple-50/60 border-b border-purple-200/70 py-3.5">
@@ -1041,11 +1041,11 @@ export default function ServicesPage({ onOpenUploadModal }) {
                           </div>
                         )}
 
-                        {/* 2. Service / Test Name (sleek Amazon-style typography) */}
+                        {/* 2. Service / Test Name (Bold) */}
                         <Link
                           to={`/services/${service.slug}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-[13.5px] font-medium text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug block"
+                          className="text-[13.5px] font-bold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug block"
                           title={service.name}
                         >
                           {service.name}

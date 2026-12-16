@@ -221,7 +221,7 @@ export default function NewServicesSection() {
 
                           {/* Sub-Service Name with Beautiful Healthians-Style Medical Icon Badge */}
                           <div className="flex items-start gap-3 pt-1">
-                            <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-110 transition-transform p-1.5 ${item.iconStyle || 'bg-purple-50 border-purple-200'}`}>
+                            <div className="w-11 h-11 rounded-xl border border-slate-200/80 bg-[#F7F7F7] flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-110 transition-transform p-1.5">
                               <img src={item.image} alt={item.name} className="w-full h-full object-contain" />
                             </div>
                             <div className="space-y-1 min-w-0">

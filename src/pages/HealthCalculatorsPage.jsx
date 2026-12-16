@@ -118,7 +118,7 @@ export default function HealthCalculatorsPage() {
     RESULT_BADGE_STYLES[result?.color] || RESULT_BADGE_STYLES.purple;
 
   return (
-    <div className="min-h-screen bg-slate-50/70 pb-20 text-left">
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 text-left">
       {/* COMPACT STUDIO HEADER */}
       <section className="bg-gradient-to-b from-purple-50/70 via-white to-slate-50/70 border-b border-slate-200/80 pt-5 pb-5">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">

@@ -87,7 +87,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 pb-20 pt-4 font-sans text-slate-800">
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 pt-4 font-sans text-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         {/* BREADCRUMB NAVIGATION */}
@@ -143,7 +143,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
 
               {/* 4-Pill Specs Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-xs">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="p-3 rounded-xl bg-[#F7F7F7] border border-slate-200/80">
                   <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-purple-700 shrink-0" />
                     <span>Report Time</span>
@@ -153,7 +153,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="p-3 rounded-xl bg-[#F7F7F7] border border-slate-200/80">
                   <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
                     <TestTube2 className="w-3.5 h-3.5 text-purple-700 shrink-0" />
                     <span>Sample Type</span>
@@ -163,7 +163,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="p-3 rounded-xl bg-[#F7F7F7] border border-slate-200/80">
                   <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
                     <AlertCircle className="w-3.5 h-3.5 text-purple-700 shrink-0" />
                     <span>Fasting</span>
@@ -173,7 +173,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="p-3 rounded-xl bg-[#F7F7F7] border border-slate-200/80">
                   <div className="text-[10px] uppercase font-bold text-slate-400 flex items-center gap-1">
                     <FileText className="w-3.5 h-3.5 text-purple-700 shrink-0" />
                     <span>Parameters</span>

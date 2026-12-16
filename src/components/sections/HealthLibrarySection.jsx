@@ -117,7 +117,7 @@ export default function HealthLibrarySection() {
               className="w-[280px] sm:w-[320px] flex-shrink-0 snap-start group bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-md shadow-slate-900/5 hover:border-purple-300 hover:shadow-xl transition-all duration-300 flex flex-col justify-between text-left min-h-[340px] transform hover:-translate-y-1"
             >
               <div className="flex-1 flex flex-col justify-between">
-                <div className="relative h-44 overflow-hidden bg-slate-100 shrink-0">
+                <div className="relative h-44 overflow-hidden bg-[#F7F7F7] shrink-0">
                   <img
                     src={article.image}
                     alt={article.title}

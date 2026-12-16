@@ -183,7 +183,7 @@ export default function HomeNursingCarePage() {
   }, [isCarouselPaused]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans text-left">
+    <div className="min-h-screen bg-[#FFFFFF] text-slate-900 font-sans text-left">
 
       {/* 1. AUTO-RUNNING ON-DEMAND HOME NURSING STRIP */}
       

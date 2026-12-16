@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Dna,
@@ -23,6 +23,7 @@ import {
   Activity
 } from 'lucide-react';
 import { ALL_SERVICES } from '../data/services';
+import { fetchServices } from '../services/catalogService';
 import { useCart } from '../context/CartContext';
 
 const GENOMICS_FAQS = [
@@ -105,10 +106,23 @@ export default function GenomicsPage() {
   const [visibleCount, setVisibleCount] = useState(24);
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
-  const genomicsServices = useMemo(
-    () => ALL_SERVICES.filter((s) => s.category_id === 'genetics'),
-    []
+  const [genomicsServices, setGenomicsServices] = useState(() =>
+    ALL_SERVICES.filter((s) => s.category_id === 'genetics')
   );
+
+  useEffect(() => {
+    let active = true;
+    fetchServices({ category: 'genetics', pageSize: 250 })
+      .then((res) => {
+        if (active && Array.isArray(res?.services) && res.services.length > 0) {
+          setGenomicsServices(res.services);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const assignedCategories = useMemo(() => {
     const counts = {};
@@ -183,7 +197,7 @@ export default function GenomicsPage() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50/70 text-slate-900 font-sans text-left pb-16">
+    <div className="min-h-screen bg-[#FFFFFF] text-slate-900 font-sans text-left pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
@@ -468,7 +482,7 @@ export default function GenomicsPage() {
                         </span>
                       </div>
 
-                      <h3 className="text-[15px] font-medium text-slate-900 group-hover:text-purple-800 transition-colors leading-snug line-clamp-2">
+                      <h3 className="text-[15px] font-bold text-slate-900 group-hover:text-purple-800 transition-colors leading-snug line-clamp-2">
                         {service.name}
                       </h3>
 

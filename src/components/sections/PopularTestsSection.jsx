@@ -224,7 +224,7 @@ export default function PopularTestsSection() {
               >
                 <div className="space-y-3 flex-1 flex flex-col justify-between">
                   <div className="flex items-center justify-between">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-700 border border-purple-100 flex items-center justify-center group-hover:bg-purple-700 group-hover:text-white transition-colors shadow-2xs">
+                    <div className="w-10 h-10 rounded-2xl bg-[#F7F7F7] text-purple-700 border border-slate-200/80 flex items-center justify-center group-hover:bg-purple-700 group-hover:text-white transition-colors shadow-2xs">
                       <IconComp className="w-5 h-5" />
                     </div>
                     <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">

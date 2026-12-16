@@ -22,7 +22,7 @@ export default function ImportantInfoBeforeBookingPage({ onOpenUploadModal }) {
   };
 
   return (
-    <div className="py-10 md:py-14 bg-slate-50/60 min-h-screen text-left">
+    <div className="py-10 md:py-14 bg-[#FFFFFF] min-h-screen text-left">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <Link
           to="/services"

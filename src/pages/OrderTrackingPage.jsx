@@ -182,7 +182,7 @@ export default function OrderTrackingPage() {
   }, [trackingData?.id, session?.user, latestJob?.status]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
+    <div className="min-h-screen bg-[#FFFFFF] text-slate-900 pb-16">
       {/* Top Hero Breadcrumb & Header */}
       <div className="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white py-8 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto space-y-4">

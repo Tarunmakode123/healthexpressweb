@@ -94,7 +94,7 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
   }, [article]);
 
   return (
-    <div className="bg-slate-50/50 min-h-screen pb-16 text-left">
+    <div className="bg-[#FFFFFF] min-h-screen pb-16 text-left">
       <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
       {faqSchema && <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>}
 

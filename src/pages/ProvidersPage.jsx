@@ -151,7 +151,7 @@ export default function ProvidersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 relative overflow-hidden text-left">
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 relative overflow-hidden text-left">
 
       {/* Compact Left-Aligned Page Header */}
       <section className="bg-gradient-to-b from-purple-50/70 via-white to-slate-50/70 border-b border-slate-200/80 pt-5 pb-6">

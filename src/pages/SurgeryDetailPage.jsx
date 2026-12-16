@@ -18,7 +18,7 @@ export default function SurgeryDetailPage({ onOpenUploadModal }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 pt-6 text-left">
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 pt-6 text-left">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Breadcrumb Navigation */}

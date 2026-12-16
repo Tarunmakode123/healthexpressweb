@@ -55,7 +55,7 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50/50 pb-20 relative text-left font-sans">
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 relative text-left font-sans">
       
       {/* 1. COMPACT PROMINENT SEARCH + UPLOAD PRESCRIPTION BAR */}
       <div className="bg-purple-50/60 border-b border-purple-200/70 py-3.5">

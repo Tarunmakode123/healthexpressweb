@@ -20,7 +20,7 @@ export default function LegalPage() {
   ];
 
   return (
-    <div className="py-10 md:py-16 bg-slate-50/50 min-h-screen">
+    <div className="py-10 md:py-16 bg-[#FFFFFF] min-h-screen">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         
         {/* Navigation Back */}
