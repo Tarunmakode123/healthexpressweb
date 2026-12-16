@@ -204,16 +204,46 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-16">
+        <style>{`
+          @keyframes surgery-scroll-left {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+          }
+          @keyframes surgery-scroll-right {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+          }
+          .surgery-marquee-left {
+            display: flex;
+            width: max-content;
+            animation: surgery-scroll-left 38s linear infinite;
+          }
+          .surgery-marquee-right {
+            display: flex;
+            width: max-content;
+            animation: surgery-scroll-right 38s linear infinite;
+          }
+          .surgery-marquee-left:hover, .surgery-marquee-right:hover {
+            animation-play-state: paused;
+          }
+          .no-scrollbar::-webkit-scrollbar {
+            display: none;
+          }
+          .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+          }
+        `}</style>
         
         {/* 2. GROUPED SURGERY SLIDER ROWS (8 GROUPS) */}
-        <section className="space-y-6" id="surgery-groups">
-          {groupedRows.map((group) => (
+        <section className="space-y-8" id="surgery-groups">
+          {groupedRows.map((group, rowIndex) => (
             <div
               key={group.id}
-              className="flex flex-col lg:flex-row items-stretch gap-4 bg-[#F7F7F7]/70 rounded-3xl p-4 sm:p-5 border border-slate-200/80"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center border-b border-slate-100 pb-8 last:border-b-0"
             >
-              {/* Left Group Summary Box */}
-              <div className="w-full lg:w-[270px] shrink-0 bg-white rounded-2xl p-5 border border-purple-100 shadow-xs flex flex-col justify-between space-y-4">
+              {/* Left Fixed Group Box */}
+              <div className="lg:col-span-3 bg-white rounded-2xl p-5 border border-purple-200/80 border-l-4 border-l-purple-700 shadow-sm flex flex-col justify-between space-y-4">
                 <div className="space-y-2">
                   <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200">
                     Surgical Care
@@ -257,63 +287,70 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
                 </div>
               </div>
 
-              {/* Right Horizontal Slider */}
-              <div
-                ref={(el) => { sliderRefs.current[group.id] = el; }}
-                className="flex-1 flex items-stretch gap-3.5 overflow-x-auto pb-1 snap-x no-scrollbar scroll-smooth"
-              >
-                {group.cards.map((card, idx) => (
-                  <div
-                    key={`${group.id}-${card.name}-${idx}`}
-                    className="w-[240px] sm:w-[260px] shrink-0 snap-start bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-purple-400 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
-                  >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold text-slate-600 bg-slate-50 border border-slate-200/70 px-2 py-0.5 rounded-full truncate max-w-[165px]">
-                          {card.specialityLabel}
-                        </span>
-                        <span className="text-[9px] font-extrabold text-purple-800 bg-purple-50 border border-purple-200/70 px-2 py-0.5 rounded-full shrink-0 inline-flex items-center gap-0.5">
-                          <ShieldCheck className="w-2.5 h-2.5" />
-                          <span>Verified</span>
-                        </span>
-                      </div>
+              {/* Right Automatic Marquee + Manual Scroll Container */}
+              <div className="lg:col-span-9 overflow-hidden relative py-2">
+                <div className="absolute left-0 inset-y-0 w-4 sm:w-8 bg-gradient-to-r from-[#FFFFFF] to-transparent z-10 pointer-events-none" />
+                <div className="absolute right-0 inset-y-0 w-4 sm:w-8 bg-gradient-to-l from-[#FFFFFF] to-transparent z-10 pointer-events-none" />
 
-                      <div className="flex items-start gap-2.5 pt-0.5">
-                        <div className="w-10 h-10 rounded-xl bg-[#F7F7F7] border border-slate-200/80 p-1.5 flex items-center justify-center shrink-0">
-                          <SurgerySpecialityIcon id={card.specId} name={card.specialityLabel} className="w-full h-full" />
+                <div
+                  ref={(el) => { sliderRefs.current[group.id] = el; }}
+                  className="flex overflow-x-auto no-scrollbar scroll-smooth w-full"
+                >
+                  <div className={rowIndex % 2 === 1 ? 'surgery-marquee-right' : 'surgery-marquee-left'}>
+                    {group.cards.concat(group.cards).map((card, idx) => (
+                      <div
+                        key={`${group.id}-${card.name}-${idx}`}
+                        className="w-[260px] sm:w-[280px] shrink-0 bg-white rounded-2xl p-4 mx-2 border border-slate-200/90 hover:border-purple-400 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+                      >
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-bold text-slate-600 bg-slate-50 border border-slate-200/70 px-2 py-0.5 rounded-full truncate max-w-[175px]">
+                              {card.specialityLabel}
+                            </span>
+                            <span className="text-[9px] font-extrabold text-purple-800 bg-purple-50 border border-purple-200/70 px-2 py-0.5 rounded-full shrink-0 inline-flex items-center gap-0.5">
+                              <ShieldCheck className="w-2.5 h-2.5" />
+                              <span>Verified</span>
+                            </span>
+                          </div>
+
+                          <div className="flex items-start gap-2.5 pt-0.5">
+                            <div className="w-10 h-10 rounded-xl bg-[#F7F7F7] border border-slate-200/80 p-1.5 flex items-center justify-center shrink-0">
+                              <SurgerySpecialityIcon id={card.specId} name={card.specialityLabel} className="w-full h-full" />
+                            </div>
+                            <div className="space-y-1 min-w-0">
+                              <Link
+                                to={`/surgeries/${card.slug}`}
+                                className="text-xs sm:text-[13px] font-bold text-slate-900 hover:text-purple-800 leading-snug line-clamp-2 block"
+                              >
+                                {card.name}
+                              </Link>
+                              <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+                                {card.desc}
+                              </p>
+                            </div>
+                          </div>
                         </div>
-                        <div className="space-y-1 min-w-0">
+
+                        <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleWhatsAppConsultation(card.name)}
+                            className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          >
+                            <span>Get Cost Estimate</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
                           <Link
                             to={`/surgeries/${card.slug}`}
-                            className="text-xs sm:text-[13px] font-bold text-slate-900 hover:text-purple-800 leading-snug line-clamp-2 block"
+                            className="text-[11px] font-semibold text-purple-800 hover:underline"
                           >
-                            {card.name}
+                            Details
                           </Link>
-                          <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
-                            {card.desc}
-                          </p>
                         </div>
                       </div>
-                    </div>
-
-                    <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleWhatsAppConsultation(card.name)}
-                        className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
-                      >
-                        <span>Get Cost Estimate</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </button>
-                      <Link
-                        to={`/surgeries/${card.slug}`}
-                        className="text-[11px] font-semibold text-purple-800 hover:underline"
-                      >
-                        Details
-                      </Link>
-                    </div>
+                    ))}
                   </div>
-                ))}
+                </div>
               </div>
             </div>
           ))}
