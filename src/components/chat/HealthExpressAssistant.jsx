@@ -49,6 +49,8 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
   const audioChunksRef = useRef([]);
   const recordingTimerRef = useRef(null);
   const audioPlayerRef = useRef(null);
+  const inputRef = useRef(null);
+  const pendingVoiceMetaRef = useRef(null);
 
   const stopAudioPlayback = () => {
     if (audioPlayerRef.current) {
@@ -202,6 +204,8 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
   const handleSendMessage = async (textToSend = inputQuery, voiceMeta = null) => {
     const query = textToSend.trim();
     if (!query) return;
+    const effectiveVoiceMeta = voiceMeta || pendingVoiceMetaRef.current;
+    pendingVoiceMetaRef.current = null;
 
     // Capture prior conversation history before appending the new user message (avoids duplicate turn)
     const priorHistory = messages.slice(-6);
@@ -254,8 +258,8 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
 
       setMessages((prev) => [...prev, assistantMsg]);
 
-      if (voiceMeta?.fromVoice && autoSpeakVoiceReplies && assistantMsg.text) {
-        handleSpeakMessage(assistantMsg.id, assistantMsg.text, voiceMeta.languageCode || null);
+      if (effectiveVoiceMeta?.fromVoice && autoSpeakVoiceReplies && assistantMsg.text) {
+        handleSpeakMessage(assistantMsg.id, assistantMsg.text, effectiveVoiceMeta.languageCode || null);
       }
     } catch (e) {
       console.error("HEX processing error:", e);
@@ -734,9 +738,14 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
               className="flex items-center gap-2"
             >
               <input
+                ref={inputRef}
                 type="text"
                 value={inputQuery}
-                onChange={(e) => setInputQuery(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setInputQuery(val);
+                  if (!val.trim()) pendingVoiceMetaRef.current = null;
+                }}
                 placeholder={isRecording ? 'Listening...' : 'Ask or tap mic to speak...'}
                 disabled={isRecording || isTranscribing}
                 className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white disabled:opacity-60"
@@ -789,7 +798,9 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
                         if (!transcript) {
                           setVoiceError('Could not hear clearly. Please try speaking again.');
                         } else {
-                          await handleSendMessage(transcript, { fromVoice: true, languageCode });
+                          pendingVoiceMetaRef.current = { fromVoice: true, languageCode };
+                          setInputQuery((prev) => (prev.trim() ? `${prev.trim()} ${transcript}` : transcript));
+                          setTimeout(() => inputRef.current?.focus(), 0);
                         }
                       } catch (err) {
                         setVoiceError(err?.message || 'Unable to transcribe audio.');
