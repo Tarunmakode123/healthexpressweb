@@ -114,18 +114,12 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
             {/* 1. TEST HEADER CARD */}
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-4">
               
-              {/* Category, Service Code & Fulfillment Badges */}
+              {/* Category & Fulfillment Badges */}
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-bold border border-purple-200">
                   <IconComponent className="w-3.5 h-3.5 text-purple-700" />
                   <span>{category?.name}</span>
                 </span>
-
-                {service.service_code && (
-                  <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-mono font-bold border border-slate-200">
-                    Code: {service.service_code}
-                  </span>
-                )}
 
                 <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
                   service.centre_visit_required 
