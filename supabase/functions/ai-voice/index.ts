@@ -129,18 +129,19 @@ async function handleStt(
   mimeType: string,
   languageCode: string,
 ): Promise<{ transcript: string; language_code: string }> {
-  const ext = mimeType.includes("wav")
+  const cleanMime = (mimeType || "audio/webm").split(";")[0].trim().toLowerCase() || "audio/webm";
+  const ext = cleanMime.includes("wav")
     ? "wav"
-    : mimeType.includes("ogg")
+    : cleanMime.includes("ogg")
     ? "ogg"
-    : mimeType.includes("mp4")
+    : cleanMime.includes("mp4")
     ? "mp4"
-    : mimeType.includes("mpeg") || mimeType.includes("mp3")
+    : cleanMime.includes("mpeg") || cleanMime.includes("mp3")
     ? "mp3"
     : "webm";
 
   const form = new FormData();
-  const blob = new Blob([new Uint8Array(audioBytes)], { type: mimeType || "audio/webm" });
+  const blob = new Blob([new Uint8Array(audioBytes)], { type: cleanMime });
   form.append("file", blob, `voice.${ext}`);
   form.append("model", "saaras:v4");
   form.append("language_code", languageCode || "unknown");
