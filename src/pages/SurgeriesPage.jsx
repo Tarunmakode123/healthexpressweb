@@ -1,43 +1,136 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   SURGERY_SPECIALITIES, POPULAR_SURGERIES_CATEGORIES, SURGERIES_FAQ 
 } from '../data/surgeries';
 import { 
-  Stethoscope, Upload, MessageSquare, ArrowRight, ShieldCheck, ChevronRight, 
-  ChevronDown, HelpCircle, CheckCircle2, UserCheck, Activity, Heart, Brain, 
-  Eye, Bone, Dna, Sparkles, ShieldAlert, Shield, Clock, Building2, X, Phone, Search
+  Stethoscope, Upload, MessageSquare, ArrowRight, ShieldCheck, ChevronLeft, ChevronRight, 
+  ChevronDown, Search
 } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
-import { HEALTH_MANAGER_PHONE } from '../config/constants';
-import DiscountHeroBanner from '../components/common/DiscountHeroBanner';
+import { openWhatsApp } from '../utils/whatsapp';
 import SurgerySpecialityIcon, {
-  SurgeryCategoryIcon,
   SpecialistMatchIcon,
   HospitalCompareIcon,
   CostTransparencyIcon,
   CareDeskCoordinationIcon
 } from '../components/common/SurgeryIcons';
 
-const iconMap = {
-  Bone, Activity, Heart, Brain, Stethoscope, Shield, ShieldAlert, 
-  HeartPulse: Heart, UserCheck, Eye, Sparkles, CheckCircle2, Dna
-};
+const SURGERY_GROUP_ROWS = [
+  {
+    id: 'orthopaedics-spine-neuro',
+    title: 'Orthopaedic, Spine & Neurosurgery',
+    subtitle: 'Joint replacement, spine decompression, and brain & nerve surgery.',
+    specIds: ['orthopaedics', 'spine', 'neurosurgery'],
+    popCategories: ['Orthopaedics', 'Spine Surgery'],
+  },
+  {
+    id: 'cardiac',
+    title: 'Cardiac & Cardiothoracic Surgery',
+    subtitle: 'Bypass, valve repair, and advanced heart care.',
+    specIds: ['cardiac'],
+    popCategories: ['Cardiac'],
+  },
+  {
+    id: 'general-gi-urology',
+    title: 'General, GI & Urology',
+    subtitle: 'Laparoscopic, gastrointestinal, and urological procedures.',
+    specIds: ['general-surgery', 'gastrointestinal', 'urology'],
+    popCategories: ['General Surgery', 'Urology'],
+  },
+  {
+    id: 'oncology',
+    title: 'Oncology & Cancer Surgery',
+    subtitle: 'Multidisciplinary surgical oncology and tumour resection.',
+    specIds: ['oncology'],
+    popCategories: ['Oncology'],
+  },
+  {
+    id: 'gynaecology-fertility',
+    title: 'Gynaecology & Fertility',
+    subtitle: 'Gynaecological surgeries, IVF, and fertility preservation.',
+    specIds: ['gynaecology', 'ivf-fertility'],
+    popCategories: ['Gynaecology', 'IVF & Fertility'],
+  },
+  {
+    id: 'ent-ophthalmology',
+    title: 'ENT & Ophthalmic Surgery',
+    subtitle: 'Ear, nose, throat, cataract, LASIK, and retinal procedures.',
+    specIds: ['ent', 'ophthalmology'],
+    popCategories: ['Ophthalmology'],
+  },
+  {
+    id: 'plastic-aesthetic-hair',
+    title: 'Plastic, Aesthetic & Hair',
+    subtitle: 'Reconstructive, cosmetic, and hair restoration procedures.',
+    specIds: ['plastic-reconstructive', 'aesthetic-cosmetic', 'hair-aesthetic'],
+    popCategories: ['Plastic & Reconstructive Surgery', 'Aesthetics & Cosmetic Surgery', 'Hair & Aesthetic Treatments'],
+  },
+  {
+    id: 'transplant',
+    title: 'Transplant',
+    subtitle: 'Organ transplant evaluation and surgical coordination.',
+    specIds: ['transplant'],
+    popCategories: ['Transplant'],
+  },
+];
 
 export default function SurgeriesPage({ onOpenUploadModal }) {
   const navigate = useNavigate();
   const [surgerySearch, setSurgerySearch] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const sliderRefs = useRef({});
 
   const toggleFaq = (idx) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
   };
 
-  const surgerySliderRows = [
-    POPULAR_SURGERIES_CATEGORIES.slice(0, 4),
-    POPULAR_SURGERIES_CATEGORIES.slice(4, 8),
-    POPULAR_SURGERIES_CATEGORIES.slice(8),
-  ].filter((row) => row.length > 0);
+  const scrollRow = (groupId, direction) => {
+    const el = sliderRefs.current[groupId];
+    if (!el) return;
+    el.scrollBy({ left: direction === 'left' ? -300 : 300, behavior: 'smooth' });
+  };
+
+  const groupedRows = SURGERY_GROUP_ROWS.map((group) => {
+    const cards = [];
+    const seen = new Set();
+
+    for (const popCatName of group.popCategories) {
+      const popGroup = POPULAR_SURGERIES_CATEGORIES.find((c) => c.category === popCatName);
+      if (!popGroup) continue;
+      for (const item of popGroup.items || []) {
+        const key = item.name.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const matchedSpec = SURGERY_SPECIALITIES.find((s) => group.specIds.includes(s.id));
+        cards.push({
+          name: item.name,
+          slug: item.slug,
+          specId: matchedSpec?.id || group.specIds[0],
+          specialityLabel: popCatName,
+          desc: matchedSpec?.description || 'Partner hospital surgical coordination & personalized estimate.',
+        });
+      }
+    }
+
+    for (const specId of group.specIds) {
+      const spec = SURGERY_SPECIALITIES.find((s) => s.id === specId);
+      if (!spec) continue;
+      for (const proc of spec.procedures || []) {
+        const key = proc.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        cards.push({
+          name: proc,
+          slug: spec.id,
+          specId: spec.id,
+          specialityLabel: spec.name,
+          desc: spec.description || 'Partner hospital surgical coordination & personalized estimate.',
+        });
+      }
+    }
+
+    return { ...group, cards };
+  });
 
   const allSurgeryKeywords = Array.from(
     new Set([
@@ -110,50 +203,120 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-16">
         
-        {/* 2. SPECIALITIES SECTION */}
-        <section className="space-y-8" id="specialities">
-          <div className="text-center max-w-3xl mx-auto space-y-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 border border-purple-200 text-xs font-extrabold text-purple-900 uppercase">
-              SPECIALITIES
-            </div>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900">
-              Explore Surgery by Speciality
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-normal">
-              Surgical specialities supported through Health Express partner hospitals.
-            </p>
-          </div>
-
-          {/* 16 Clean Non-Clickable Specialty Cards (Icon + Name Only) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-            {SURGERY_SPECIALITIES.map((spec) => {
-              return (
-                <div
-                  key={spec.id}
-                  className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center gap-3"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-purple-50 p-1 flex items-center justify-center shrink-0">
-                    <SurgerySpecialityIcon id={spec.id} name={spec.name} className="w-8 h-8" />
-                  </div>
-                  <h3 className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug text-left">
-                    {spec.name}
-                  </h3>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="text-center pt-2">
-            <a
-              href="#popular-surgeries"
-              className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 font-extrabold text-xs transition-colors border border-purple-200"
+        {/* 2. GROUPED SURGERY SLIDER ROWS (8 GROUPS) */}
+        <section className="space-y-6" id="surgery-groups">
+          {groupedRows.map((group) => (
+            <div
+              key={group.id}
+              className="flex flex-col lg:flex-row items-stretch gap-4 bg-[#F7F7F7]/70 rounded-3xl p-4 sm:p-5 border border-slate-200/80"
             >
-              <span>View All Specialities</span>
-              <ChevronRight className="w-4 h-4" />
-            </a>
-          </div>
+              {/* Left Group Summary Box */}
+              <div className="w-full lg:w-[270px] shrink-0 bg-white rounded-2xl p-5 border border-purple-100 shadow-xs flex flex-col justify-between space-y-4">
+                <div className="space-y-2">
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200">
+                    Surgical Care
+                  </span>
+                  <h2 className="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                    {group.title}
+                  </h2>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    {group.subtitle}
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleWhatsAppConsultation(group.title)}
+                    className="text-xs font-bold text-purple-700 hover:text-purple-900 inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <span>Get Estimate</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollRow(group.id, 'left')}
+                      aria-label={`Scroll ${group.title} left`}
+                      className="w-7 h-7 rounded-lg bg-slate-50 hover:bg-purple-50 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer transition-colors"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollRow(group.id, 'right')}
+                      aria-label={`Scroll ${group.title} right`}
+                      className="w-7 h-7 rounded-lg bg-slate-50 hover:bg-purple-50 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer transition-colors"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Horizontal Slider */}
+              <div
+                ref={(el) => { sliderRefs.current[group.id] = el; }}
+                className="flex-1 flex items-stretch gap-3.5 overflow-x-auto pb-1 snap-x no-scrollbar scroll-smooth"
+              >
+                {group.cards.map((card, idx) => (
+                  <div
+                    key={`${group.id}-${card.name}-${idx}`}
+                    className="w-[240px] sm:w-[260px] shrink-0 snap-start bg-white rounded-2xl p-4 border border-slate-200/90 hover:border-purple-400 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold text-slate-600 bg-slate-50 border border-slate-200/70 px-2 py-0.5 rounded-full truncate max-w-[165px]">
+                          {card.specialityLabel}
+                        </span>
+                        <span className="text-[9px] font-extrabold text-purple-800 bg-purple-50 border border-purple-200/70 px-2 py-0.5 rounded-full shrink-0 inline-flex items-center gap-0.5">
+                          <ShieldCheck className="w-2.5 h-2.5" />
+                          <span>Verified</span>
+                        </span>
+                      </div>
+
+                      <div className="flex items-start gap-2.5 pt-0.5">
+                        <div className="w-10 h-10 rounded-xl bg-[#F7F7F7] border border-slate-200/80 p-1.5 flex items-center justify-center shrink-0">
+                          <SurgerySpecialityIcon id={card.specId} name={card.specialityLabel} className="w-full h-full" />
+                        </div>
+                        <div className="space-y-1 min-w-0">
+                          <Link
+                            to={`/surgeries/${card.slug}`}
+                            className="text-xs sm:text-[13px] font-bold text-slate-900 hover:text-purple-800 leading-snug line-clamp-2 block"
+                          >
+                            {card.name}
+                          </Link>
+                          <p className="text-[11px] text-slate-500 leading-relaxed line-clamp-2">
+                            {card.desc}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleWhatsAppConsultation(card.name)}
+                        className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <span>Get Cost Estimate</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                      <Link
+                        to={`/surgeries/${card.slug}`}
+                        className="text-[11px] font-semibold text-purple-800 hover:underline"
+                      >
+                        Details
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </section>
 
         {/* 3. THE PROBLEM SECTION */}
@@ -244,80 +407,7 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
           </div>
         </section>
 
-        {/* 5. POPULAR SURGERIES SECTION */}
-        <section className="space-y-8" id="popular-surgeries">
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900">
-              Explore Popular Surgery & Treatment Options
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 font-medium">
-              Explore commonly searched surgical procedures across major specialities.
-            </p>
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200/80 text-xs font-semibold shadow-2xs">
-              <span>💡 Surgery costs vary by hospital tier & insurance. Connect with our Care Desk for customized package estimates.</span>
-            </div>
-          </div>
 
-          {/* 3 Compact Horizontal Slider Rows (Half-Height Cards) */}
-          <div className="space-y-4">
-            {surgerySliderRows.map((rowGroups, rowIdx) => (
-              <div
-                key={rowIdx}
-                className="flex items-stretch gap-3 overflow-x-auto pb-2 snap-x no-scrollbar"
-              >
-                {rowGroups.map((catGroup, idx) => (
-                  <div
-                    key={idx}
-                    className="w-[235px] sm:w-[255px] shrink-0 snap-start bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs flex flex-col justify-between text-left"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <SurgeryCategoryIcon category={catGroup.category} className="w-5 h-5 shrink-0" />
-                          <h3 className="text-xs font-semibold text-purple-900 truncate">{catGroup.category}</h3>
-                        </div>
-                        <span className="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
-                          {catGroup.items.length}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5">
-                        {catGroup.items.map((item) => (
-                          <Link
-                            key={item.slug}
-                            to={`/surgeries/${item.slug}`}
-                            className="text-[11px] font-normal px-2 py-0.5 rounded-lg bg-slate-50 hover:bg-purple-50 text-slate-700 hover:text-purple-900 border border-slate-200/80 transition-colors"
-                          >
-                            {item.name}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleWhatsAppConsultation(catGroup.category)}
-                      className="mt-3 w-full py-1.5 px-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-[11px] font-medium transition-colors flex items-center justify-center gap-1 cursor-pointer border border-purple-100"
-                    >
-                      <span>Get Cost Estimate</span>
-                      <ArrowRight className="w-3 h-3 text-purple-700" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-
-          <div className="text-center pt-2">
-            <button
-              onClick={() => handleWhatsAppConsultation()}
-              className="px-8 py-3 rounded-2xl bg-purple-50 hover:bg-purple-100 text-purple-900 font-extrabold text-xs transition-colors border border-purple-200 inline-flex items-center gap-2 cursor-pointer"
-            >
-              <span>Explore All Surgeries</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </section>
 
         {/* 6. FINAL CTA SECTION */}
         <section className="bg-gradient-to-br from-slate-900 via-purple-950 to-slate-900 text-white rounded-3xl p-8 sm:p-12 text-center space-y-6 shadow-2xl border border-purple-800/40">
