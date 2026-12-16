@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Stethoscope, Video, MessageSquare, Clock, ShieldCheck, Sparkles, Send, CheckCircle2, ArrowRight, AlertCircle, Phone, MapPin, Award, Star } from 'lucide-react';
+import { Stethoscope, Video, MessageSquare, Clock, ShieldCheck, Sparkles, Send, CheckCircle2, ArrowRight, AlertCircle, Phone, MapPin, Award, Star, Search, Upload } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
-import PageHeroBanner from '../components/common/PageHeroBanner';
 import {
   HdVideoConsultIcon,
   LabIntegrationIcon,
@@ -16,6 +15,7 @@ import {
 export default function TelemedicinePage({ onOpenUploadModal }) {
   const [formData, setFormData] = useState({ name: '', phone: '', specialty: 'General Physician', details: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [specialtySearch, setSpecialtySearch] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -35,22 +35,67 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
     { name: "Dr. Meenakshi Roy", initials: "MR", gradient: "from-cyan-100 via-sky-50 to-teal-100", avatarBg: "bg-cyan-700", designation: "Ophthalmologist", degree: "MBBS, MS - Ophthalmology", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true }
   ];
 
+  const filteredDoctors = specialtySearch.trim()
+    ? doctors.filter((doc) => {
+        const q = specialtySearch.trim().toLowerCase();
+        return (
+          doc.name.toLowerCase().includes(q) ||
+          doc.designation.toLowerCase().includes(q) ||
+          doc.degree.toLowerCase().includes(q)
+        );
+      })
+    : doctors;
+
   return (
-    <div className="bg-white min-h-[85vh]">
-      {/* 1. HERO BANNER */}
-      <PageHeroBanner
-        badge="TELEMEDICINE & DOCTOR CONSULTATIONS"
-        headline="Care, Anywhere"
-        supportingLine="Speak to a doctor from home."
-        searchPlaceholder="Search specialties (e.g. General Physician, Cardiologist, Dermatologist)..."
-        bgImage="/images/services/drprofile.png"
-        onOpenUploadModal={onOpenUploadModal}
-        highlights={[
-          'MBBS & MD Specialists',
-          'Video & Audio Consultations',
-          'Digital Prescription Included',
-        ]}
-      />
+    <div className="min-h-screen bg-[#FFFFFF] pb-20 text-left relative">
+      {/* 1. COMPACT PROMINENT SEARCH + UPLOAD PRESCRIPTION BAR */}
+      <div className="bg-purple-50/60 border-b border-purple-200/70 py-3.5">
+        <div className="max-w-[1520px] mx-auto px-3 sm:px-5 lg:px-6 flex flex-col lg:flex-row lg:items-center gap-3">
+          <h1 className="text-lg sm:text-xl font-semibold text-slate-900 tracking-tight shrink-0">
+            Telemedicine &amp; Doctor Consultations
+          </h1>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const el = document.getElementById('telemedicine-doctors');
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="relative flex items-center flex-1 bg-white border-2 border-purple-300 hover:border-purple-500 focus-within:border-purple-700 focus-within:ring-2 focus-within:ring-purple-200 transition-all shadow-xs"
+            >
+              <Search className="w-4 h-4 text-purple-700 ml-3 shrink-0" />
+              <input
+                type="text"
+                value={specialtySearch}
+                onChange={(e) => setSpecialtySearch(e.target.value)}
+                placeholder="Search specialties or doctors (e.g. General Physician, Cardiologist, Dermatologist)..."
+                className="w-full py-2.5 pl-2.5 pr-3 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+              >
+                <span>Search</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </form>
+
+            <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1 shrink-0">
+              OR
+            </span>
+
+            <button
+              type="button"
+              onClick={onOpenUploadModal}
+              className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs sm:text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            >
+              <Upload className="w-4 h-4 text-emerald-100" />
+              <span>Upload Prescription</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
 
@@ -212,7 +257,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
         </div>
 
         {/* DOCTORS PROFILE SECTION */}
-        <div className="pt-12 border-t border-slate-200">
+        <div id="telemedicine-doctors" className="pt-12 border-t border-slate-200">
           <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-xs font-medium uppercase tracking-wider">
               <Stethoscope className="w-4 h-4 text-purple-700" />
@@ -228,7 +273,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
 
           {/* Profiles Grid: 4 per row (Total 8 profiles across 2 rows) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {doctors.map((doc, index) => (
+            {filteredDoctors.map((doc, index) => (
               <div 
                 key={index}
                 className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-purple-300 transition-all duration-200 flex flex-col overflow-hidden group"
