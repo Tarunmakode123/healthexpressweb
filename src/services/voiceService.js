@@ -37,7 +37,14 @@ async function invokeAiVoiceEdgeFunction(payload) {
     });
 
     if (error) {
-      throw new Error(error.message || 'VOICE_FUNCTION_ERROR');
+      let detailedMessage = error.message || 'VOICE_FUNCTION_ERROR';
+      if (error.context && typeof error.context.json === 'function') {
+        const errBody = await error.context.json().catch(() => null);
+        if (errBody?.error) {
+          detailedMessage = errBody.error;
+        }
+      }
+      throw new Error(detailedMessage);
     }
     if (!data || typeof data !== 'object' || !data.ok) {
       throw new Error(data?.error || 'INVALID_VOICE_RESPONSE');

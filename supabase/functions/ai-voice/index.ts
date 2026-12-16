@@ -102,34 +102,6 @@ function stripMarkdownForSpeech(raw: string): string {
     .trim();
 }
 
-function chunkTtsText(text: string, chunkLimit = 450, maxChunks = 3): string[] {
-  const clean = text.slice(0, MAX_TTS_CHARS).trim();
-  if (!clean) return [];
-
-  const chunks: string[] = [];
-  let remaining = clean;
-
-  while (remaining.length > 0 && chunks.length < maxChunks) {
-    if (remaining.length <= chunkLimit) {
-      chunks.push(remaining);
-      break;
-    }
-    let splitIdx = remaining.lastIndexOf(". ", chunkLimit);
-    if (splitIdx < chunkLimit * 0.4) {
-      splitIdx = remaining.lastIndexOf(" ", chunkLimit);
-    }
-    if (splitIdx <= 0) {
-      splitIdx = chunkLimit;
-    } else {
-      splitIdx += 1;
-    }
-    chunks.push(remaining.slice(0, splitIdx).trim());
-    remaining = remaining.slice(splitIdx).trim();
-  }
-
-  return chunks.filter(Boolean);
-}
-
 function resolveTtsLanguage(text: string, requestedLang?: string | null): string {
   if (requestedLang && SUPPORTED_TTS_LANGUAGES.has(requestedLang)) {
     return requestedLang;
@@ -170,8 +142,9 @@ async function handleStt(
   const form = new FormData();
   const blob = new Blob([new Uint8Array(audioBytes)], { type: mimeType || "audio/webm" });
   form.append("file", blob, `voice.${ext}`);
-  form.append("model", "saarika:v2.5");
+  form.append("model", "saaras:v4");
   form.append("language_code", languageCode || "unknown");
+  form.append("mode", "transcribe");
 
   const res = await fetch(`${SARVAM_BASE_URL}/speech-to-text`, {
     method: "POST",
@@ -183,6 +156,8 @@ async function handleStt(
 
   const data = await res.json().catch(() => null);
   if (!res.ok || !data) {
+    const detail = data?.error?.message || data?.message || JSON.stringify(data || {});
+    console.error(`[ai-voice] STT ${res.status}:`, detail.slice(0, 300));
     throw new Error(`SARVAM_STT_ERROR_${res.status}`);
   }
 
@@ -197,9 +172,8 @@ async function handleTts(
   rawText: string,
   requestedLang?: string | null,
 ): Promise<{ audios: string[]; language_code: string }> {
-  const spoken = stripMarkdownForSpeech(rawText);
-  const chunks = chunkTtsText(spoken);
-  if (chunks.length === 0) {
+  const spoken = stripMarkdownForSpeech(rawText).slice(0, MAX_TTS_CHARS).trim();
+  if (!spoken) {
     throw new Error("EMPTY_TTS_TEXT");
   }
 
@@ -212,20 +186,19 @@ async function handleTts(
       "api-subscription-key": sarvamKey,
     },
     body: JSON.stringify({
-      inputs: chunks,
+      text: spoken,
       target_language_code: targetLang,
-      speaker: "anushka",
-      model: "bulbul:v2",
-      pitch: 0,
+      speaker: "simran",
+      model: "bulbul:v3",
       pace: 1.0,
-      loudness: 1.0,
       speech_sample_rate: 22050,
-      enable_preprocessing: true,
     }),
   });
 
   const data = await res.json().catch(() => null);
   if (!res.ok || !data || !Array.isArray(data.audios)) {
+    const detail = data?.error?.message || data?.message || JSON.stringify(data || {});
+    console.error(`[ai-voice] TTS ${res.status}:`, detail.slice(0, 300));
     throw new Error(`SARVAM_TTS_ERROR_${res.status}`);
   }
 
