@@ -379,8 +379,46 @@ export async function fetchServices({
   };
 }
 
+const PUBLIC_PROVIDER_OFFERING_COLUMNS = [
+  'id',
+  'provider_id',
+  'service_id',
+  'mrp',
+  'selling_price',
+  'discount_percentage',
+  'turnaround_time',
+  'home_collection_available',
+  'centre_visit_required',
+  'notes',
+  'active',
+  'service_providers ( id, name, slug, accreditation, description, home_collection_supported, centre_visit_supported, active )'
+].join(', ');
+
+function buildFallbackOfferings(service) {
+  const providerName = (service?.provider || 'HealthExpress Partner Lab').trim();
+  const selling = Number(service?.selling_price || service?.discount_price || service?.mrp || 299);
+  const mrp = Number(service?.mrp || service?.price || selling);
+  return [
+    {
+      id: `default-${service?.id || service?.slug || 'svc'}`,
+      provider_id: null,
+      provider_name: providerName,
+      provider_slug: providerName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      accreditation: 'NABL Accredited',
+      mrp,
+      selling_price: selling,
+      discount_percentage: service?.discount_percentage || null,
+      turnaround_time: service?.turnaround_time || 'Contact for TAT',
+      home_collection_available: Boolean(service?.home_collection_available),
+      centre_visit_required: Boolean(service?.centre_visit_required),
+      notes: null,
+      is_lowest: true
+    }
+  ];
+}
+
 /**
- * Fetch a single service by slug.
+ * Fetch a single service by slug, including all active provider offerings sorted lowest-price first.
  */
 export async function fetchServiceBySlug(slug) {
   if (isSupabaseConfigured && supabase) {
@@ -392,13 +430,56 @@ export async function fetchServiceBySlug(slug) {
         .maybeSingle();
 
       if (!error && data) {
+        let providerOfferings = [];
+        try {
+          const { data: offeringsData, error: offeringsErr } = await supabase
+            .from('provider_services')
+            .select(PUBLIC_PROVIDER_OFFERING_COLUMNS)
+            .eq('service_id', data.id)
+            .eq('active', true)
+            .order('selling_price', { ascending: true });
+
+          if (!offeringsErr && Array.isArray(offeringsData)) {
+            providerOfferings = offeringsData
+              .filter((row) => row.service_providers && row.service_providers.active !== false)
+              .map((row, idx) => ({
+                id: row.id,
+                provider_id: row.provider_id,
+                provider_name: row.service_providers.name,
+                provider_slug: row.service_providers.slug,
+                accreditation: row.service_providers.accreditation || 'NABL Accredited',
+                description: row.service_providers.description || null,
+                mrp: Number(row.mrp || data.mrp || row.selling_price || 299),
+                selling_price: Number(row.selling_price || 299),
+                discount_percentage: row.discount_percentage || null,
+                turnaround_time: row.turnaround_time || data.turnaround_time || 'Contact for TAT',
+                home_collection_available: Boolean(row.home_collection_available),
+                centre_visit_required: Boolean(row.centre_visit_required),
+                notes: row.notes || null,
+                is_lowest: idx === 0
+              }));
+          }
+        } catch {
+          // Graceful fallback if provider_services table is not yet migrated
+        }
+
+        if (providerOfferings.length === 0) {
+          providerOfferings = buildFallbackOfferings(data);
+        }
+
+        const lowestOffering = providerOfferings[0];
+
         return {
           ...data,
           service_code: (data.category_id === 'imaging' || data.category_id === 'genetics') ? null : data.service_code,
           name: formatServiceDisplayName(data.service_name || data.name),
-          discount_price: Number(data.selling_price || data.discount_price || data.mrp || 299),
-          price: Number(data.mrp || data.price || data.selling_price || 299),
-          sample_type: data.specimen_type || data.sample_type || 'Standard Specimen'
+          provider: lowestOffering?.provider_name || data.provider,
+          discount_price: Number(lowestOffering?.selling_price || data.selling_price || data.discount_price || data.mrp || 299),
+          price: Number(lowestOffering?.mrp || data.mrp || data.price || data.selling_price || 299),
+          discount_percentage: lowestOffering?.discount_percentage || data.discount_percentage,
+          turnaround_time: lowestOffering?.turnaround_time || data.turnaround_time,
+          sample_type: data.specimen_type || data.sample_type || 'Standard Specimen',
+          provider_offerings: providerOfferings
         };
       }
     } catch (err) {
@@ -406,5 +487,9 @@ export async function fetchServiceBySlug(slug) {
     }
   }
 
-  return ALL_SERVICES.find(s => s.slug === slug) || ALL_SERVICES[0];
+  const localMatch = ALL_SERVICES.find(s => s.slug === slug) || ALL_SERVICES[0];
+  return {
+    ...localMatch,
+    provider_offerings: buildFallbackOfferings(localMatch)
+  };
 }

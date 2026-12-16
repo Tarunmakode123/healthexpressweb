@@ -911,6 +911,11 @@ export default function CartDrawer() {
                               {item.category}
                             </span>
                             <h4 className="text-xs sm:text-sm font-bold text-slate-900 mt-0.5 leading-snug">{item.name}</h4>
+                            {item.provider_name && (
+                              <p className="text-[11px] font-medium text-purple-700 mt-0.5">
+                                Partner: {item.provider_name}
+                              </p>
+                            )}
                           </div>
                           <button
                             onClick={() => removeFromCart(item.id)}

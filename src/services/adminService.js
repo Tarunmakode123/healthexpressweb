@@ -1194,3 +1194,272 @@ export async function fetchAdminAiUsageSummary(range = 'month') {
     return { success: false, migrationPending: false, error: err?.message || 'Failed to load AI usage summary.' };
   }
 }
+
+function slugifyProviderName(name = '') {
+  return String(name || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || `provider-${Date.now()}`;
+}
+
+function computeDiscountLabel(mrpVal, sellingVal, explicitLabel) {
+  if (explicitLabel && String(explicitLabel).trim()) return String(explicitLabel).trim();
+  const mrp = Number(mrpVal || 0);
+  const sell = Number(sellingVal || 0);
+  if (mrp > sell && sell > 0) {
+    const pct = Math.round(((mrp - sell) / mrp) * 100);
+    return pct > 0 ? `${pct}%` : null;
+  }
+  return null;
+}
+
+/**
+ * Fetch all managed service providers with offering counts
+ */
+export async function fetchAdminManagedProviders() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.', providers: [] };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('service_providers')
+      .select('*, provider_services(count)')
+      .order('name', { ascending: true });
+
+    if (error) {
+      const msg = error.message || '';
+      const migrationPending = error.code === '42P01' || msg.includes('service_providers');
+      return {
+        success: false,
+        migrationPending,
+        error: migrationPending
+          ? 'Multi-provider SQL migration (20261217_multi_provider_services.sql) has not been executed yet.'
+          : msg,
+        providers: []
+      };
+    }
+
+    const providers = (data || []).map((row) => ({
+      ...row,
+      offerings_count: row.provider_services?.[0]?.count ?? 0
+    }));
+
+    return { success: true, providers };
+  } catch (err) {
+    return { success: false, error: err.message, providers: [] };
+  }
+}
+
+export async function createAdminProvider(providerData) {
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
+  const name = String(providerData?.name || '').trim();
+  if (!name) return { success: false, error: 'Provider name is required.' };
+
+  try {
+    const cities = Array.isArray(providerData.cities)
+      ? providerData.cities
+      : String(providerData.cities || '')
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean);
+
+    const { data, error } = await supabase
+      .from('service_providers')
+      .insert([{
+        name,
+        slug: slugifyProviderName(providerData.slug || name),
+        accreditation: String(providerData.accreditation || 'NABL Accredited').trim(),
+        description: String(providerData.description || '').trim() || null,
+        cities,
+        home_collection_supported: providerData.home_collection_supported !== false,
+        centre_visit_supported: providerData.centre_visit_supported !== false,
+        active: providerData.active !== false
+      }])
+      .select()
+      .single();
+
+    if (error) return { success: false, error: error.message };
+    return { success: true, provider: data };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function updateAdminProvider(id, providerData) {
+  if (!id) return { success: false, error: 'Missing provider ID.' };
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
+
+  const name = String(providerData?.name || '').trim();
+  if (!name) return { success: false, error: 'Provider name is required.' };
+
+  try {
+    const cities = Array.isArray(providerData.cities)
+      ? providerData.cities
+      : String(providerData.cities || '')
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean);
+
+    const { data, error } = await supabase
+      .from('service_providers')
+      .update({
+        name,
+        slug: slugifyProviderName(providerData.slug || name),
+        accreditation: String(providerData.accreditation || 'NABL Accredited').trim(),
+        description: String(providerData.description || '').trim() || null,
+        cities,
+        home_collection_supported: providerData.home_collection_supported !== false,
+        centre_visit_supported: providerData.centre_visit_supported !== false,
+        active: providerData.active !== false,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) return { success: false, error: error.message };
+    return { success: true, provider: data };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function toggleAdminProviderStatus(id, activeStatus) {
+  if (!id) return { success: false, error: 'Missing provider ID.' };
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
+
+  try {
+    const { error } = await supabase
+      .from('service_providers')
+      .update({ active: Boolean(activeStatus), updated_at: new Date().toISOString() })
+      .eq('id', id);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function deleteAdminProvider(id) {
+  if (!id) return { success: false, error: 'Missing provider ID.' };
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
+
+  try {
+    const { error } = await supabase
+      .from('service_providers')
+      .delete()
+      .eq('id', id);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Fetch all tests/services assigned to a specific provider
+ */
+export async function fetchAdminProviderOfferings(providerId) {
+  if (!providerId) return { success: false, error: 'Missing provider ID.', offerings: [] };
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.', offerings: [] };
+
+  try {
+    const { data, error } = await supabase
+      .from('provider_services')
+      .select('*, services ( id, service_name, slug, category_name, service_code, mrp, selling_price )')
+      .eq('provider_id', providerId)
+      .order('updated_at', { ascending: false });
+
+    if (error) return { success: false, error: error.message, offerings: [] };
+    return { success: true, offerings: data || [] };
+  } catch (err) {
+    return { success: false, error: err.message, offerings: [] };
+  }
+}
+
+export async function upsertAdminProviderOffering(payload) {
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
+  if (!payload?.provider_id || !payload?.service_id) {
+    return { success: false, error: 'Provider and service are required.' };
+  }
+
+  const sellingPrice = Number(payload.selling_price);
+  if (!Number.isFinite(sellingPrice) || sellingPrice < 0) {
+    return { success: false, error: 'Valid selling price is required.' };
+  }
+  const mrp = payload.mrp !== '' && payload.mrp != null ? Number(payload.mrp) : null;
+  const b2bPrice = payload.b2b_price !== '' && payload.b2b_price != null ? Number(payload.b2b_price) : null;
+
+  try {
+    const row = {
+      provider_id: payload.provider_id,
+      service_id: payload.service_id,
+      provider_test_code: String(payload.provider_test_code || '').trim() || null,
+      mrp,
+      selling_price: sellingPrice,
+      b2b_price: b2bPrice,
+      discount_percentage: computeDiscountLabel(mrp, sellingPrice, payload.discount_percentage),
+      turnaround_time: String(payload.turnaround_time || '').trim() || 'Contact for TAT',
+      home_collection_available: Boolean(payload.home_collection_available),
+      centre_visit_required: Boolean(payload.centre_visit_required),
+      notes: String(payload.notes || '').trim() || null,
+      active: payload.active !== false,
+      updated_at: new Date().toISOString()
+    };
+
+    const { data, error } = await supabase
+      .from('provider_services')
+      .upsert(row, { onConflict: 'provider_id,service_id' })
+      .select('*, services ( id, service_name, slug, category_name, service_code, mrp, selling_price )')
+      .single();
+
+    if (error) return { success: false, error: error.message };
+    return { success: true, offering: data };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function deleteAdminProviderOffering(id) {
+  if (!id) return { success: false, error: 'Missing offering ID.' };
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
+
+  try {
+    const { error } = await supabase
+      .from('provider_services')
+      .delete()
+      .eq('id', id);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function searchMasterServicesForAdmin(searchTerm = '') {
+  if (!isSupabaseConfigured || !supabase) return { success: false, services: [] };
+  const clean = String(searchTerm || '').trim();
+  try {
+    let query = supabase
+      .from('services')
+      .select('id, service_name, slug, category_name, service_code, mrp, selling_price, turnaround_time, home_collection_available, centre_visit_required')
+      .eq('active', true)
+      .order('service_name', { ascending: true })
+      .limit(25);
+
+    if (clean) {
+      query = query.or(`service_name.ilike.%${clean}%,service_code.ilike.%${clean}%,category_name.ilike.%${clean}%`);
+    }
+
+    const { data, error } = await query;
+    if (error) return { success: false, services: [], error: error.message };
+    return { success: true, services: data || [] };
+  } catch (err) {
+    return { success: false, services: [], error: err.message };
+  }
+}

@@ -19,6 +19,7 @@ import AdminCodReconciliationPanel from '../components/admin/AdminCodReconciliat
 import AdminServiceabilityPanel from '../components/admin/AdminServiceabilityPanel';
 import AdminPinEnquiriesPanel from '../components/admin/AdminPinEnquiriesPanel';
 import AdminProviderApplicationsPanel from '../components/admin/AdminProviderApplicationsPanel';
+import AdminServiceProvidersPanel from '../components/admin/AdminServiceProvidersPanel';
 import AdminAiUsagePanel from '../components/admin/AdminAiUsagePanel';
 import AdminOrderItemAddBox from '../components/admin/AdminOrderItemAddBox';
 import { removeOrderItem } from '../services/orderAdjustmentService';
@@ -2173,6 +2174,7 @@ function AdminDashboardPage() {
             { id: 'cod-reconciliation', label: 'COD Cash Ledger', icon: IndianRupee },
             { id: 'serviceability', label: 'Pincodes & Slots', icon: MapPin },
             { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell },
+            { id: 'service-providers', label: 'Service Providers', icon: Building2 },
             { id: 'provider-applications', label: 'Provider Applications', icon: Building2 },
             { id: 'dispatch', label: 'Dispatch', icon: Truck },
             { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck },
@@ -4075,6 +4077,11 @@ function AdminDashboardPage() {
         {/* NAV SECTION: PIN CODE ENQUIRIES (WAITLIST) */}
         {activeNav === 'pin-enquiries' && (
           <AdminPinEnquiriesPanel onToast={(type, text) => showToast(text, type)} />
+        )}
+
+        {/* NAV SECTION: SERVICE PROVIDERS & MULTI-VENDOR PRICING */}
+        {activeNav === 'service-providers' && (
+          <AdminServiceProvidersPanel onToast={(type, text) => showToast(text, type)} />
         )}
 
         {/* NAV SECTION: PROVIDER PARTNERSHIP APPLICATIONS */}

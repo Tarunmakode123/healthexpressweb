@@ -33,6 +33,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
   // Sync initial state + async fetch
   const initialService = ALL_SERVICES.find(s => s.slug === slug) || ALL_SERVICES[0];
   const [service, setService] = useState(initialService);
+  const [selectedOfferingId, setSelectedOfferingId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -40,6 +41,10 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
       fetchServiceBySlug(slug).then(res => {
         if (isMounted && res) {
           setService(res);
+          const firstOffering = Array.isArray(res.provider_offerings) && res.provider_offerings.length > 0
+            ? res.provider_offerings[0]
+            : null;
+          setSelectedOfferingId(firstOffering?.id || null);
         }
       }).catch(() => {});
     }
@@ -51,8 +56,30 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
 
   const isHomeNursing = service?.service_type === 'home_nursing' || service?.category_id === 'home-nursing' || service?.category_name === 'Home Nursing' || service?.subcategory === 'Home Nursing';
 
-  const discountPrice = service?.discount_price || service?.discounted_price || service?.price || 0;
-  const mrpPrice = service?.mrp || service?.price;
+  const providerOfferings = Array.isArray(service?.provider_offerings) ? service.provider_offerings : [];
+  const selectedOffering =
+    providerOfferings.find((o) => o.id === selectedOfferingId) ||
+    providerOfferings[0] ||
+    null;
+
+  const discountPrice = Number(
+    selectedOffering?.selling_price ?? service?.discount_price ?? service?.discounted_price ?? service?.price ?? 0
+  );
+  const mrpPrice = Number(selectedOffering?.mrp ?? service?.mrp ?? service?.price ?? discountPrice);
+  const effectiveDiscountPct = selectedOffering?.discount_percentage ?? service?.discount_percentage;
+  const effectiveTurnaround = selectedOffering?.turnaround_time ?? service?.turnaround_time;
+
+  const cartItemPayload = {
+    ...service,
+    provider_id: selectedOffering?.provider_id || null,
+    provider_name: selectedOffering?.provider_name || service?.provider || null,
+    discount_price: discountPrice,
+    price: mrpPrice > discountPrice ? mrpPrice : discountPrice,
+    turnaround_time: effectiveTurnaround,
+    centre_visit_required: selectedOffering
+      ? Boolean(selectedOffering.centre_visit_required)
+      : Boolean(service?.centre_visit_required)
+  };
 
   // Real preparation guidelines from database or fallback
   const prepText = service?.patient_preparation || service?.preparation || "No specialized preparation is required for this service. Stay hydrated and carry any existing prescription if applicable.";
@@ -193,7 +220,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                   )}
                 </div>
                 <button
-                  onClick={() => addToCart({ ...service, price: discountPrice })}
+                  onClick={() => addToCart(cartItemPayload)}
                   className="px-5 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs shadow-sm active:scale-95 flex items-center gap-1.5"
                 >
                   <ShoppingBag className="w-4 h-4" />
@@ -419,13 +446,77 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                     {mrpPrice && mrpPrice > discountPrice && (
                       <span className="text-base text-slate-400 line-through">₹{mrpPrice}</span>
                     )}
-                    {service.discount_percentage && (
+                    {effectiveDiscountPct && (
                       <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                        {service.discount_percentage} OFF
+                        {effectiveDiscountPct} OFF
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-500 font-medium">All inclusive of taxes & home sample collection</p>
+                  <p className="text-[11px] text-slate-500 font-medium">
+                    {selectedOffering?.provider_name
+                      ? `Selected Partner: ${selectedOffering.provider_name}`
+                      : 'All inclusive of taxes & home sample collection'}
+                  </p>
+                </div>
+              )}
+
+              {/* Provider Selector (Multi-Vendor Comparison) */}
+              {!isHomeNursing && providerOfferings.length > 0 && (
+                <div className="space-y-2 pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      {providerOfferings.length > 1 ? `Choose Provider (${providerOfferings.length})` : 'Diagnostic Partner'}
+                    </span>
+                    {providerOfferings.length > 1 && (
+                      <span className="text-[10px] font-semibold text-emerald-700">Lowest selected first</span>
+                    )}
+                  </div>
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
+                    {providerOfferings.map((offering) => {
+                      const isActive = selectedOffering?.id === offering.id;
+                      return (
+                        <button
+                          key={offering.id}
+                          type="button"
+                          onClick={() => setSelectedOfferingId(offering.id)}
+                          className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                            isActive
+                              ? 'border-purple-600 bg-purple-50/70 ring-1 ring-purple-600/30'
+                              : 'border-slate-200 bg-white hover:border-purple-300'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-xs font-bold text-slate-900 truncate">
+                                  {offering.provider_name}
+                                </span>
+                                {offering.is_lowest && providerOfferings.length > 1 && (
+                                  <span className="text-[9.5px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded">
+                                    Lowest
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10.5px] text-slate-500 mt-0.5">
+                                {offering.accreditation || 'NABL Accredited'}
+                                {offering.turnaround_time ? ` • ${offering.turnaround_time}` : ''}
+                              </div>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <div className="text-sm font-extrabold text-slate-900">
+                                ₹{Number(offering.selling_price || 0).toLocaleString('en-IN')}
+                              </div>
+                              {offering.mrp && offering.mrp > offering.selling_price && (
+                                <div className="text-[10px] text-slate-400 line-through">
+                                  ₹{Number(offering.mrp).toLocaleString('en-IN')}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
@@ -442,7 +533,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                 ) : (
                   <>
                     <button
-                      onClick={() => addToCart({ ...service, price: discountPrice })}
+                      onClick={() => addToCart(cartItemPayload)}
                       className="w-full py-3.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md active:scale-95 cursor-pointer"
                     >
                       <ShoppingBag className="w-4 h-4" />

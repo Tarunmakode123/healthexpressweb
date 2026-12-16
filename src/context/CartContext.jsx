@@ -148,7 +148,10 @@ export function CartProvider({ children }) {
   const addToCart = (service) => {
     if (!service) return;
 
-    const serviceId = service.id || service.slug || service.name;
+    const baseServiceId = service.id || service.slug || service.name;
+    const providerId = service.provider_id || null;
+    const providerName = service.provider_name || service.provider || null;
+    const serviceId = providerId ? `${baseServiceId}::${providerId}` : baseServiceId;
     const name = service.name || service.title || 'Healthcare Service';
     const price = Number(service.discount_price || service.price || service.discountPrice || 299);
     const originalPrice = Number(service.price || service.originalPrice || price * 1.3);
@@ -171,7 +174,9 @@ export function CartProvider({ children }) {
           {
             id: serviceId,
             item_type: itemType,
-            product_id: serviceId,
+            product_id: baseServiceId,
+            provider_id: providerId,
+            provider_name: providerName,
             name,
             price,
             originalPrice,

@@ -1096,7 +1096,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                             {priceInfo.hasPrice ? (
                               <>
                                 <span className="text-[15px] font-semibold text-slate-900">
-                                  ₹{Number(priceInfo.effectivePrice || 0).toLocaleString('en-IN')}
+                                  {priceInfo.displayPriceText}
                                 </span>
                                 {priceInfo.mrpPrice && (
                                   <span className="text-[11px] font-normal text-slate-400 line-through">
