@@ -1,7 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { ALL_SERVICES, CATEGORIES, PROVIDERS } from '../data/services';
 import { fetchCategories } from './categoryService';
-import { buildExpandedSearchTerms } from '../utils/searchHelpers';
+import { buildExpandedSearchTerms, formatServiceDisplayName, scoreServiceSearchRelevance } from '../utils/searchHelpers';
 
 const CATALOG_META_TTL_MS = 60_000;
 let catalogMetaCache = null;
@@ -98,15 +98,35 @@ export async function fetchServices({
         }
       }
 
-      // Search query across name, code, subcategory, description (with related-term fallback)
+      // Search query across name, code, subcategory, description (with word-safe handling for short acronyms like CT)
+      const cleanSearch = String(search || '').trim().toLowerCase();
       const searchTerms = buildExpandedSearchTerms(search);
       if (searchTerms.length > 0) {
-        const orClauses = searchTerms.flatMap((term) => [
-          `service_name.ilike.%${term}%`,
-          `service_code.ilike.%${term}%`,
-          `subcategory.ilike.%${term}%`,
-          `description.ilike.%${term}%`,
-        ]);
+        const isShortAcronym = cleanSearch.length <= 3;
+        const orClauses = searchTerms.flatMap((term) => {
+          const cleanTerm = term.trim();
+          if (cleanTerm === 'ct') {
+            return [
+              `service_name.ilike.ct %`,
+              `service_name.ilike.% ct %`,
+              `service_name.ilike.% ct`,
+              `service_name.ilike.ct-%`,
+            ];
+          }
+          if (isShortAcronym) {
+            return [
+              `service_name.ilike.%${cleanTerm}%`,
+              `service_code.ilike.%${cleanTerm}%`,
+              `subcategory.ilike.%${cleanTerm}%`,
+            ];
+          }
+          return [
+            `service_name.ilike.%${cleanTerm}%`,
+            `service_code.ilike.%${cleanTerm}%`,
+            `subcategory.ilike.%${cleanTerm}%`,
+            `description.ilike.%${cleanTerm}%`,
+          ];
+        });
         query = query.or(orClauses.join(','));
       }
 
@@ -215,15 +235,21 @@ export async function fetchServices({
       const enrichedCategories = metaResult.enrichedCategories;
 
       if (!error && data) {
+        let mappedServices = data.map(item => ({
+          ...item,
+          service_code: (item.category_id === 'imaging' || item.category_id === 'genetics') ? null : item.service_code,
+          name: formatServiceDisplayName(item.service_name),
+          discount_price: item.selling_price,
+          price: item.mrp,
+          sample_type: item.specimen_type || item.sample_type || 'Standard Specimen'
+        }));
+        if (searchTerms.length > 0 && sortBy === 'relevance') {
+          mappedServices = mappedServices.sort(
+            (a, b) => scoreServiceSearchRelevance(b, search) - scoreServiceSearchRelevance(a, search)
+          );
+        }
         return {
-          services: data.map(item => ({
-            ...item,
-            service_code: (item.category_id === 'imaging' || item.category_id === 'genetics') ? null : item.service_code,
-            name: item.service_name,
-            discount_price: item.selling_price,
-            price: item.mrp,
-            sample_type: item.specimen_type || item.sample_type || 'Standard Specimen'
-          })),
+          services: mappedServices,
           totalMatches: count || 0,
           totalActiveServices: totalActiveRes?.count ?? 2207,
           totalPages: Math.ceil((count || 0) / pageSize) || 1,
@@ -339,7 +365,10 @@ export async function fetchServices({
   });
 
   return {
-    services: paginatedServices,
+    services: paginatedServices.map((s) => ({
+      ...s,
+      name: formatServiceDisplayName(s.name || s.service_name),
+    })),
     totalMatches,
     totalActiveServices,
     totalPages,
@@ -366,7 +395,7 @@ export async function fetchServiceBySlug(slug) {
         return {
           ...data,
           service_code: (data.category_id === 'imaging' || data.category_id === 'genetics') ? null : data.service_code,
-          name: data.service_name || data.name,
+          name: formatServiceDisplayName(data.service_name || data.name),
           discount_price: Number(data.selling_price || data.discount_price || data.mrp || 299),
           price: Number(data.mrp || data.price || data.selling_price || 299),
           sample_type: data.specimen_type || data.sample_type || 'Standard Specimen'

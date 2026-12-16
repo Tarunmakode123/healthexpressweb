@@ -26,7 +26,21 @@ const GENERIC_SEARCH_STOPWORDS = new Set([
   'preventive',
 ]);
 
+const SHORT_CLINICAL_TOKENS = new Set(['ct']);
+
 const SEARCH_SYNONYM_GROUPS = [
+  {
+    triggers: ['usg', 'ultrasound', 'sonography'],
+    terms: ['usg', 'ultrasound', 'sonography'],
+  },
+  {
+    triggers: ['ct', 'ct scan', 'ct-scan', 'computed tomography'],
+    terms: ['ct scan', 'ct ', 'computed tomography'],
+  },
+  {
+    triggers: ['xray', 'x-ray', 'x ray'],
+    terms: ['xray', 'x-ray', 'x ray'],
+  },
   {
     triggers: ['full body', 'complete health', 'annual health', 'preventive health', 'executive health', 'whole body'],
     terms: ['full body', 'master health', 'comprehensive', 'preventive', 'executive', 'package'],
@@ -232,7 +246,7 @@ export function buildExpandedSearchTerms(rawQuery = '', maxTerms = 6) {
   const tokens = normalized
     .replace(/[^a-z0-9\s-]/g, ' ')
     .split(/\s+/)
-    .filter((tok) => tok.length >= 3 && !GENERIC_SEARCH_STOPWORDS.has(tok));
+    .filter((tok) => (tok.length >= 3 || SHORT_CLINICAL_TOKENS.has(tok)) && !GENERIC_SEARCH_STOPWORDS.has(tok));
 
   for (const tok of tokens) {
     addTerm(tok);
@@ -240,4 +254,56 @@ export function buildExpandedSearchTerms(rawQuery = '', maxTerms = 6) {
   }
 
   return terms.slice(0, maxTerms);
+}
+
+/**
+ * Formats a service/test name for UI display:
+ * - Removes hyphen from X-ray ("X-Ray" -> "Xray")
+ * - Adds "USG " prefix to Ultrasound tests that don't already include it
+ */
+export function formatServiceDisplayName(rawName = '') {
+  const name = String(rawName || '').trim();
+  if (!name) return '';
+
+  let formatted = name.replace(/\bx-ray\b/gi, 'Xray');
+  if (/^ultrasound\b/i.test(formatted) && !/^usg\b/i.test(formatted)) {
+    formatted = `USG ${formatted}`;
+  }
+  return formatted;
+}
+
+/**
+ * Scores how well a service matches a search query, prioritizing exact/prefix
+ * and word-boundary matches over accidental substring matches (e.g. "ct" in "prolactin").
+ */
+export function scoreServiceSearchRelevance(service, rawQuery = '') {
+  const q = String(rawQuery || '').trim().toLowerCase();
+  if (!q) return 0;
+
+  const rawName = String(service?.service_name || service?.name || '').toLowerCase();
+  const displayName = formatServiceDisplayName(rawName).toLowerCase();
+  const sub = String(service?.subcategory || '').toLowerCase();
+  const desc = String(service?.description || service?.shortDesc || '').toLowerCase();
+  const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const wordRx = new RegExp(`\\b${escapedQ}\\b`, 'i');
+
+  let score = 0;
+  if (rawName === q || displayName === q) score += 200;
+  if (rawName.startsWith(`${q} `) || displayName.startsWith(`${q} `)) score += 120;
+  if (wordRx.test(rawName) || wordRx.test(displayName)) score += 80;
+
+  const expanded = buildExpandedSearchTerms(q, 6);
+  for (const term of expanded) {
+    const t = term.trim().toLowerCase();
+    if (!t) continue;
+    const escT = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const tWordRx = new RegExp(`\\b${escT}\\b`, 'i');
+    if (rawName.startsWith(t) || displayName.startsWith(t)) score += 50;
+    else if (tWordRx.test(rawName) || tWordRx.test(displayName)) score += 35;
+    else if (t.length >= 3 && (rawName.includes(t) || displayName.includes(t))) score += 10;
+    else if (tWordRx.test(sub)) score += 8;
+    else if (t.length >= 3 && tWordRx.test(desc)) score += 2;
+  }
+
+  return score;
 }

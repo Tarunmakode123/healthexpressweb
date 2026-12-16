@@ -36,7 +36,7 @@ const CATEGORY_ROWS = [
       { name: "MRI Brain Scan", desc: "High-resolution neurological imaging for precise diagnosis of brain structures.", brand: "Health Express Imaging", image: "/images/service-icons/service_mri_brain.svg", iconStyle: "bg-indigo-50 border-indigo-200" },
       { name: "CT Chest Scan", desc: "Detailed thoracic imaging for clear visualization of lung and pulmonary health.", brand: "Health Express Scans", image: "/images/service-icons/service_ct_chest.svg", iconStyle: "bg-cyan-50 border-cyan-200" },
       { name: "Ultrasound Whole Abdomen", desc: "Non-invasive internal organ screening for liver, kidneys, and pancreas.", brand: "Health Express Diagnostics", image: "/images/service-icons/service_ultrasound.svg", iconStyle: "bg-teal-50 border-teal-200" },
-      { name: "Digital X-Ray", desc: "Instant low-radiation skeletal and chest imaging for bone and joint injuries.", brand: "Health Express Radiology", image: "/images/service-icons/service_xray.svg", iconStyle: "bg-slate-100 border-slate-300" }
+      { name: "Digital Xray", desc: "Instant low-radiation skeletal and chest imaging for bone and joint injuries.", brand: "Health Express Radiology", image: "/images/service-icons/service_xray.svg", iconStyle: "bg-slate-100 border-slate-300" }
     ]
   },
   {
