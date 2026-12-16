@@ -296,7 +296,10 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
                   ref={(el) => { sliderRefs.current[group.id] = el; }}
                   className="flex overflow-x-auto no-scrollbar scroll-smooth w-full"
                 >
-                  <div className={rowIndex % 2 === 1 ? 'surgery-marquee-right' : 'surgery-marquee-left'}>
+                  <div
+                    className={rowIndex % 2 === 1 ? 'surgery-marquee-right' : 'surgery-marquee-left'}
+                    style={{ animationDuration: `${Math.max(38, group.cards.length * 9.5)}s` }}
+                  >
                     {group.cards.concat(group.cards).map((card, idx) => (
                       <div
                         key={`${group.id}-${card.name}-${idx}`}
