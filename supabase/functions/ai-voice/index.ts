@@ -190,8 +190,6 @@ async function handleTts(
       target_language_code: targetLang,
       speaker: "simran",
       model: "bulbul:v3",
-      pace: 1.0,
-      speech_sample_rate: 22050,
     }),
   });
 
@@ -308,7 +306,7 @@ Deno.serve(async (req: Request) => {
     const code = err instanceof Error ? err.message : "VOICE_PROCESSING_FAILED";
     console.error("[ai-voice] error:", code);
     return jsonResponse(
-      { ok: false, error: "Unable to process voice right now. Please try typing your question." },
+      { ok: false, code, error: "Unable to process voice right now. Please try typing your question." },
       502,
       corsHeaders,
     );
