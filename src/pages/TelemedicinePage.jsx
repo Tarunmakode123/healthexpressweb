@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Stethoscope, Video, MessageSquare, Clock, ShieldCheck, Sparkles, Send, CheckCircle2, ArrowRight, AlertCircle, Phone, MapPin, Award, Star, Search, Upload } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
+import { Link } from 'react-router-dom';
+import { Stethoscope, Video, MessageSquare, Clock, ShieldCheck, Sparkles, ArrowRight, Phone, Award, Star, Search, Upload } from 'lucide-react';
+import { openWhatsApp } from '../utils/whatsapp';
+import { DOCTORS } from '../data/doctors';
 import {
   HdVideoConsultIcon,
   LabIntegrationIcon,
@@ -24,16 +26,7 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
     setSubmitted(true);
   };
 
-  const doctors = [
-    { name: "Dr. Ananya Sharma", initials: "AS", gradient: "from-purple-100 via-violet-50 to-indigo-100", avatarBg: "bg-purple-700", designation: "General Physician", degree: "MBBS, MD - General Medicine", startingPrice: 499, modes: ["Video", "Audio", "Chat"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Priya Deshmukh", initials: "PD", gradient: "from-rose-100 via-pink-50 to-purple-100", avatarBg: "bg-rose-600", designation: "Consultant Gynecologist", degree: "MBBS, MS - Gynaecology", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Neha Verma", initials: "NV", gradient: "from-amber-100 via-orange-50 to-yellow-100", avatarBg: "bg-amber-600", designation: "Pediatrician", degree: "MBBS, MD - Pediatrics", startingPrice: 549, modes: ["Video", "Audio", "Chat"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Pooja Iyer", initials: "PI", gradient: "from-teal-100 via-emerald-50 to-cyan-100", avatarBg: "bg-teal-700", designation: "Dermatologist", degree: "MBBS, MD - Dermatology", startingPrice: 599, modes: ["Video", "Chat"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Ritu Saxena", initials: "RS", gradient: "from-red-100 via-rose-50 to-orange-100", avatarBg: "bg-red-600", designation: "Cardiologist", degree: "MBBS, DM - Cardiology", startingPrice: 799, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Sneha Pillai", initials: "SP", gradient: "from-indigo-100 via-blue-50 to-sky-100", avatarBg: "bg-indigo-700", designation: "Endocrinologist", degree: "MBBS, DNB - Endocrinology", startingPrice: 699, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Kavita Menon", initials: "KM", gradient: "from-violet-100 via-purple-50 to-fuchsia-100", avatarBg: "bg-violet-700", designation: "Neurologist", degree: "MBBS, DM - Neurology", startingPrice: 799, modes: ["Video"], availability: "Appointment Required", verified: true },
-    { name: "Dr. Meenakshi Roy", initials: "MR", gradient: "from-cyan-100 via-sky-50 to-teal-100", avatarBg: "bg-cyan-700", designation: "Ophthalmologist", degree: "MBBS, MS - Ophthalmology", startingPrice: 599, modes: ["Video", "Audio"], availability: "Appointment Required", verified: true }
-  ];
+  const doctors = DOCTORS;
 
   const filteredDoctors = specialtySearch.trim()
     ? doctors.filter((doc) => {
@@ -273,9 +266,10 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
 
           {/* Profiles Grid: 4 per row (Total 8 profiles across 2 rows) */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredDoctors.map((doc, index) => (
-              <div 
-                key={index}
+            {filteredDoctors.map((doc) => (
+              <Link
+                key={doc.slug}
+                to={`/telemedicine/${doc.slug}`}
                 className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-md hover:border-purple-300 transition-all duration-200 flex flex-col overflow-hidden group"
               >
                 <div className={`relative w-full h-44 bg-gradient-to-br ${doc.gradient} overflow-hidden flex items-center justify-center`}>
@@ -344,16 +338,13 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
                       </span>
                       <span className="text-[11px] text-slate-400 font-normal">Consultation</span>
                     </div>
-                    <button
-                      onClick={() => openWhatsApp(`Hello Health Express, I would like to book an appointment with ${doc.name} (${doc.designation}).`)}
-                      className="w-full py-2.5 px-3 bg-purple-700 hover:bg-purple-800 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer rounded-xl"
-                    >
-                      <span>Book Consultation</span>
+                    <span className="w-full py-2.5 px-3 bg-purple-700 group-hover:bg-purple-800 text-white font-medium text-xs flex items-center justify-center gap-1.5 transition-colors rounded-xl">
+                      <span>View Profile &amp; Book</span>
                       <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    </span>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
