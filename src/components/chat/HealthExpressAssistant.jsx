@@ -3,9 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   MessageSquare, X, Send, Sparkles, Phone, Upload, ArrowRight, 
   RotateCcw, ShieldCheck, CheckCircle2, ChevronDown, Activity, ChevronRight, User, PhoneCall,
-  FileText, ThumbsUp, ThumbsDown, Clock, Building2
+  FileText, ThumbsUp, ThumbsDown, Clock, Building2, Mic, Square, Volume2, VolumeX, Loader2
 } from 'lucide-react';
 import { askGeminiAssistant } from '../../services/geminiService';
+import { transcribeAudioBlob, synthesizeSpeech, playBase64AudioQueue } from '../../services/voiceService';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import { useAuth } from '../../context/AuthContext';
 import { HEX_SPECIFICATION } from '../../data/chatbotKnowledge';
@@ -32,10 +33,53 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
   const [isLeadCaptured, setIsLeadCaptured] = useState(false);
   const [showLeadPrompt, setShowLeadPrompt] = useState(false);
 
+  // Voice (Sarvam STT + TTS)
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [voiceError, setVoiceError] = useState(null);
+  const [autoSpeakVoiceReplies, setAutoSpeakVoiceReplies] = useState(true);
+  const [speakingMsgId, setSpeakingMsgId] = useState(null);
+  const [ttsLoadingId, setTtsLoadingId] = useState(null);
+
   const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const messagesEndRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
+  const recordingTimerRef = useRef(null);
+  const audioPlayerRef = useRef(null);
+
+  const stopAudioPlayback = () => {
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.stop();
+      audioPlayerRef.current = null;
+    }
+    setSpeakingMsgId(null);
+    setTtsLoadingId(null);
+  };
+
+  const stopActiveRecording = () => {
+    if (recordingTimerRef.current) {
+      clearTimeout(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+    }
+    setIsRecording(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      stopAudioPlayback();
+      stopActiveRecording();
+    };
+  }, []);
 
   // Custom Event Listener for Global Open Triggers
   useEffect(() => {
@@ -116,8 +160,46 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
     setMessages((prev) => [...prev, leadConfirmedMsg]);
   };
 
+  const handleSpeakMessage = async (msgId, text, languageCode = null) => {
+    if (!text) return;
+
+    if (speakingMsgId === msgId || ttsLoadingId === msgId) {
+      stopAudioPlayback();
+      return;
+    }
+
+    stopAudioPlayback();
+    setVoiceError(null);
+    setTtsLoadingId(msgId);
+
+    try {
+      const { audios, mimeType } = await synthesizeSpeech(text, languageCode);
+      if (!audios || audios.length === 0) {
+        setTtsLoadingId(null);
+        return;
+      }
+      setTtsLoadingId(null);
+      setSpeakingMsgId(msgId);
+      audioPlayerRef.current = playBase64AudioQueue(audios, mimeType, {
+        onEnded: () => {
+          audioPlayerRef.current = null;
+          setSpeakingMsgId(null);
+        },
+        onError: () => {
+          audioPlayerRef.current = null;
+          setSpeakingMsgId(null);
+          setVoiceError('Unable to play audio in this browser.');
+        },
+      });
+    } catch (err) {
+      setTtsLoadingId(null);
+      setSpeakingMsgId(null);
+      setVoiceError(err?.message || 'Voice playback is currently unavailable.');
+    }
+  };
+
   // Process user input via Hybrid Gemini RAG Engine
-  const handleSendMessage = async (textToSend = inputQuery) => {
+  const handleSendMessage = async (textToSend = inputQuery, voiceMeta = null) => {
     const query = textToSend.trim();
     if (!query) return;
 
@@ -171,6 +253,10 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
+
+      if (voiceMeta?.fromVoice && autoSpeakVoiceReplies && assistantMsg.text) {
+        handleSpeakMessage(assistantMsg.id, assistantMsg.text, voiceMeta.languageCode || null);
+      }
     } catch (e) {
       console.error("HEX processing error:", e);
       const fallbackMsg = {
@@ -297,13 +383,32 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
               </div>
             </div>
 
-            <button
-              onClick={() => setIsOpen(false)}
-              className="p-1.5 text-purple-200 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
-              aria-label="Close Assistant"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !autoSpeakVoiceReplies;
+                  setAutoSpeakVoiceReplies(next);
+                  if (!next) stopAudioPlayback();
+                }}
+                title={autoSpeakVoiceReplies ? 'Auto-read voice replies: ON' : 'Auto-read voice replies: OFF'}
+                aria-label={autoSpeakVoiceReplies ? 'Mute auto voice replies' : 'Enable auto voice replies'}
+                className="p-1.5 text-purple-200 hover:text-white hover:bg-white/10 rounded-xl transition-colors cursor-pointer"
+              >
+                {autoSpeakVoiceReplies ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </button>
+              <button
+                onClick={() => {
+                  stopAudioPlayback();
+                  stopActiveRecording();
+                  setIsOpen(false);
+                }}
+                className="p-1.5 text-purple-200 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+                aria-label="Close Assistant"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
 
           {/* Message History Body */}
@@ -455,36 +560,60 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
                   </div>
                 )}
 
-                {/* Answer Feedback Controls */}
-                {msg.sender === 'assistant' && msg.canRate && (
-                  <div className="flex items-center gap-1.5 pl-9 pt-0.5">
-                    {feedbackMap[msg.id] ? (
-                      <span className="text-[10px] text-slate-500 font-medium">
-                        Thanks for your feedback ({feedbackMap[msg.id].rating === 'up' ? 'Helpful' : 'Not helpful'})
+                {/* Answer Feedback & Listen Controls */}
+                {msg.sender === 'assistant' && msg.text && (
+                  <div className="flex items-center flex-wrap gap-1.5 pl-9 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => handleSpeakMessage(msg.id, msg.text)}
+                      aria-label={speakingMsgId === msg.id ? 'Stop voice playback' : 'Listen to answer'}
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium border transition-colors cursor-pointer ${
+                        speakingMsgId === msg.id
+                          ? 'text-purple-800 bg-purple-100 border-purple-300'
+                          : 'text-slate-500 hover:text-purple-800 hover:bg-purple-50 border-transparent hover:border-purple-200'
+                      }`}
+                    >
+                      {ttsLoadingId === msg.id ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : speakingMsgId === msg.id ? (
+                        <Square className="w-2.5 h-2.5 fill-current" />
+                      ) : (
+                        <Volume2 className="w-3 h-3" />
+                      )}
+                      <span>
+                        {ttsLoadingId === msg.id ? 'Loading...' : speakingMsgId === msg.id ? 'Stop' : 'Listen'}
                       </span>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleFeedback(msg.id, 'up')}
-                          aria-label="Mark answer helpful"
-                          aria-pressed={false}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors cursor-pointer"
-                        >
-                          <ThumbsUp className="w-3 h-3" />
-                          <span>Helpful</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleFeedback(msg.id, 'down')}
-                          aria-label="Mark answer not helpful"
-                          aria-pressed={false}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium text-slate-500 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
-                        >
-                          <ThumbsDown className="w-3 h-3" />
-                          <span>Not helpful</span>
-                        </button>
-                      </>
+                    </button>
+
+                    {msg.canRate && (
+                      feedbackMap[msg.id] ? (
+                        <span className="text-[10px] text-slate-500 font-medium">
+                          Thanks for your feedback ({feedbackMap[msg.id].rating === 'up' ? 'Helpful' : 'Not helpful'})
+                        </span>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleFeedback(msg.id, 'up')}
+                            aria-label="Mark answer helpful"
+                            aria-pressed={false}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 border border-transparent hover:border-emerald-200 transition-colors cursor-pointer"
+                          >
+                            <ThumbsUp className="w-3 h-3" />
+                            <span>Helpful</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleFeedback(msg.id, 'down')}
+                            aria-label="Mark answer not helpful"
+                            aria-pressed={false}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium text-slate-500 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                          >
+                            <ThumbsDown className="w-3 h-3" />
+                            <span>Not helpful</span>
+                          </button>
+                        </>
+                      )
                     )}
                   </div>
                 )}
@@ -572,6 +701,31 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
 
           {/* Footer Input Bar */}
           <div className="p-3 bg-white border-t border-purple-100 shrink-0 space-y-2">
+            {(isRecording || isTranscribing || voiceError) && (
+              <div className={`text-[11px] px-2.5 py-1.5 rounded-xl flex items-center justify-between gap-2 ${
+                voiceError
+                  ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                  : 'bg-purple-50 text-purple-800 border border-purple-200'
+              }`}>
+                <span className="font-medium truncate">
+                  {voiceError
+                    ? voiceError
+                    : isRecording
+                    ? 'Listening... Tap stop when done speaking'
+                    : 'Converting your voice to text...'}
+                </span>
+                {voiceError && (
+                  <button
+                    type="button"
+                    onClick={() => setVoiceError(null)}
+                    className="text-rose-600 hover:text-rose-800 font-bold shrink-0 cursor-pointer"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            )}
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -583,12 +737,95 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
                 type="text"
                 value={inputQuery}
                 onChange={(e) => setInputQuery(e.target.value)}
-                placeholder="Ask about tests, home nursing, Bengaluru coverage..."
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white"
+                placeholder={isRecording ? 'Listening...' : 'Ask or tap mic to speak...'}
+                disabled={isRecording || isTranscribing}
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:bg-white disabled:opacity-60"
               />
               <button
+                type="button"
+                disabled={isTranscribing || isTyping}
+                onClick={async () => {
+                  if (isRecording) {
+                    stopActiveRecording();
+                    return;
+                  }
+                  stopAudioPlayback();
+                  setVoiceError(null);
+                  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+                    setVoiceError('Voice recording is not supported in this browser.');
+                    return;
+                  }
+                  try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    const preferredMime = MediaRecorder.isTypeSupported('audio/webm')
+                      ? 'audio/webm'
+                      : MediaRecorder.isTypeSupported('audio/mp4')
+                      ? 'audio/mp4'
+                      : '';
+                    const recorder = preferredMime
+                      ? new MediaRecorder(stream, { mimeType: preferredMime })
+                      : new MediaRecorder(stream);
+
+                    audioChunksRef.current = [];
+                    mediaRecorderRef.current = recorder;
+
+                    recorder.ondataavailable = (ev) => {
+                      if (ev.data && ev.data.size > 0) {
+                        audioChunksRef.current.push(ev.data);
+                      }
+                    };
+
+                    recorder.onstop = async () => {
+                      stream.getTracks().forEach((t) => t.stop());
+                      const blob = new Blob(audioChunksRef.current, {
+                        type: recorder.mimeType || 'audio/webm',
+                      });
+                      audioChunksRef.current = [];
+                      if (blob.size === 0) return;
+
+                      setIsTranscribing(true);
+                      try {
+                        const { transcript, languageCode } = await transcribeAudioBlob(blob);
+                        if (!transcript) {
+                          setVoiceError('Could not hear clearly. Please try speaking again.');
+                        } else {
+                          await handleSendMessage(transcript, { fromVoice: true, languageCode });
+                        }
+                      } catch (err) {
+                        setVoiceError(err?.message || 'Unable to transcribe audio.');
+                      } finally {
+                        setIsTranscribing(false);
+                      }
+                    };
+
+                    recorder.start();
+                    setIsRecording(true);
+                    recordingTimerRef.current = setTimeout(() => {
+                      stopActiveRecording();
+                    }, 25_000);
+                  } catch {
+                    setVoiceError('Microphone permission denied. Please allow mic access or type your question.');
+                  }
+                }}
+                aria-label={isRecording ? 'Stop voice recording' : 'Start voice input'}
+                title={isRecording ? 'Stop recording' : 'Speak with HEX (English / Hindi / Hinglish)'}
+                className={`p-2.5 rounded-xl font-bold transition-all shrink-0 shadow-xs cursor-pointer disabled:opacity-40 ${
+                  isRecording
+                    ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse'
+                    : 'bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200'
+                }`}
+              >
+                {isTranscribing ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : isRecording ? (
+                  <Square className="w-4 h-4 fill-current" />
+                ) : (
+                  <Mic className="w-4 h-4" />
+                )}
+              </button>
+              <button
                 type="submit"
-                disabled={!inputQuery.trim()}
+                disabled={!inputQuery.trim() || isRecording || isTranscribing}
                 className="p-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 disabled:opacity-40 text-white font-bold transition-colors shrink-0 shadow-xs"
               >
                 <Send className="w-4 h-4" />

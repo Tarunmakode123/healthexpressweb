@@ -48,6 +48,10 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: true,
       },
+      '/functions/v1/ai-voice': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
     },
   },
 });
