@@ -53,9 +53,9 @@ function PageRouteFallback() {
   );
 }
 
-// Protected Route Component for Authenticated User Session
-function ProtectedRoute({ children }) {
-  const { session, isLoading } = useAuth();
+// Protected Route Component for Authenticated User Session & Optional RBAC Permissions
+function ProtectedRoute({ children, requiredPermissions = [], redirectTo = '/auth' }) {
+  const { session, isLoading, hasPermission } = useAuth();
 
   if (isLoading) {
     return (
@@ -69,7 +69,11 @@ function ProtectedRoute({ children }) {
   }
 
   if (!session?.user) {
-    return <Navigate to="/auth" replace />;
+    return <Navigate to={redirectTo} replace />;
+  }
+
+  if (requiredPermissions.length > 0 && !requiredPermissions.some((perm) => hasPermission(perm))) {
+    return <Navigate to="/" replace />;
   }
 
   return children;

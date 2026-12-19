@@ -20,7 +20,9 @@ import AdminServiceabilityPanel from '../components/admin/AdminServiceabilityPan
 import AdminPinEnquiriesPanel from '../components/admin/AdminPinEnquiriesPanel';
 import AdminProviderApplicationsPanel from '../components/admin/AdminProviderApplicationsPanel';
 import AdminServiceProvidersPanel from '../components/admin/AdminServiceProvidersPanel';
+import AdminEmployeesPanel from '../components/admin/AdminEmployeesPanel';
 import AdminAiUsagePanel from '../components/admin/AdminAiUsagePanel';
+import { useAuth } from '../context/AuthContext';
 import AdminOrderItemAddBox from '../components/admin/AdminOrderItemAddBox';
 import { removeOrderItem } from '../services/orderAdjustmentService';
 import { canRemoveOrderItem, canAddOrderItem } from '../utils/orderAdjustmentHelpers';
@@ -633,6 +635,12 @@ function ContextAwareKPIGrid({ activeNav, metrics, setActiveNav }) {
 }
 
 function AdminDashboardPage() {
+  const { hasPermission, isAdmin, hasInternalStaffRole } = useAuth();
+  const rbacCanAccess = (perm) => {
+    if (!perm) return true;
+    if (isAdmin || !hasInternalStaffRole) return true;
+    return hasPermission(perm);
+  };
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isCheckingSession, setIsCheckingSession] = useState(true);
@@ -2167,28 +2175,29 @@ function AdminDashboardPage() {
         <nav className="p-4 space-y-1 flex-1">
           {[
             { id: 'overview', label: 'Overview', icon: Activity },
-            { id: 'catalog', label: 'Service Catalog', icon: Layers3, badge: catalogTotalMatches > 0 ? catalogTotalMatches.toLocaleString('en-IN') : '2,207' },
-            { id: 'categories', label: 'Category Manager', icon: FolderTree, badge: categoriesTotalMatches > 0 ? categoriesTotalMatches : (adminCategories.length || 5) },
-            { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: (orders || []).length },
-            { id: 'refunds', label: 'Refunds & Cancels', icon: RefreshCw },
-            { id: 'cod-reconciliation', label: 'COD Cash Ledger', icon: IndianRupee },
-            { id: 'serviceability', label: 'Pincodes & Slots', icon: MapPin },
-            { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell },
-            { id: 'service-providers', label: 'Service Providers', icon: Building2 },
-            { id: 'provider-applications', label: 'Provider Applications', icon: Building2 },
-            { id: 'dispatch', label: 'Dispatch', icon: Truck },
-            { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck },
-            { id: 'customers', label: 'Customers', icon: Users, badge: (patients || []).length },
-            { id: 'prescriptions', label: 'Prescriptions', icon: FileText, badge: pendingReviewsCount > 0 ? pendingReviewsCount : null },
-            { id: 'promotions', label: 'Offers & Promotions', icon: Tag, badge: (promoCodes || []).length },
-            { id: 'coins', label: 'Health Coins & Rewards', icon: Coins, badge: (walletAccounts || []).length },
-            { id: 'payments', label: 'Payments', icon: PaymentIcon },
-            { id: 'analytics', label: 'Revenue Analytics', icon: BarChart2 },
-            { id: 'activity', label: 'Activity Logs', icon: Layers },
-            { id: 'notifications', label: 'Notifications', icon: Bell },
-            { id: 'ai-usage', label: 'AI Usage & Cost', icon: Sparkles },
-            { id: 'settings', label: 'System Settings', icon: Settings },
-          ].map((item) => {
+            { id: 'catalog', label: 'Service Catalog', icon: Layers3, perm: 'catalog.manage', badge: catalogTotalMatches > 0 ? catalogTotalMatches.toLocaleString('en-IN') : '2,207' },
+            { id: 'categories', label: 'Category Manager', icon: FolderTree, perm: 'catalog.manage', badge: categoriesTotalMatches > 0 ? categoriesTotalMatches : (adminCategories.length || 5) },
+            { id: 'orders', label: 'Orders', icon: ShoppingBag, perm: 'orders.support', badge: (orders || []).length },
+            { id: 'refunds', label: 'Refunds & Cancels', icon: RefreshCw, perm: 'finance.payouts' },
+            { id: 'cod-reconciliation', label: 'COD Cash Ledger', icon: IndianRupee, perm: 'finance.payouts' },
+            { id: 'serviceability', label: 'Pincodes & Slots', icon: MapPin, perm: 'catalog.manage' },
+            { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell, perm: 'orders.support' },
+            { id: 'service-providers', label: 'Service Providers', icon: Building2, perm: 'catalog.manage' },
+            { id: 'provider-applications', label: 'Provider Applications', icon: Building2, perm: 'onboarding.review' },
+            { id: 'dispatch', label: 'Dispatch', icon: Truck, perm: 'dispatch.manage' },
+            { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck, perm: 'dispatch.manage' },
+            { id: 'customers', label: 'Customers', icon: Users, perm: 'orders.support', badge: (patients || []).length },
+            { id: 'prescriptions', label: 'Prescriptions', icon: FileText, perm: 'orders.support', badge: pendingReviewsCount > 0 ? pendingReviewsCount : null },
+            { id: 'promotions', label: 'Offers & Promotions', icon: Tag, perm: 'finance.payouts', badge: (promoCodes || []).length },
+            { id: 'coins', label: 'Health Coins & Rewards', icon: Coins, perm: 'finance.payouts', badge: (walletAccounts || []).length },
+            { id: 'payments', label: 'Payments', icon: PaymentIcon, perm: 'finance.payouts' },
+            { id: 'analytics', label: 'Revenue Analytics', icon: BarChart2, perm: 'analytics.view' },
+            { id: 'activity', label: 'Activity Logs', icon: Layers, perm: 'analytics.view' },
+            { id: 'notifications', label: 'Notifications', icon: Bell, perm: 'notifications.manage' },
+            { id: 'ai-usage', label: 'AI Usage & Cost', icon: Sparkles, perm: 'analytics.view' },
+            { id: 'employees-rbac', label: 'Employees & Roles', icon: ShieldCheck, perm: 'rbac.manage' },
+            { id: 'settings', label: 'System Settings', icon: Settings, perm: 'settings.manage' },
+          ].filter((item) => !item.perm || rbacCanAccess(item.perm)).map((item) => {
             const IconComponent = item.icon;
             const isActive = activeNav === item.id;
             return (
@@ -4091,6 +4100,10 @@ function AdminDashboardPage() {
 
         {activeNav === 'ai-usage' && (
           <AdminAiUsagePanel />
+        )}
+
+        {activeNav === 'employees-rbac' && (
+          <AdminEmployeesPanel onToast={(type, text) => showToast(text, type)} />
         )}
 
         {quoteModalEnquiry && (

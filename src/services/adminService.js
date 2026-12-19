@@ -1463,3 +1463,50 @@ export async function searchMasterServicesForAdmin(searchTerm = '') {
     return { success: false, services: [], error: err.message };
   }
 }
+
+/**
+ * Fetch internal staff role assignments (Phase 1 RBAC)
+ */
+export async function fetchAdminStaffRoles() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.', roles: [] };
+  }
+  try {
+    const { data, error } = await supabase.rpc('admin_list_staff_roles');
+    if (error) {
+      const msg = error.message || '';
+      const migrationPending = error.code === 'PGRST202' || error.code === '42883' || msg.includes('admin_list_staff_roles');
+      return {
+        success: false,
+        migrationPending,
+        error: migrationPending
+          ? 'Phase 1 RBAC SQL migration (20261219_phase1_rbac_and_auth.sql) has not been executed yet.'
+          : msg,
+        roles: []
+      };
+    }
+    return { success: true, roles: data || [] };
+  } catch (err) {
+    return { success: false, error: err.message, roles: [] };
+  }
+}
+
+/**
+ * Assign or update an internal employee role by email (Phase 1 RBAC)
+ */
+export async function setAdminStaffRole({ email, roleCode, isActive = true }) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+  try {
+    const { data, error } = await supabase.rpc('admin_set_user_role', {
+      p_email: email,
+      p_role_code: roleCode,
+      p_is_active: Boolean(isActive)
+    });
+    if (error) return { success: false, error: error.message };
+    return { success: true, data };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}

@@ -16,14 +16,25 @@ import { useAuth } from '../../context/AuthContext';
 
 // Simple guard – assumes useAuth provides user and role information
 const DispatchDashboard: React.FC = () => {
-  const { user, role } = useAuth();
+  const { user, role, isLoading, hasPermission, isOperationsStaff } = useAuth();
   const [showAssignment, setShowAssignment] = useState<boolean>(false);
   const [showReassignment, setShowReassignment] = useState<boolean>(false);
   const [selectedJob, setSelectedJob] = useState<any>(null);
   const [selectedPhlebotomist, setSelectedPhlebotomist] = useState<any>(null);
 
-  // Authorization – only admin or operations staff may access
-  if (!user || !(role === 'admin' || role === 'operations')) {
+  if (isLoading) {
+    return <div className="p-8 text-center text-slate-600">Checking permissions...</div>;
+  }
+
+  // Authorization – only admin or operations staff with dispatch.manage permission may access
+  const canDispatch =
+    Boolean(user) &&
+    (hasPermission?.('dispatch.manage') ||
+      isOperationsStaff ||
+      role === 'admin' ||
+      role === 'operations');
+
+  if (!canDispatch) {
     return <div className="p-8 text-center text-red-600">Unauthorized access</div>;
   }
 
