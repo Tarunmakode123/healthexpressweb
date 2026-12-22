@@ -564,7 +564,7 @@ function ContextAwareKPIGrid({ activeNav, metrics, setActiveNav }) {
         color: 'emerald'
       },
       {
-        title: 'HEX AI AGENT',
+        title: 'HealthExpress AI AGENT',
         value: geminiStatus.isOnline && geminiStatus.hasApiKey ? 'Active' : 'Key Needed',
         sub: `${geminiStatus.engineType || 'Gemini 2.5 Flash'}`,
         icon: Sparkles,
@@ -4135,7 +4135,7 @@ function AdminDashboardPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-black text-white flex items-center gap-2">
-                      <span>HEX AI Agent API Key Management</span>
+                      <span>HealthExpress AI Agent API Key Management</span>
                       <Sparkles className="w-4 h-4 text-amber-400" />
                     </h3>
                     <p className="text-[11px] text-slate-400">Select provider and enter API Key below to enable AI synthesis</p>

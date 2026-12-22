@@ -122182,10 +122182,10 @@ export const ALL_SERVICES = [
     "source": "HealthExpress Portfolio 2026"
   },
   {
-    "id": "hex-routine-diabetic-checkup",
-    "slug": "hex-routine-diabetic-checkup",
+    "id": "routine-diabetic-checkup",
+    "slug": "routine-diabetic-checkup",
     "service_code": "PKG-HE-05",
-    "name": "HEX Routine Diabetic Checkup",
+    "name": "Routine Diabetic Checkup",
     "category_id": "health-packages",
     "category_name": "Health Packages",
     "subcategory": "Metabolic Health",

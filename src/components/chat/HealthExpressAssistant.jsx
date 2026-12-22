@@ -17,7 +17,7 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
   const [messages, setMessages] = useState([]);
   const [inputQuery, setInputQuery] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [loadingLabel, setLoadingLabel] = useState('HEX is finding the relevant information...');
+  const [loadingLabel, setLoadingLabel] = useState('Finding the relevant information...');
   const [feedbackMap, setFeedbackMap] = useState(() => {
     try {
       const saved = localStorage.getItem('hex_chat_feedback');
@@ -122,7 +122,7 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
       const initialGreeting = {
         id: 1,
         sender: 'assistant',
-        text: `Namaste${activeName ? ' ' + activeName : ''}! 👋\n\n**${HEX_SPECIFICATION.agentIdentity.greeting}**\n\nI am **HEX**, your Health Express family health manager. I can explain diagnostic services, home nursing care, pilot coverage in Bengaluru, or connect you directly with your Health Manager.`,
+        text: `Namaste${activeName ? ' ' + activeName : ''}! 👋\n\n**${HEX_SPECIFICATION.agentIdentity.greeting}**\n\nI am your **HealthExpress Care Assistant**. I can explain diagnostic services, home nursing care, pilot coverage in Bengaluru, or connect you directly with your Health Manager.`,
         quickReplies: [
           { label: "📄 Upload Prescription", action: "open_upload_modal" },
           { label: "🧪 Lab Diagnostics", action: "explore_tests" },
@@ -222,8 +222,8 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
     const isServiceQuery = /\b(price|cost|rate|test|cbc|package|scan|mri|ct|lab|nursing|slot|pincode|pin)\b/i.test(query);
     setLoadingLabel(
       isServiceQuery
-        ? 'HEX is checking the latest service information...'
-        : 'HEX is finding the relevant information...',
+        ? 'Checking the latest service information...'
+        : 'Finding the relevant information...',
     );
     setIsTyping(true);
 
@@ -348,13 +348,13 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
         <button
           onClick={() => setIsOpen(true)}
           className="group relative w-12 h-12 md:w-16 md:h-16 rounded-full border-0 transition-transform duration-300 hover:scale-110 active:scale-95 cursor-pointer shrink-0"
-          aria-label="Open HEX AI Agent"
+          aria-label="Open HealthExpress AI Assistant"
         >
           <span aria-hidden="true" className="absolute -inset-2 rounded-full bg-purple-400/30 blur-xl transition-opacity group-hover:bg-purple-500/40"></span>
           <span className="absolute inset-0 z-10 overflow-hidden rounded-full">
             <img
               src="/assistant_avatar.jpg"
-              alt="HEX AI Agent Avatar"
+              alt="HealthExpress AI Assistant Avatar"
               className="h-full w-full scale-[1.15] rounded-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.2]"
             />
           </span>
@@ -370,13 +370,13 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
           <div className="bg-gradient-to-r from-purple-900 via-purple-800 to-indigo-900 p-4 text-white flex items-center justify-between shadow-md shrink-0">
             <div className="flex items-center gap-3">
               <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-white/90 shadow-md shrink-0">
-                <img src="/assistant_avatar.jpg" alt="HEX Care Assistant" className="w-full h-full object-cover" />
+                <img src="/assistant_avatar.jpg" alt="HealthExpress Care Assistant" className="w-full h-full object-cover" />
                 <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-purple-900"></span>
               </div>
 
               <div>
                 <div className="text-xs font-extrabold text-white flex items-center gap-1.5">
-                  <span>HEX — AI Care Manager</span>
+                  <span>HealthExpress — AI Care Manager</span>
                   <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                     LIVE PILOT
                   </span>
@@ -819,7 +819,7 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
                   }
                 }}
                 aria-label={isRecording ? 'Stop voice recording' : 'Start voice input'}
-                title={isRecording ? 'Stop recording' : 'Speak with HEX (English / Hindi / Hinglish)'}
+                title={isRecording ? 'Stop recording' : 'Speak with HealthExpress Assistant (English / Hindi / Hinglish)'}
                 className={`p-2.5 rounded-xl font-bold transition-all shrink-0 shadow-xs cursor-pointer disabled:opacity-40 ${
                   isRecording
                     ? 'bg-rose-600 hover:bg-rose-700 text-white animate-pulse'
@@ -846,7 +846,7 @@ export default function HealthExpressAssistant({ onOpenUploadModal }) {
             <div className="flex items-center justify-between text-[10px] text-slate-400 px-1 pt-0.5">
               <span className="flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3 text-purple-600" />
-                <span>HEX • Version 1.0 Informational Assistant</span>
+                <span>HealthExpress • Version 1.0 Informational Assistant</span>
               </span>
               <button
                 onClick={() => setMessages([])}

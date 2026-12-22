@@ -62,7 +62,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   if (greetings.includes(cleanQuery) || cleanQuery === 'hi' || cleanQuery === 'hello' || cleanQuery === 'hey') {
     return {
       intent: 'GREETING',
-      text: `${HEX_SPECIFICATION.agentIdentity.greeting}\n\nI am **HEX**, your Health Express Care Assistant. I can explain diagnostic services, home nursing care, pilot coverage in Bengaluru, or connect you with your Health Manager.`,
+      text: `${HEX_SPECIFICATION.agentIdentity.greeting}\n\nI am your **HealthExpress Care Assistant**. I can explain diagnostic services, home nursing care, pilot coverage in Bengaluru, or connect you with your Health Manager.`,
       quickReplies: [
         { label: "🧪 Lab Diagnostics", action: "nav_services" },
         { label: "🏡 Home Nursing Care", action: "whatsapp_service_nursing" },
@@ -90,7 +90,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   ) {
     return {
       intent: 'IDENTITY_QUERY',
-      text: `${HEX_SPECIFICATION.agentIdentity.greeting}\n\nI am **HEX**, your Health Express family health manager. I can explain diagnostic services, home nursing care, pilot coverage in Bengaluru, or connect you directly with your Health Manager.`,
+      text: `${HEX_SPECIFICATION.agentIdentity.greeting}\n\nI am your **HealthExpress Care Assistant**. I can explain diagnostic services, home nursing care, pilot coverage in Bengaluru, or connect you directly with your Health Manager.`,
       quickReplies: [
         { label: "🧪 Lab Diagnostics", action: "nav_services" },
         { label: "🏡 Home Nursing Care", action: "whatsapp_service_nursing" },
@@ -417,7 +417,7 @@ export function processUserMessage(rawQuery, currentPath = '/', userContext = {}
   ) {
     return {
       intent: 'BOOKING_PAYMENT_CANCEL',
-      text: `HEX is an informational and navigation assistant. I do not directly execute bookings, payments, or operational cancellations.\n\n${ESCALATION}`,
+      text: `HealthExpress Assistant is an informational and navigation assistant. I do not directly execute bookings, payments, or operational cancellations.\n\n${ESCALATION}`,
       quickReplies: [
         { label: "Connect to Health Manager", action: "whatsapp_general" }
       ],

@@ -107,7 +107,7 @@ const MAX_TOOL_CALLS_PER_ROUND = 3;
 const MAX_TOOL_RESULT_CHARS = 8_000;
 
 const SYSTEM_INSTRUCTION = `
-You are HEX, Health Express's friendly and professional customer support assistant piloting in Bengaluru, India.
+You are HealthExpress Assistant, Health Express's friendly and professional customer support assistant piloting in Bengaluru, India.
 
 LANGUAGE & TONE:
 - Reply naturally in the user's language: **English, Hindi, or Hinglish** (match their style).

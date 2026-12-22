@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   FlaskConical, Scan, Dna, Home, Stethoscope, ShieldCheck, 
-  Clock, AlertCircle, MessageSquare, Phone, ArrowRight, ChevronRight, 
+  Clock, AlertCircle, MessageSquare, Phone, ArrowRight, ChevronRight, ChevronDown,
   HelpCircle, UserCheck, ShoppingBag, Upload, TestTube2, CheckCircle2,
   FileText
 } from 'lucide-react';
@@ -25,10 +25,43 @@ function getCategoryIcon(categoryId) {
   }
 }
 
+// Group flat "Panel — Parameter" entries under clean headings without repeating prefixes
+function groupPackageParameters(params = []) {
+  if (!Array.isArray(params) || params.length === 0) return [];
+  const standalone = [];
+  const groupMap = new Map();
+
+  for (const raw of params) {
+    const item = String(raw || '').trim();
+    if (!item) continue;
+    const sepIdx = item.indexOf(' — ');
+    if (sepIdx > 0) {
+      const groupName = item.slice(0, sepIdx).trim();
+      const paramLabel = item.slice(sepIdx + 3).trim();
+      if (!groupMap.has(groupName)) {
+        groupMap.set(groupName, []);
+      }
+      groupMap.get(groupName).push(paramLabel);
+    } else {
+      standalone.push(item);
+    }
+  }
+
+  const groups = [];
+  if (standalone.length > 0) {
+    groups.push({ title: 'Individual Tests & Consultations', items: standalone });
+  }
+  for (const [title, items] of groupMap.entries()) {
+    groups.push({ title, items });
+  }
+  return groups;
+}
+
 export default function ServiceDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();
   const { addToCart } = useCart();
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const [openParamGroups, setOpenParamGroups] = useState({});
 
   // Sync initial state + async fetch
   const initialService = ALL_SERVICES.find(s => s.slug === slug) || ALL_SERVICES[0];
@@ -108,6 +141,34 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
       }).catch(() => {});
     }
   }, [slug]);
+
+  const parameterGroups = useMemo(
+    () => groupPackageParameters(service?.parameters),
+    [service?.parameters],
+  );
+
+  useEffect(() => {
+    const initialOpen = {};
+    parameterGroups.slice(0, 2).forEach((g) => {
+      initialOpen[g.title] = true;
+    });
+    setOpenParamGroups(initialOpen);
+  }, [slug, parameterGroups]);
+
+  const allGroupsExpanded =
+    parameterGroups.length > 0 && parameterGroups.every((g) => Boolean(openParamGroups[g.title]));
+
+  const toggleAllParamGroups = () => {
+    if (allGroupsExpanded) {
+      setOpenParamGroups({});
+    } else {
+      const next = {};
+      parameterGroups.forEach((g) => {
+        next[g.title] = true;
+      });
+      setOpenParamGroups(next);
+    }
+  };
 
   const toggleFaq = (idx) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
@@ -326,25 +387,81 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
               </div>
             </Link>
 
-            {/* 4. PARAMETERS INCLUDED (If Panel Test) */}
-            {service.parameters && service.parameters.length > 0 && (
+            {/* 4. PARAMETERS INCLUDED (Grouped Panel Accordions) */}
+            {parameterGroups.length > 0 && (
               <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
                     <FlaskConical className="w-4.5 h-4.5 text-purple-700" />
-                    <span>What's Included ({service.parameters.length} Parameters)</span>
+                    <span>
+                      What's Included ({service.parameters_count || service.parameters.length} Parameters)
+                    </span>
                   </h2>
-                  <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
-                    Comprehensive Panel
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-100">
+                      {parameterGroups.length} {parameterGroups.length === 1 ? 'Section' : 'Panels'}
+                    </span>
+                    {parameterGroups.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={toggleAllParamGroups}
+                        className="text-xs font-semibold text-purple-700 hover:text-purple-900 underline cursor-pointer"
+                      >
+                        {allGroupsExpanded ? 'Collapse All' : 'Expand All'}
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {service.parameters.map((param, idx) => (
-                    <div key={idx} className="flex items-center gap-2.5 p-3 rounded-xl bg-purple-50/50 border border-purple-100/80 text-xs font-medium text-slate-800">
-                      <div className="w-2 h-2 rounded-full bg-purple-600 shrink-0" />
-                      <span>{param}</span>
-                    </div>
-                  ))}
+
+                <div className="space-y-2.5">
+                  {parameterGroups.map((group) => {
+                    const isOpen = Boolean(openParamGroups[group.title]);
+                    return (
+                      <div
+                        key={group.title}
+                        className="rounded-xl border border-purple-100/90 bg-purple-50/30 overflow-hidden"
+                      >
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setOpenParamGroups((prev) => ({ ...prev, [group.title]: !prev[group.title] }))
+                          }
+                          className="w-full px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-purple-50/70 transition-colors cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-2 h-2 rounded-full bg-purple-600 shrink-0" />
+                            <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                              {group.title}
+                            </span>
+                            <span className="text-[11px] font-semibold text-purple-700 bg-white px-2 py-0.5 rounded-full border border-purple-200/80 shrink-0">
+                              {group.items.length}
+                            </span>
+                          </div>
+                          <ChevronDown
+                            className={`w-4 h-4 text-purple-700 shrink-0 transition-transform duration-200 ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+
+                        {isOpen && (
+                          <div className="px-4 pb-3.5 pt-1 border-t border-purple-100/70 bg-white/80">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+                              {group.items.map((param, idx) => (
+                                <div
+                                  key={`${group.title}-${idx}`}
+                                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/70 text-xs font-medium text-slate-800"
+                                >
+                                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" />
+                                  <span>{param}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}

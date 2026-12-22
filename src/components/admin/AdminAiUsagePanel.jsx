@@ -59,7 +59,7 @@ export default function AdminAiUsagePanel() {
             <Cpu className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-sm font-black text-white">AI Usage & Cost Monitoring (HEX)</h3>
+            <h3 className="text-sm font-black text-white">AI Usage & Cost Monitoring (HealthExpress AI)</h3>
             <p className="text-[11px] text-slate-400">
               Estimated API spend from provider token metadata (USD) — not an official provider invoice.
             </p>
