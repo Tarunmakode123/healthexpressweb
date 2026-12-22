@@ -92,6 +92,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
   });
   const [editingLocation, setEditingLocation] = useState(false);
   const [pinDraft, setPinDraft] = useState('');
+  const [showFullImportantInfo, setShowFullImportantInfo] = useState(false);
 
   useEffect(() => {
     const onLocChange = (e) => {
@@ -106,6 +107,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
   useEffect(() => {
     let isMounted = true;
     setShowAllProviders(false);
+    setShowFullImportantInfo(false);
     if (slug) {
       fetchServiceBySlug(slug).then((res) => {
         if (isMounted && res) {
@@ -272,6 +274,34 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
       a: 'Yes. Select any available partner above to compare pricing, report turnaround time, and collection mode before clicking Continue.',
     },
   ];
+
+  const importantInfoText = (service.important_info || '').trim();
+  const hasLongImportantInfo = importantInfoText.length > 200;
+
+  const prepCard = (
+    <div className="p-4 rounded-xl bg-[#F7F7F7] border border-slate-200/80 space-y-2">
+      <div className="text-xs font-bold text-slate-800">Preparation &amp; Important Note</div>
+      <p className="text-xs text-slate-600 leading-relaxed">{prepText}</p>
+      {importantInfoText && (
+        <div className="pt-1 space-y-1.5">
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            {hasLongImportantInfo && !showFullImportantInfo
+              ? `${importantInfoText.slice(0, 190).trimEnd()}…`
+              : importantInfoText}
+          </p>
+          {hasLongImportantInfo && (
+            <button
+              type="button"
+              onClick={() => setShowFullImportantInfo((prev) => !prev)}
+              className="text-[11px] font-semibold text-purple-700 hover:underline cursor-pointer"
+            >
+              {showFullImportantInfo ? 'Show less' : 'Read full guidelines'}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] pb-28 pt-4 font-sans text-slate-800 text-left">
@@ -662,6 +692,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                 Includes full diagnostic evaluation and verified digital report for <strong>{service.name}</strong>.
               </div>
             )}
+            {parameterGroups.length === 0 && prepCard}
           </div>
 
           {/* Right: About This Test */}
@@ -698,13 +729,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
               </div>
             )}
 
-            <div className="p-3.5 rounded-xl bg-[#F7F7F7] border border-slate-200/80 space-y-1">
-              <div className="text-xs font-bold text-slate-800">Preparation & Important Note</div>
-              <p className="text-xs text-slate-600 leading-relaxed">{prepText}</p>
-              {service.important_info && (
-                <p className="text-[11px] text-slate-500 pt-1">{service.important_info}</p>
-              )}
-            </div>
+            {parameterGroups.length > 0 && prepCard}
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
@@ -837,7 +862,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
       {/* STICKY BOTTOM CONTINUE BAR */}
       {/* ========================================================= */}
       {!isHomeNursing && (
-        <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
+        <div className="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
