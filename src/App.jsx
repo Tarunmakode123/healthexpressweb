@@ -17,31 +17,116 @@ import { getSeoMetadata } from './seo/metadata';
 
 import HomePage from './pages/HomePage';
 
-const ServicesPage = lazy(() => import('./pages/ServicesPage'));
-const HomeNursingCarePage = lazy(() => import('./pages/HomeNursingCarePage'));
-const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
-const HealthLibraryPage = lazy(() => import('./pages/HealthLibraryPage'));
-const ArticleDetailPage = lazy(() => import('./pages/ArticleDetailPage'));
-const HealthCalculatorsPage = lazy(() => import('./pages/HealthCalculatorsPage'));
-const CalculatorDetailPage = lazy(() => import('./pages/CalculatorDetailPage'));
-const SurgeriesPage = lazy(() => import('./pages/SurgeriesPage'));
-const SurgeryDetailPage = lazy(() => import('./pages/SurgeryDetailPage'));
-const AboutPage = lazy(() => import('./pages/AboutPage'));
-const HowItWorksPage = lazy(() => import('./pages/HowItWorksPage'));
-const ProvidersPage = lazy(() => import('./pages/ProvidersPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
-const TelemedicinePage = lazy(() => import('./pages/TelemedicinePage'));
-const DoctorDetailPage = lazy(() => import('./pages/DoctorDetailPage'));
-const GenomicsPage = lazy(() => import('./pages/GenomicsPage'));
-const LegalPage = lazy(() => import('./pages/LegalPage'));
-const ImportantInfoBeforeBookingPage = lazy(() => import('./pages/ImportantInfoBeforeBookingPage'));
-const AuthPage = lazy(() => import('./pages/AuthPage'));
-const GenericDashboardPage = lazy(() => import('./pages/GenericDashboardPage'));
-const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
-const DispatchDashboard = lazy(() => import('./pages/admin/Dispatch'));
-const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage'));
-const PhlebotomistPortalPage = lazy(() => import('./pages/PhlebotomistPortalPage'));
-const PhlebotomistOnboardingPage = lazy(() => import('./pages/PhlebotomistOnboardingPage'));
+const CHUNK_RELOAD_KEY = 'he_chunk_reload_at';
+
+function isChunkLoadError(error) {
+  const msg = String(error?.message || error || '');
+  return (
+    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('Importing a module script failed') ||
+    msg.includes('Loading chunk') ||
+    msg.includes('ChunkLoadError')
+  );
+}
+
+function tryAutoReloadForStaleChunk() {
+  try {
+    const lastReload = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0);
+    if (Date.now() - lastReload > 15000) {
+      sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()));
+      window.location.reload();
+      return true;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return false;
+}
+
+function lazyWithRetry(importer) {
+  return lazy(() =>
+    importer().catch((error) => {
+      if (isChunkLoadError(error) && tryAutoReloadForStaleChunk()) {
+        return new Promise(() => {});
+      }
+      throw error;
+    })
+  );
+}
+
+class RouteErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error) {
+    if (isChunkLoadError(error)) {
+      tryAutoReloadForStaleChunk();
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center p-6 bg-white text-slate-800 font-sans">
+          <div className="max-w-md w-full rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center space-y-4 shadow-sm">
+            <h2 className="text-lg font-bold text-slate-900">Something went wrong loading this page</h2>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              A recent update may have refreshed the app. Please reload the page to continue.
+            </p>
+            <div className="flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer"
+              >
+                Reload Page
+              </button>
+              <a
+                href="/"
+                className="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold"
+              >
+                Go Home
+              </a>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const ServicesPage = lazyWithRetry(() => import('./pages/ServicesPage'));
+const HomeNursingCarePage = lazyWithRetry(() => import('./pages/HomeNursingCarePage'));
+const ServiceDetailPage = lazyWithRetry(() => import('./pages/ServiceDetailPage'));
+const HealthLibraryPage = lazyWithRetry(() => import('./pages/HealthLibraryPage'));
+const ArticleDetailPage = lazyWithRetry(() => import('./pages/ArticleDetailPage'));
+const HealthCalculatorsPage = lazyWithRetry(() => import('./pages/HealthCalculatorsPage'));
+const CalculatorDetailPage = lazyWithRetry(() => import('./pages/CalculatorDetailPage'));
+const SurgeriesPage = lazyWithRetry(() => import('./pages/SurgeriesPage'));
+const SurgeryDetailPage = lazyWithRetry(() => import('./pages/SurgeryDetailPage'));
+const AboutPage = lazyWithRetry(() => import('./pages/AboutPage'));
+const HowItWorksPage = lazyWithRetry(() => import('./pages/HowItWorksPage'));
+const ProvidersPage = lazyWithRetry(() => import('./pages/ProvidersPage'));
+const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
+const TelemedicinePage = lazyWithRetry(() => import('./pages/TelemedicinePage'));
+const DoctorDetailPage = lazyWithRetry(() => import('./pages/DoctorDetailPage'));
+const GenomicsPage = lazyWithRetry(() => import('./pages/GenomicsPage'));
+const LegalPage = lazyWithRetry(() => import('./pages/LegalPage'));
+const ImportantInfoBeforeBookingPage = lazyWithRetry(() => import('./pages/ImportantInfoBeforeBookingPage'));
+const AuthPage = lazyWithRetry(() => import('./pages/AuthPage'));
+const GenericDashboardPage = lazyWithRetry(() => import('./pages/GenericDashboardPage'));
+const AdminDashboardPage = lazyWithRetry(() => import('./pages/AdminDashboardPage'));
+const DispatchDashboard = lazyWithRetry(() => import('./pages/admin/Dispatch'));
+const OrderTrackingPage = lazyWithRetry(() => import('./pages/OrderTrackingPage'));
+const PhlebotomistPortalPage = lazyWithRetry(() => import('./pages/PhlebotomistPortalPage'));
+const PhlebotomistOnboardingPage = lazyWithRetry(() => import('./pages/PhlebotomistOnboardingPage'));
 
 function PageRouteFallback() {
   return (
@@ -280,6 +365,7 @@ function MainLayout() {
 
         {/* Main Content Area */}
         <main className="flex-1">
+          <RouteErrorBoundary>
           <Suspense fallback={<PageRouteFallback />}>
           <Routes>
             <Route path="/" element={<HomePage onOpenUploadModal={handleOpenUploadModal} onOpenCalculatorModal={handleOpenCalcModal} />} />
@@ -316,6 +402,7 @@ function MainLayout() {
             <Route path="/admin/*" element={<AdminDashboardPage />} />
           </Routes>
           </Suspense>
+          </RouteErrorBoundary>
         </main>
 
         {/* Public Website Footer & Floating Widgets (Public Consumer Pages Only) */}
@@ -355,14 +442,16 @@ function MainLayout() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <CartProvider>
-        <ToastProvider>
-          <Router>
-            <MainLayout />
-          </Router>
-        </ToastProvider>
-      </CartProvider>
-    </AuthProvider>
+    <RouteErrorBoundary>
+      <AuthProvider>
+        <CartProvider>
+          <ToastProvider>
+            <Router>
+              <MainLayout />
+            </Router>
+          </ToastProvider>
+        </CartProvider>
+      </AuthProvider>
+    </RouteErrorBoundary>
   );
 }

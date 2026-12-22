@@ -69,8 +69,8 @@ export default function HealthExpressIntro() {
 
   return (
     <div
-      className={`fixed inset-0 w-screen h-screen z-[99999] bg-black flex items-center justify-center overflow-hidden pointer-events-auto transition-opacity duration-600 ease-out ${
-        state === 'FADING_OUT' ? 'opacity-0' : 'opacity-100'
+      className={`fixed inset-0 w-screen h-screen z-[99999] bg-black flex items-center justify-center overflow-hidden transition-opacity duration-600 ease-out ${
+        state === 'FADING_OUT' ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
       }`}
       aria-hidden="true"
     >
