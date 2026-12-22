@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { X, ArrowRight, Zap } from 'lucide-react';
 
 export default function CallbackBottomStrip({ onOpenCallbackModal }) {
+  const { pathname } = useLocation();
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isDismissed, setIsDismissed] = useState(false);
   const [isMobileUploadCtaVisible, setIsMobileUploadCtaVisible] = useState(
@@ -23,7 +25,8 @@ export default function CallbackBottomStrip({ onOpenCallbackModal }) {
     };
   }, []);
 
-  if (isDismissed || isMobileUploadCtaVisible) return null;
+  const isServiceDetailPage = pathname.startsWith('/services/') && pathname !== '/services/';
+  if (isDismissed || isMobileUploadCtaVisible || isServiceDetailPage) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
