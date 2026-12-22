@@ -20,6 +20,7 @@ import AdminServiceabilityPanel from '../components/admin/AdminServiceabilityPan
 import AdminPinEnquiriesPanel from '../components/admin/AdminPinEnquiriesPanel';
 import AdminProviderApplicationsPanel from '../components/admin/AdminProviderApplicationsPanel';
 import AdminServiceProvidersPanel from '../components/admin/AdminServiceProvidersPanel';
+import AdminOnboardingReviewPanel from '../components/admin/AdminOnboardingReviewPanel';
 import AdminEmployeesPanel from '../components/admin/AdminEmployeesPanel';
 import AdminAiUsagePanel from '../components/admin/AdminAiUsagePanel';
 import { useAuth } from '../context/AuthContext';
@@ -2183,6 +2184,7 @@ function AdminDashboardPage() {
             { id: 'serviceability', label: 'Pincodes & Slots', icon: MapPin, perm: 'catalog.manage' },
             { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell, perm: 'orders.support' },
             { id: 'service-providers', label: 'Service Providers', icon: Building2, perm: 'catalog.manage' },
+            { id: 'onboarding-review', label: 'Onboarding Review', icon: UserCheck, perm: 'onboarding.review' },
             { id: 'provider-applications', label: 'Provider Applications', icon: Building2, perm: 'onboarding.review' },
             { id: 'dispatch', label: 'Dispatch', icon: Truck, perm: 'dispatch.manage' },
             { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck, perm: 'dispatch.manage' },
@@ -4091,6 +4093,10 @@ function AdminDashboardPage() {
         {/* NAV SECTION: SERVICE PROVIDERS & MULTI-VENDOR PRICING */}
         {activeNav === 'service-providers' && (
           <AdminServiceProvidersPanel onToast={(type, text) => showToast(text, type)} />
+        )}
+
+        {activeNav === 'onboarding-review' && (
+          <AdminOnboardingReviewPanel onToast={(type, text) => showToast(text, type)} />
         )}
 
         {/* NAV SECTION: PROVIDER PARTNERSHIP APPLICATIONS */}

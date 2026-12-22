@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { useAuth } from '../context/AuthContext';
+import { submitVendorApplication } from '../services/onboardingService';
 import CitySearchSelect from '../components/common/CitySearchSelect';
 import {
   ProviderLabIcon, ProviderImagingIcon, ProviderNursingIcon, ProviderPharmacyIcon,
@@ -14,6 +16,7 @@ import {
 } from '../components/common/ProviderIcons';
 
 export default function ProvidersPage() {
+  const { session } = useAuth();
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -137,7 +140,30 @@ export default function ProvidersPage() {
     };
 
     try {
-      if (isSupabaseConfigured && supabase) {
+      const typeMap = {
+        'Diagnostic Lab': 'DIAGNOSTIC_LAB',
+        'Imaging Center': 'DIAGNOSTIC_LAB',
+        'Home Nursing Agency': 'HOME_NURSING',
+        'Doctor / Clinic': 'DOCTOR_CLINIC',
+        'Hospital / Surgery Centre': 'HOSPITAL',
+        'Surgery Centre': 'SURGERY_CENTRE',
+      };
+      const mappedVendorType = typeMap[formData.providerType] || 'DIAGNOSTIC_LAB';
+
+      const vendorRes = await submitVendorApplication({
+        applicant_user_id: session?.user?.id || null,
+        business_name: formData.providerName.trim(),
+        vendor_type: mappedVendorType,
+        contact_name: formData.contactPerson.trim(),
+        phone_e164: formData.phone.trim(),
+        email: formData.email.trim(),
+        city: formData.city.trim(),
+        accreditation: formData.accreditation,
+        collection_model: 'HYBRID',
+        notes: formData.message.trim(),
+      });
+
+      if (!vendorRes.success && isSupabaseConfigured && supabase) {
         const { error } = await supabase.from('enquiries').insert([payload]);
         if (error) throw error;
       }

@@ -41,6 +41,7 @@ const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const DispatchDashboard = lazy(() => import('./pages/admin/Dispatch'));
 const OrderTrackingPage = lazy(() => import('./pages/OrderTrackingPage'));
 const PhlebotomistPortalPage = lazy(() => import('./pages/PhlebotomistPortalPage'));
+const PhlebotomistOnboardingPage = lazy(() => import('./pages/PhlebotomistOnboardingPage'));
 
 function PageRouteFallback() {
   return (
@@ -309,6 +310,7 @@ function MainLayout() {
             <Route path="/account" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<ProtectedRoute><GenericDashboardPage /></ProtectedRoute>} />
             <Route path="/phlebotomist" element={<PhlebotomistPortalPage />} />
+            <Route path="/join-phlebotomist" element={<PhlebotomistOnboardingPage />} />
             <Route path="/admin/dispatch" element={<DispatchDashboard />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/*" element={<AdminDashboardPage />} />
