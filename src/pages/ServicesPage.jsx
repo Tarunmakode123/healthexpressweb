@@ -1030,7 +1030,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
                       onClick={() => navigate(`/services/${service.slug}`)}
                       className="bg-white rounded-xl border border-slate-200/90 hover:border-purple-500 hover:bg-purple-50/25 hover:shadow-md hover:shadow-purple-900/10 hover:-translate-y-0.5 p-3 sm:p-3.5 transition-all duration-150 flex flex-col justify-between text-left group h-full cursor-pointer"
                     >
-                      <div className="space-y-1.5">
+                      <div className="space-y-1.5 flex-1">
                         {/* 1. Category label + icon (ONLY under All Services) */}
                         {showCategoryPill && (
                           <div className="flex items-center justify-between">
@@ -1041,21 +1041,25 @@ export default function ServicesPage({ onOpenUploadModal }) {
                           </div>
                         )}
 
-                        {/* 2. Service / Test Name (Bold) */}
+                        {/* 2. Service / Test Name (Bold, fixed 2-line slot) */}
                         <Link
                           to={`/services/${service.slug}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-[13.5px] font-bold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug block"
+                          className="text-[13.5px] font-bold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug min-h-[2.375rem] block"
                           title={service.name}
                         >
                           {service.name}
                         </Link>
 
-                        {/* 3. Concise description + bold "see more" */}
-                        <p className="text-[11.5px] font-normal text-slate-500 leading-snug">
-                          {conciseDescription}{' '}
-                          <span className="font-semibold text-purple-800 group-hover:underline">see more</span>
-                        </p>
+                        {/* 3. Concise description (fixed 2-line slot) + aligned "see more" */}
+                        <div className="space-y-0.5">
+                          <p className="text-[11.5px] font-normal text-slate-500 leading-snug line-clamp-2 min-h-[2rem]">
+                            {conciseDescription}
+                          </p>
+                          <span className="inline-block text-[11px] font-semibold text-purple-800 group-hover:underline">
+                            see more
+                          </span>
+                        </div>
 
                         {/* Healthians-style parameter highlight for Health Packages only */}
                         {isHealthPackage && (service.parameters_count || service.tests_included) && (
@@ -1090,21 +1094,23 @@ export default function ServicesPage({ onOpenUploadModal }) {
                       </div>
 
                       {/* 5. Price & 6. Primary CTA */}
-                      <div className="pt-2.5 border-t border-slate-100 space-y-2 mt-3">
+                      <div className="pt-2.5 border-t border-slate-100 space-y-2 mt-auto">
                         {!isHomeNursing && (
-                          <div className="flex items-baseline gap-1.5 flex-wrap min-h-[22px]">
+                          <div className="flex items-baseline justify-between gap-1 min-h-[22px]">
                             {priceInfo.hasPrice ? (
                               <>
-                                <span className="text-[15px] font-semibold text-slate-900">
-                                  {priceInfo.displayPriceText}
-                                </span>
-                                {priceInfo.mrpPrice && (
-                                  <span className="text-[11px] font-normal text-slate-400 line-through">
-                                    ₹{priceInfo.mrpPrice.toLocaleString('en-IN')}
+                                <div className="flex items-baseline gap-1 min-w-0 whitespace-nowrap">
+                                  <span className="text-[14px] font-semibold text-slate-900">
+                                    {priceInfo.displayPriceText}
                                   </span>
-                                )}
+                                  {priceInfo.mrpPrice && (
+                                    <span className="text-[10.5px] font-normal text-slate-400 line-through">
+                                      ₹{priceInfo.mrpPrice.toLocaleString('en-IN')}
+                                    </span>
+                                  )}
+                                </div>
                                 {priceInfo.discountPercent && (
-                                  <span className="text-[10.5px] font-medium text-rose-700">
+                                  <span className="text-[10px] font-medium text-rose-700 whitespace-nowrap shrink-0">
                                     ({priceInfo.discountPercent.toLowerCase()})
                                   </span>
                                 )}

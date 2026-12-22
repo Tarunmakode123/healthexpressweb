@@ -472,7 +472,7 @@ export default function GenomicsPage() {
                     onClick={() => navigate(`/services/${service.slug}`)}
                     className="bg-white rounded-2xl border border-slate-200/90 hover:border-purple-500 hover:bg-purple-50/25 hover:shadow-md hover:shadow-purple-900/10 hover:-translate-y-0.5 p-5 transition-all duration-150 flex flex-col justify-between cursor-pointer group"
                   >
-                    <div className="space-y-3">
+                    <div className="space-y-3 flex-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 text-[10px] font-medium uppercase tracking-wider">
                           {service.card_badge || service.item_type || 'Genomics'}
@@ -482,14 +482,18 @@ export default function GenomicsPage() {
                         </span>
                       </div>
 
-                      <h3 className="text-[15px] font-bold text-slate-900 group-hover:text-purple-800 transition-colors leading-snug line-clamp-2">
+                      <h3 className="text-[15px] font-bold text-slate-900 group-hover:text-purple-800 transition-colors leading-snug line-clamp-2 min-h-[2.625rem]">
                         {service.name}
                       </h3>
 
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        {oneLiner}{' '}
-                        <span className="font-semibold text-purple-800 group-hover:underline">see more</span>
-                      </p>
+                      <div className="space-y-0.5">
+                        <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 min-h-[2.4375rem]">
+                          {oneLiner}
+                        </p>
+                        <span className="inline-block text-[11px] font-semibold text-purple-800 group-hover:underline">
+                          see more
+                        </span>
+                      </div>
 
                       <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-600 pt-1">
                         <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200/80">
@@ -503,7 +507,7 @@ export default function GenomicsPage() {
                       </div>
                     </div>
 
-                    <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <div className="pt-4 mt-auto border-t border-slate-100 flex items-center justify-between gap-3">
                       <div>
                         <div className="flex items-baseline gap-2">
                           <span className="text-base sm:text-[17px] font-semibold text-slate-900">
