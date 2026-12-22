@@ -280,11 +280,11 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
 
   const prepCard = (
     <div className="p-4 rounded-xl bg-[#F7F7F7] border border-slate-200/80 space-y-2">
-      <div className="text-xs font-bold text-slate-800">Preparation &amp; Important Note</div>
-      <p className="text-xs text-slate-600 leading-relaxed">{prepText}</p>
+      <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Preparation &amp; Important Note</div>
+      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{prepText}</p>
       {importantInfoText && (
         <div className="pt-1 space-y-1.5">
-          <p className="text-[11px] text-slate-500 leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
             {hasLongImportantInfo && !showFullImportantInfo
               ? `${importantInfoText.slice(0, 190).trimEnd()}…`
               : importantInfoText}
@@ -293,7 +293,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
             <button
               type="button"
               onClick={() => setShowFullImportantInfo((prev) => !prev)}
-              className="text-[11px] font-semibold text-purple-700 hover:underline cursor-pointer"
+              className="text-xs font-semibold text-purple-700 hover:underline cursor-pointer"
             >
               {showFullImportantInfo ? 'Show less' : 'Read full guidelines'}
             </button>
@@ -688,7 +688,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                 })}
               </div>
             ) : (
-              <div className="p-4 rounded-xl bg-[#F7F7F7] border border-slate-200/80 text-xs text-slate-600">
+              <div className="p-4 rounded-xl bg-[#F7F7F7] border border-slate-200/80 text-xs sm:text-sm text-slate-600 leading-relaxed">
                 Includes full diagnostic evaluation and verified digital report for <strong>{service.name}</strong>.
               </div>
             )}
@@ -711,21 +711,21 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
             {service.what_does_it_check && (
               <div className="space-y-1">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">What does it check?</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{service.what_does_it_check}</p>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{service.what_does_it_check}</p>
               </div>
             )}
 
             {service.why_it_is_done && (
               <div className="space-y-1">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Why is it done?</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{service.why_it_is_done}</p>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{service.why_it_is_done}</p>
               </div>
             )}
 
             {service.what_results_tell && (
               <div className="space-y-1">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Understanding your results</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{service.what_results_tell}</p>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{service.what_results_tell}</p>
               </div>
             )}
 
