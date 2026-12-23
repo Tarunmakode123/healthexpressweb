@@ -306,6 +306,9 @@ export default function ServicesPage({ onOpenUploadModal }) {
     const handleLocationEvt = (e) => {
       const pin = e?.detail?.pincode || '';
       setActivePincode(pin);
+      if (!pin) {
+        updateUrlParams({ pincode: '' });
+      }
     };
     window.addEventListener('he-location-change', handleLocationEvt);
     return () => window.removeEventListener('he-location-change', handleLocationEvt);
@@ -332,17 +335,25 @@ export default function ServicesPage({ onOpenUploadModal }) {
     return () => { mounted = false; };
   }, [activePincode]);
 
-  const handleUpdatePincode = (e) => {
+  const handleUpdatePincode = async (e) => {
     if (e) e.preventDefault();
     const cleaned = pinDraft.replace(/\D/g, '').slice(0, 6);
     if (!/^\d{6}$/.test(cleaned)) return;
     setActivePincode(cleaned);
     setIsEditingPin(false);
+    const res = await checkPincodeServiceability(cleaned);
+    const resolvedCity = res.city || '';
+    const label = resolvedCity ? `${resolvedCity}, ${cleaned}` : `PIN: ${cleaned}`;
     try {
       sessionStorage.setItem('he_user_pincode', cleaned);
-      sessionStorage.setItem('he_user_location', `PIN: ${cleaned}`);
+      sessionStorage.setItem('he_user_city', resolvedCity);
+      sessionStorage.setItem('he_user_location', label);
     } catch { /* ignore */ }
-    window.dispatchEvent(new CustomEvent('he-location-change', { detail: { pincode: cleaned } }));
+    window.dispatchEvent(
+      new CustomEvent('he-location-change', {
+        detail: { city: resolvedCity, pincode: cleaned, isServiceable: Boolean(res.isServiceable) }
+      })
+    );
     updateUrlParams({ pincode: cleaned });
   };
 

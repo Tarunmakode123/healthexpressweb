@@ -517,12 +517,15 @@ export function buildUnifiedTimelineStream({ events = [], orders = [], prescript
   // 3. Process Orders
   orders.forEach(o => {
     const code = o.order_code || (o.id ? `HE-ORD-${o.id.slice(0, 6).toUpperCase()}` : 'ORDER');
+    const isPending = String(o.order_status || '').toUpperCase() === 'PENDING' && String(o.payment_status || '').toUpperCase() !== 'PAID';
     unifiedItems.push({
       id: `ord_${o.id}`,
       type: 'ORDER_RECORD',
       category: 'orders',
-      title: 'Order Placed',
-      description: `Order ${code} created successfully. Amount: ₹${o.final_amount || o.subtotal || 0}`,
+      title: isPending ? 'Continue Booking' : 'Order Confirmed',
+      description: isPending
+        ? `Booking ${code} is pending. Complete your booking to confirm your slot. Amount: ₹${o.final_amount || o.subtotal || 0}`
+        : `Order ${code} confirmed. Amount: ₹${o.final_amount || o.subtotal || 0}`,
       iconType: 'shopping-bag',
       timestamp: o.created_at,
       raw: o

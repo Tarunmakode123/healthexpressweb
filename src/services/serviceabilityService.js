@@ -1,16 +1,48 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import { isValidIndianPincode, isDefaultBengaluruPincode } from '../utils/serviceabilityHelpers.js';
 
+export function resolveCityFromPincode(pincode) {
+  const cleanPin = String(pincode || '').trim();
+  if (/^560\d{3}$/.test(cleanPin)) return 'Bengaluru';
+  if (/^452\d{3}$/.test(cleanPin)) return 'Indore';
+  if (/^(110|122|201)\d{3}$/.test(cleanPin)) return 'Delhi NCR';
+  if (/^400\d{3}$/.test(cleanPin)) return 'Mumbai';
+  if (/^500\d{3}$/.test(cleanPin)) return 'Hyderabad';
+  if (/^600\d{3}$/.test(cleanPin)) return 'Chennai';
+  if (/^700\d{3}$/.test(cleanPin)) return 'Kolkata';
+  if (/^411\d{3}$/.test(cleanPin)) return 'Pune';
+  return '';
+}
+
+function normalizeServiceabilityResult(raw, cleanPin) {
+  const flag = Boolean(raw?.isServiceable ?? raw?.serviceable);
+  const resolvedCity = raw?.city || resolveCityFromPincode(cleanPin) || '';
+  const area = raw?.areaName || raw?.area_name || '';
+  return {
+    ...raw,
+    pincode: cleanPin,
+    serviceable: flag,
+    isServiceable: flag,
+    city: resolvedCity,
+    area_name: area,
+    areaName: area
+  };
+}
+
 export async function checkPincodeServiceability(pincode) {
   const cleanPin = String(pincode || '').trim();
   if (!isValidIndianPincode(cleanPin)) {
-    return { serviceable: false, reason: 'Enter a valid 6-digit pincode.' };
+    return { serviceable: false, isServiceable: false, pincode: cleanPin, city: '', reason: 'Enter a valid 6-digit pincode.' };
   }
 
   if (!isSupabaseConfigured || !supabase) {
-    return isDefaultBengaluruPincode(cleanPin)
-      ? { serviceable: true, pincode: cleanPin, city: 'Bengaluru', area_name: 'Bengaluru Service Zone' }
-      : { serviceable: false, pincode: cleanPin, reason: 'Currently serving Bengaluru (560xxx) pincodes.' };
+    const ok = isDefaultBengaluruPincode(cleanPin);
+    return normalizeServiceabilityResult(
+      ok
+        ? { serviceable: true, city: 'Bengaluru', area_name: 'Bengaluru Service Zone' }
+        : { serviceable: false, reason: 'Currently serving Bengaluru (560xxx) pincodes.' },
+      cleanPin
+    );
   }
 
   try {
@@ -18,15 +50,23 @@ export async function checkPincodeServiceability(pincode) {
       p_pincode: cleanPin
     });
     if (error || !data) {
-      return isDefaultBengaluruPincode(cleanPin)
-        ? { serviceable: true, pincode: cleanPin, city: 'Bengaluru', area_name: 'Bengaluru Service Zone' }
-        : { serviceable: false, pincode: cleanPin, reason: 'Could not verify pincode serviceability.' };
+      const ok = isDefaultBengaluruPincode(cleanPin);
+      return normalizeServiceabilityResult(
+        ok
+          ? { serviceable: true, city: 'Bengaluru', area_name: 'Bengaluru Service Zone' }
+          : { serviceable: false, reason: 'Could not verify pincode serviceability.' },
+        cleanPin
+      );
     }
-    return data;
+    return normalizeServiceabilityResult(data, cleanPin);
   } catch {
-    return isDefaultBengaluruPincode(cleanPin)
-      ? { serviceable: true, pincode: cleanPin, city: 'Bengaluru', area_name: 'Bengaluru Service Zone' }
-      : { serviceable: false, pincode: cleanPin, reason: 'Could not verify pincode serviceability.' };
+    const ok = isDefaultBengaluruPincode(cleanPin);
+    return normalizeServiceabilityResult(
+      ok
+        ? { serviceable: true, city: 'Bengaluru', area_name: 'Bengaluru Service Zone' }
+        : { serviceable: false, reason: 'Could not verify pincode serviceability.' },
+      cleanPin
+    );
   }
 }
 

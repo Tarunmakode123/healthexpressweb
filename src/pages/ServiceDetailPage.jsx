@@ -10,6 +10,7 @@ import { ALL_SERVICES, CATEGORIES } from '../data/services';
 import { openWhatsApp } from '../utils/whatsapp';
 import { useCart } from '../context/CartContext';
 import { fetchServiceBySlug } from '../services/catalogService';
+import { checkPincodeServiceability, resolveCityFromPincode } from '../services/serviceabilityService';
 
 function getCategoryIcon(categoryId) {
   switch (categoryId) {
@@ -83,22 +84,43 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
   // Active Location Display & Inline Pincode Change
   const [locationLabel, setLocationLabel] = useState(() => {
     try {
-      const city = sessionStorage.getItem('he_user_city') || 'Bengaluru';
       const pin = sessionStorage.getItem('he_user_pincode') || '';
-      return pin ? `${city}, ${pin}` : city;
+      const storedCity = sessionStorage.getItem('he_user_city') || '';
+      const city = pin ? (storedCity || resolveCityFromPincode(pin)) : (storedCity || 'Bengaluru');
+      if (pin) return city ? `${city}, ${pin}` : `PIN: ${pin}`;
+      return city || 'Bengaluru';
     } catch {
       return 'Bengaluru';
     }
   });
+  const [pinServiceable, setPinServiceable] = useState(true);
   const [editingLocation, setEditingLocation] = useState(false);
   const [pinDraft, setPinDraft] = useState('');
   const [showFullImportantInfo, setShowFullImportantInfo] = useState(false);
 
   useEffect(() => {
+    try {
+      const pin = sessionStorage.getItem('he_user_pincode') || '';
+      if (/^\d{6}$/.test(pin)) {
+        checkPincodeServiceability(pin).then((res) => {
+          setPinServiceable(Boolean(res.isServiceable));
+          const city = res.city || resolveCityFromPincode(pin);
+          setLocationLabel(city ? `${city}, ${pin}` : `PIN: ${pin}`);
+        }).catch(() => {});
+      }
+    } catch {
+      // ignore
+    }
+
     const onLocChange = (e) => {
-      const city = e?.detail?.city || 'Bengaluru';
       const pin = e?.detail?.pincode || '';
-      setLocationLabel(pin ? `${city}, ${pin}` : city);
+      const city = e?.detail?.city || (pin ? resolveCityFromPincode(pin) : 'Bengaluru');
+      if (typeof e?.detail?.isServiceable === 'boolean') {
+        setPinServiceable(e.detail.isServiceable);
+      } else if (!pin) {
+        setPinServiceable(true);
+      }
+      setLocationLabel(pin ? (city ? `${city}, ${pin}` : `PIN: ${pin}`) : (city || 'Bengaluru'));
     };
     window.addEventListener('he-location-change', onLocChange);
     return () => window.removeEventListener('he-location-change', onLocChange);
@@ -240,17 +262,27 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
     }
   };
 
-  const handleSavePin = (e) => {
+  const handleSavePin = async (e) => {
     e.preventDefault();
-    const clean = pinDraft.trim();
+    const clean = pinDraft.replace(/\D/g, '').slice(0, 6);
     if (/^\d{6}$/.test(clean)) {
+      const res = await checkPincodeServiceability(clean);
+      const resolvedCity = res.city || resolveCityFromPincode(clean);
+      const label = resolvedCity ? `${resolvedCity}, ${clean}` : `PIN: ${clean}`;
       try {
         sessionStorage.setItem('he_user_pincode', clean);
+        sessionStorage.setItem('he_user_city', resolvedCity || '');
+        sessionStorage.setItem('he_user_location', resolvedCity ? label : `PIN: ${clean}`);
       } catch {
         // ignore storage errors
       }
-      setLocationLabel(`Bengaluru, ${clean}`);
-      window.dispatchEvent(new CustomEvent('he-location-change', { detail: { city: 'Bengaluru', pincode: clean } }));
+      setPinServiceable(Boolean(res.isServiceable));
+      setLocationLabel(label);
+      window.dispatchEvent(
+        new CustomEvent('he-location-change', {
+          detail: { city: resolvedCity || '', pincode: clean, isServiceable: Boolean(res.isServiceable) }
+        })
+      );
     }
     setEditingLocation(false);
   };
@@ -363,11 +395,19 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
           </div>
 
           {/* Location Availability Banner */}
-          <div className="px-4 py-2.5 rounded-xl bg-purple-50/80 border border-purple-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 text-slate-700">
-              <MapPin className="w-4 h-4 text-purple-700 shrink-0" />
+          <div className={`px-4 py-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs ${
+            pinServiceable
+              ? 'bg-purple-50/80 border-purple-100'
+              : 'bg-amber-50 border-amber-200'
+          }`}>
+            <div className="flex items-center gap-2 text-slate-700 flex-wrap">
+              <MapPin className={`w-4 h-4 shrink-0 ${pinServiceable ? 'text-purple-700' : 'text-amber-700'}`} />
               <span>
-                Showing options available for <strong className="text-slate-900">{locationLabel}</strong>
+                {pinServiceable ? (
+                  <>Showing options available for <strong className="text-slate-900">{locationLabel}</strong></>
+                ) : (
+                  <>Home collection is not yet live in <strong className="text-slate-900">{locationLabel}</strong> (currently serving Bengaluru 560xxx)</>
+                )}
               </span>
               {!editingLocation ? (
                 <button

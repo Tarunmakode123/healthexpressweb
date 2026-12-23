@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { validatePromoCode, fetchActivePromotions, calculateDiscountAmount } from '../services/promoService.js';
 import { fetchWalletSettings, fetchWalletData, calculateCoinDiscount, DEFAULT_WALLET_SETTINGS } from '../services/walletService.js';
 import { useAuth } from './AuthContext.jsx';
@@ -7,6 +7,7 @@ const CartContext = createContext();
 
 export function CartProvider({ children }) {
   const { user } = useAuth();
+  const wasLoggedInRef = useRef(Boolean(user));
 
   const [cartItems, setCartItems] = useState(() => {
     try {
@@ -43,6 +44,25 @@ export function CartProvider({ children }) {
       console.warn('Failed to save cart to localStorage:', e);
     }
   }, [cartItems]);
+
+  // Clear cart & promo/coin state when an authenticated user logs out
+  useEffect(() => {
+    if (wasLoggedInRef.current && !user) {
+      setCartItems([]);
+      setAppliedPromo(null);
+      setPromoDiscount(0);
+      setCoinsRequested(0);
+      setCoinDiscount(0);
+      setIsCoinsApplied(false);
+      setWalletBalance(0);
+      try {
+        localStorage.removeItem('healthExpressCart');
+      } catch {
+        // ignore
+      }
+    }
+    wasLoggedInRef.current = Boolean(user);
+  }, [user]);
 
   // Load active promotions & wallet settings on mount
   useEffect(() => {

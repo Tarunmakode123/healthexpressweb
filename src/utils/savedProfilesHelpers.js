@@ -1,5 +1,8 @@
-export const ADDRESS_LABELS = ['Home', 'Office', 'Parents', 'Other'];
-export const FAMILY_RELATIONS = ['Self', 'Spouse', 'Parent', 'Child', 'Sibling', 'Other'];
+export const ADDRESS_LABELS = ['Home', 'Office', "Parents' home", 'Other'];
+export const FAMILY_RELATIONS = [
+  'Spouse', 'Father', 'Mother', 'Son', 'Daughter', 'Brother', 'Sister',
+  'Grandfather', 'Grandmother', 'Other relative', 'Caregiver / dependent', 'Other'
+];
 export const GENDER_OPTIONS = ['Male', 'Female', 'Other'];
 
 export function validateSavedAddress(addr = {}) {

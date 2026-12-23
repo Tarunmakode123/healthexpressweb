@@ -13,7 +13,7 @@ import {
   loadRazorpaySDK
 } from '../../services/paymentService';
 import AuthModal from '../common/AuthModal';
-import { fetchSavedAddresses, fetchFamilyMembers } from '../../services/savedProfilesService';
+import { fetchSavedAddresses, savePatientAddress, fetchFamilyMembers } from '../../services/savedProfilesService';
 import { applyAddressToCheckoutForm, applyFamilyMemberToCheckoutForm } from '../../utils/savedProfilesHelpers';
 import { checkPincodeServiceability, fetchSlotAvailability } from '../../services/serviceabilityService';
 import { computeSlotAvailability, formatSlotOptionLabel } from '../../utils/serviceabilityHelpers';
@@ -164,9 +164,11 @@ export default function CartDrawer() {
       setSavedAddresses(addrs);
       setSavedMembers(mems);
 
-      const defaultAddr = addrs.find((a) => a.is_default) || addrs[0];
-      if (defaultAddr) {
-        setPatientData((prev) => (!prev.flatBuilding ? applyAddressToCheckoutForm(prev, defaultAddr) : prev));
+      const mostRecentAddr = [...addrs].sort(
+        (a, b) => new Date(b.updated_at || b.created_at || 0).getTime() - new Date(a.updated_at || a.created_at || 0).getTime()
+      )[0] || addrs.find((a) => a.is_default) || addrs[0];
+      if (mostRecentAddr) {
+        setPatientData((prev) => (!prev.flatBuilding ? applyAddressToCheckoutForm(prev, mostRecentAddr) : prev));
       }
     });
     return () => { active = false; };
@@ -185,17 +187,31 @@ export default function CartDrawer() {
     setCheckoutStep('checkout');
   };
 
-  // Sync patient name/phone from auth if available
+  // Sync patient name/phone from auth when logged in, and clear on logout / guest state
   useEffect(() => {
-    if (user) {
+    if (user || session?.user) {
       setPatientData((prev) => ({
         ...prev,
-        name: prev.name || user.name || '',
-        phone: prev.phone || user.phone || '',
-        email: prev.email || user.email || ''
+        name: prev.name || user?.name || '',
+        phone: prev.phone || user?.phone || '',
+        email: prev.email || user?.email || ''
+      }));
+    } else {
+      setSavedAddresses([]);
+      setSavedMembers([]);
+      setCheckoutStep('cart');
+      setPatientData((prev) => ({
+        ...prev,
+        name: '',
+        phone: '',
+        email: '',
+        flatBuilding: '',
+        streetArea: '',
+        landmark: '',
+        pincode: ''
       }));
     }
-  }, [user]);
+  }, [user, session?.user]);
 
   if (!isCartOpen) return null;
 
@@ -294,6 +310,30 @@ export default function CartDrawer() {
         setErrorMessage(checkoutRes.error || 'Could not create your order.');
         setIsProcessingPayment(false);
         return;
+      }
+
+      // Auto-save newly entered checkout address for logged-in user so it appears under My Addresses & next checkout
+      const activeUid = session?.user?.id || user?.id;
+      const enteredFlat = patientData.flatBuilding?.trim();
+      const enteredStreet = patientData.streetArea?.trim();
+      const enteredPin = patientData.pincode?.trim();
+      if (activeUid && enteredFlat && enteredStreet && enteredPin) {
+        const alreadySaved = savedAddresses.some(
+          (a) =>
+            String(a.flat_building || '').trim().toLowerCase() === enteredFlat.toLowerCase() &&
+            String(a.pincode || '').trim() === enteredPin
+        );
+        if (!alreadySaved) {
+          savePatientAddress(activeUid, {
+            label: savedAddresses.length === 0 ? 'Home' : 'Other',
+            flat_building: enteredFlat,
+            street_area: enteredStreet,
+            landmark: patientData.landmark?.trim() || '',
+            pincode: enteredPin,
+            city: pincodeStatus?.city || 'Bengaluru',
+            is_default: savedAddresses.length === 0
+          }).catch(() => {});
+        }
       }
 
       const orderRes = checkoutRes.order;
@@ -697,6 +737,21 @@ export default function CartDrawer() {
                             {addr.label}: {addr.pincode}
                           </button>
                         ))}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPatientData((prev) => ({
+                              ...prev,
+                              flatBuilding: '',
+                              streetArea: '',
+                              landmark: '',
+                              pincode: ''
+                            }))
+                          }
+                          className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-dashed border-purple-300 bg-purple-50 text-purple-800 hover:bg-purple-100 transition-colors cursor-pointer"
+                        >
+                          + Enter New Address
+                        </button>
                       </div>
                     )}
 

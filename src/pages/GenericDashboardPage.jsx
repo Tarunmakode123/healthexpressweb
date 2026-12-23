@@ -20,6 +20,16 @@ import NotificationCenter from '../components/notifications/NotificationCenter';
 import CancelRefundModal from '../components/orders/CancelRefundModal';
 import RescheduleSlotModal from '../components/orders/RescheduleSlotModal';
 import SavedProfilesManager from '../components/dashboard/SavedProfilesManager';
+import PersonalInfoPanel from '../components/dashboard/PersonalInfoPanel';
+import HealthProfilePanel from '../components/dashboard/HealthProfilePanel';
+import {
+  PreferencesPanel,
+  PrivacyAndConsentPanel,
+  HealthCoinsReferralPanel,
+  PaymentMethodsPanel,
+} from '../components/dashboard/PreferencesAndConsentPanel';
+import { fetchPatientProfileBundle } from '../services/patientProfileService';
+import { fetchFamilyMembers } from '../services/savedProfilesService';
 import { fetchUserRefundRequests } from '../services/refundService';
 import { getOrderRefundEligibility, formatRefundStatusBadge } from '../utils/refundHelpers';
 import { getOrderRescheduleEligibility } from '../utils/rescheduleHelpers';
@@ -66,8 +76,33 @@ export default function GenericDashboardPage() {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
   const profileMenuRef = useRef(null);
 
-  // Patient Workspace Main Tab State: 'vault' | 'orders' | 'prescriptions' | 'activity' | 'notifications'
-  const [activeWorkspaceTab, setActiveWorkspaceTab] = useState('vault');
+  // Patient Workspace Main Tab State
+  const [activeWorkspaceTab, setActiveWorkspaceTab] = useState('orders');
+  const [trackedOrder, setTrackedOrder] = useState(null);
+  const [familyMembers, setFamilyMembers] = useState([]);
+  const [profileBundle, setProfileBundle] = useState({
+    patient: null,
+    preferences: null,
+    consents: {},
+    referralCode: 'HE200',
+    referralInvites: [],
+    medicalRecords: [],
+  });
+
+  const loadProfileExtras = useCallback(async () => {
+    const uid = session?.user?.id || user?.id;
+    if (!uid) return;
+    const [bundle, famRes] = await Promise.all([
+      fetchPatientProfileBundle(uid),
+      fetchFamilyMembers(uid),
+    ]);
+    if (bundle?.success) setProfileBundle(bundle);
+    if (famRes?.success) setFamilyMembers(famRes.members || []);
+  }, [session?.user?.id, user?.id]);
+
+  useEffect(() => {
+    loadProfileExtras();
+  }, [loadProfileExtras]);
 
   // Notifications State
   const [notificationsList, setNotificationsList] = useState([]);
@@ -77,8 +112,13 @@ export default function GenericDashboardPage() {
   // Sync URL ?tab=... parameter
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['vault', 'orders', 'prescriptions', 'activity', 'notifications'].includes(tabParam)) {
-      setActiveWorkspaceTab(tabParam);
+    const validTabs = [
+      'personal', 'health_profile', 'family', 'addresses', 'profiles',
+      'orders', 'vault', 'prescriptions', 'activity', 'notifications',
+      'coins', 'payments', 'preferences', 'privacy'
+    ];
+    if (tabParam && validTabs.includes(tabParam)) {
+      setActiveWorkspaceTab(tabParam === 'profiles' ? 'addresses' : tabParam);
     }
   }, [searchParams]);
 
@@ -421,15 +461,38 @@ export default function GenericDashboardPage() {
       publicUrl: rx.public_url || rx.signed_url || null,
       isPrescription: true,
       enquiryCode: rx.enquiries?.enquiry_code || null,
-      sourceTag: rx.enquiries?.enquiry_code ? `Care Review (${rx.enquiries.enquiry_code})` : 'Care Review'
+      sourceTag: rx.enquiries?.enquiry_code ? `Care Review (${rx.enquiries.enquiry_code})` : 'Care Review',
+      folderLabel: 'Prescriptions',
+      uploadedByLabel: 'Uploaded by you'
     })),
+    // Include HealthExpress-uploaded diagnostic reports from orders
+    ...(memberData.orders || [])
+      .filter((ord) => Boolean(ord.report_url))
+      .map((ord) => ({
+        id: `ord_rep_${ord.id}`,
+        title: `Diagnostic Report (${ord.order_code || String(ord.id).slice(0, 8).toUpperCase()})`,
+        category: 'reports',
+        categoryLabel: 'Reports',
+        folderLabel: 'Reports',
+        uploadedByLabel: 'Uploaded by HE',
+        uploadedAt: ord.updated_at || ord.created_at || new Date().toISOString(),
+        fileSize: 'PDF Report',
+        status: 'VERIFIED BY LAB',
+        publicUrl: ord.report_url,
+      })),
     // Include custom uploaded records
-    ...customRecords
+    ...customRecords.map((r) => ({
+      ...r,
+      category: (r.category === 'lab_report' || r.category === 'imaging_scan') ? 'reports' : r.category,
+      folderLabel: (r.category === 'lab_report' || r.category === 'imaging_scan') ? 'Reports' : (r.categoryLabel || 'Doctor Notes'),
+      uploadedByLabel: 'Uploaded by you',
+    }))
   ];
 
   // Filtered Health Vault Records
   const filteredVaultRecords = healthVaultRecords.filter(record => {
-    const matchesCategory = vaultCategoryFilter === 'all' || record.category === vaultCategoryFilter;
+    const normCat = (record.category === 'lab_report' || record.category === 'imaging_scan') ? 'reports' : record.category;
+    const matchesCategory = vaultCategoryFilter === 'all' || normCat === vaultCategoryFilter;
     const matchesSearch = !vaultSearchQuery.trim() || 
       record.title.toLowerCase().includes(vaultSearchQuery.toLowerCase()) ||
       record.categoryLabel.toLowerCase().includes(vaultSearchQuery.toLowerCase());
@@ -728,156 +791,127 @@ export default function GenericDashboardPage() {
       <main className="flex-1 max-w-7xl w-full mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
         
         {/* 2. COMPACT APPLICATION PATIENT IDENTITY BAR */}
-        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-700 to-indigo-900 text-white font-black text-xl flex items-center justify-center shadow-md shrink-0">
-              {displayName ? displayName.charAt(0).toUpperCase() : <User className="w-7 h-7 text-white" />}
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
-                  {displayName || 'Verified Member'}
-                </h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold flex items-center gap-1 border border-emerald-200">
-                  <ShieldCheck className="w-3 h-3 text-emerald-600" /> OTP Verified Patient
-                </span>
+        <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-700 to-indigo-900 text-white font-black text-xl flex items-center justify-center shadow-md shrink-0">
+                {displayName ? displayName.charAt(0).toUpperCase() : <User className="w-7 h-7 text-white" />}
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h1 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                    {displayName || 'Verified Member'}
+                  </h1>
+                </div>
 
-                {/* Health Coins Badge -> Opens Interactive Wallet Details Modal */}
+                <p className="text-xs text-slate-500 font-mono flex flex-wrap items-center gap-2 sm:gap-3">
+                  <span>Phone: {displayPhone}</span>
+                  <span>•</span>
+                  <span>Account ID: {session?.user?.id ? session.user.id.slice(0, 8).toUpperCase() : 'HE-PATIENT'}</span>
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveWorkspaceTab('personal');
+                setSearchParams({ tab: 'personal' });
+              }}
+              className="px-4 py-2 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-extrabold cursor-pointer self-start sm:self-auto"
+            >
+              Edit Profile
+            </button>
+          </div>
+
+          {/* Latest Appointment Live Tracking Strip right under user's name */}
+          {memberData.orders.length > 0 && (() => {
+            const latestOrd = memberData.orders[0];
+            const latestCode = latestOrd.order_code || (latestOrd.id ? `HE-ORD-${String(latestOrd.id).slice(0, 8).toUpperCase()}` : 'ORDER');
+            const latestStatus = latestOrd.report_url ? 'Report Ready' : (latestOrd.order_status || latestOrd.status || 'PENDING');
+            return (
+              <div className="p-3.5 rounded-2xl bg-purple-50/80 border border-purple-200/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <span className="font-bold text-slate-800 truncate">
+                    Latest Appointment: <span className="text-purple-900">{latestCode}</span> • <span className="uppercase">{latestStatus}</span>
+                    {latestOrd.scheduled_date ? ` • ${latestOrd.scheduled_date}` : ''}
+                  </span>
+                </div>
                 <button
-                  onClick={() => setIsWalletModalOpen(true)}
-                  className="px-3 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-extrabold flex items-center gap-1.5 border border-amber-300/80 transition-all shadow-xs cursor-pointer hover:scale-105"
-                  title="Click to view Health Wallet & Bonus details"
+                  type="button"
+                  onClick={() => {
+                    setTrackedOrder(latestOrd);
+                    setActiveWorkspaceTab('orders');
+                    setSearchParams({ tab: 'orders' });
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-purple-900 hover:bg-purple-800 text-white text-[11px] font-bold cursor-pointer shrink-0"
                 >
-                  <Coins className="w-3.5 h-3.5 text-amber-600" />
-                  <span>{currentWalletCoins.toLocaleString('en-IN')} Health Coins</span>
+                  Track Status →
                 </button>
               </div>
-
-              <p className="text-xs text-slate-500 font-mono flex items-center gap-3">
-                <span>Phone: {displayPhone}</span>
-                <span>•</span>
-                <span>Member ID: {session?.user?.id ? session.user.id.slice(0, 8).toUpperCase() : 'HE-PATIENT'}</span>
-              </p>
-            </div>
-          </div>
+            );
+          })()}
         </div>
 
-        {/* 3. FULL-WIDTH SPACIOUS PATIENT WORKSPACE */}
+        {/* 3. TWO-PANEL SWIGGY-STYLE WORKSPACE (LEFT SIDEBAR + RIGHT CONTENT) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start min-w-0">
-          
-          {/* MAIN PATIENT WORKSPACE COLUMN (lg:col-span-8 - 66% width) */}
-          <div className="lg:col-span-8 space-y-6 min-w-0">
-            
-            {/* WORKSPACE NAVIGATION TABS */}
-            <div className="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-xs flex items-center gap-1 overflow-x-auto no-scrollbar">
-              
-              <button
-                onClick={() => setActiveWorkspaceTab('vault')}
-                className={`px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
-                  activeWorkspaceTab === 'vault'
-                    ? 'bg-purple-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Folder className="w-4 h-4" />
-                <span>Health Vault & Records</span>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                  activeWorkspaceTab === 'vault' ? 'bg-purple-800 text-purple-200' : 'bg-slate-100 text-slate-700'
-                }`}>
-                  {healthVaultRecords.length}
-                </span>
-              </button>
 
-              <button
-                onClick={() => setActiveWorkspaceTab('orders')}
-                className={`px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
-                  activeWorkspaceTab === 'orders'
-                    ? 'bg-purple-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>Orders & Diagnostic Bookings</span>
-                {memberData.orders.length > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                    activeWorkspaceTab === 'orders' ? 'bg-purple-800 text-purple-200' : 'bg-emerald-100 text-emerald-800'
-                  }`}>
-                    {memberData.orders.length}
-                  </span>
-                )}
-              </button>
+          {/* LEFT VERTICAL SIDEBAR NAVIGATION (lg:col-span-3) */}
+          <aside className="lg:col-span-3 bg-white rounded-3xl p-3 border border-slate-200 shadow-sm lg:sticky lg:top-20 space-y-1">
+            {[
+              { id: 'personal', label: 'Personal Information', sub: 'Your basic details', icon: User },
+              { id: 'health_profile', label: 'Health Profile', sub: 'Medical history & details', icon: Activity },
+              { id: 'family', label: 'My Family', sub: 'Manage family profiles', icon: ShieldCheck, badge: familyMembers.length || null },
+              { id: 'addresses', label: 'My Addresses', sub: 'Home & service locations', icon: MapPin },
+              { id: 'orders', label: 'My Orders & Activity', sub: 'Bookings & appointments', icon: ShoppingBag, badge: memberData.orders.length || null },
+              { id: 'vault', label: 'Medical Records', sub: 'Reports & prescriptions', icon: Folder, badge: healthVaultRecords.length || null },
+              { id: 'notifications', label: 'Notifications', sub: 'Updates & reminders', icon: Bell, badge: unreadNotificationsCount || null },
+              { id: 'coins', label: 'Health Coins & Invite', sub: 'Get 200 coins per invite', icon: Gift },
+              { id: 'payments', label: 'Payment Methods', sub: 'UPI & transactions', icon: CreditCard },
+              { id: 'preferences', label: 'Preferences', sub: 'Language & alerts', icon: Settings },
+              { id: 'privacy', label: 'Privacy & Consent', sub: 'Data access & permissions', icon: Shield },
+              { id: 'activity', label: 'Activity Audit', sub: 'Account timeline', icon: Clock },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = activeWorkspaceTab === item.id || (item.id === 'vault' && activeWorkspaceTab === 'prescriptions');
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveWorkspaceTab(item.id);
+                    setSearchParams({ tab: item.id });
+                  }}
+                  className={`w-full px-3.5 py-2.5 rounded-2xl text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                    isActive
+                      ? 'bg-purple-900 text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-purple-50 hover:text-purple-950'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-purple-200' : 'text-purple-700'}`} />
+                    <div className="min-w-0">
+                      <div className="text-xs font-extrabold truncate">{item.label}</div>
+                      <div className={`text-[10px] truncate ${isActive ? 'text-purple-200' : 'text-slate-400'}`}>{item.sub}</div>
+                    </div>
+                  </div>
+                  {item.badge ? (
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+                      isActive ? 'bg-purple-800 text-purple-100' : 'bg-purple-100 text-purple-800'
+                    }`}>
+                      {item.badge > 99 ? '99+' : item.badge}
+                    </span>
+                  ) : (
+                    <ChevronRight className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-purple-200' : 'text-slate-300'}`} />
+                  )}
+                </button>
+              );
+            })}
+          </aside>
 
-              <button
-                onClick={() => setActiveWorkspaceTab('prescriptions')}
-                className={`px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
-                  activeWorkspaceTab === 'prescriptions'
-                    ? 'bg-purple-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <FileText className="w-4 h-4" />
-                <span>Prescriptions</span>
-                {allPrescriptionRecords.length > 0 && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                    activeWorkspaceTab === 'prescriptions' ? 'bg-purple-800 text-purple-200' : 'bg-purple-100 text-purple-800'
-                  }`}>
-                    {allPrescriptionRecords.length}
-                  </span>
-                )}
-              </button>
-
-              <button
-                onClick={() => setActiveWorkspaceTab('activity')}
-                className={`px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
-                  activeWorkspaceTab === 'activity'
-                    ? 'bg-purple-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Clock className="w-4 h-4" />
-                <span>Activity Audit</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setActiveWorkspaceTab('profiles');
-                  setSearchParams({ tab: 'profiles' });
-                }}
-                className={`px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
-                  activeWorkspaceTab === 'profiles'
-                    ? 'bg-purple-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <MapPin className="w-4 h-4" />
-                <span>Family & Addresses</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  setActiveWorkspaceTab('notifications');
-                  setSearchParams({ tab: 'notifications' });
-                }}
-                className={`px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
-                  activeWorkspaceTab === 'notifications'
-                    ? 'bg-purple-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Bell className="w-4 h-4" />
-                <span>Notifications</span>
-                {unreadNotificationsCount > 0 && (
-                  <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-black ${
-                    activeWorkspaceTab === 'notifications'
-                      ? 'bg-amber-400 text-slate-900'
-                      : 'bg-purple-700 text-white'
-                  }`}>
-                    {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
-                  </span>
-                )}
-              </button>
-
-            </div>
+          {/* RIGHT CONTENT PANEL (lg:col-span-9) */}
+          <div className="lg:col-span-9 space-y-6 min-w-0">
 
             {/* TAB VIEW 1: HEALTH RECORDS & MEDICAL VAULT */}
             {activeWorkspaceTab === 'vault' && (
@@ -918,13 +952,12 @@ export default function GenericDashboardPage() {
                     />
                   </div>
 
-                  {/* Category Filter Pills */}
+                  {/* Category Filter Pills (Merged Reports = Lab Reports + Scans) */}
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {[
                       { id: 'all', label: 'All Records' },
+                      { id: 'reports', label: 'Reports' },
                       { id: 'prescription', label: 'Prescriptions' },
-                      { id: 'lab_report', label: 'Lab Reports' },
-                      { id: 'imaging_scan', label: 'Scans' },
                       { id: 'doctor_notes', label: 'Doctor Notes' }
                     ].map(c => (
                       <button
@@ -978,13 +1011,24 @@ export default function GenericDashboardPage() {
                             </div>
                           </div>
 
-                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border shrink-0 whitespace-nowrap ${
-                            record.category === 'prescription' 
-                              ? 'bg-purple-100 text-purple-800 border-purple-200'
-                              : 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                          }`}>
-                            {record.categoryLabel}
-                          </span>
+                          <div className="flex flex-col items-end gap-1 shrink-0">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border whitespace-nowrap ${
+                              record.category === 'prescription' 
+                                ? 'bg-purple-100 text-purple-800 border-purple-200'
+                                : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                            }`}>
+                              {record.folderLabel || record.categoryLabel}
+                            </span>
+                            {(record.uploadedByLabel || record.category === 'reports') && (
+                              <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                                record.uploadedByLabel === 'Uploaded by HE'
+                                  ? 'bg-indigo-100 text-indigo-800'
+                                  : 'bg-slate-200 text-slate-700'
+                              }`}>
+                                {record.uploadedByLabel || 'Uploaded by you'}
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         <div className="pt-2 border-t border-slate-200/60 flex items-center justify-between text-xs gap-2 min-w-0">
@@ -1109,6 +1153,36 @@ export default function GenericDashboardPage() {
                             </span>
                           </div>
 
+                          {/* Inline Side-Panel Tracking Status when Track is clicked */}
+                          {trackedOrder?.id === ord.id && (
+                            <div className="p-4 rounded-2xl bg-purple-50/90 border border-purple-200 space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="text-xs font-black text-purple-950">
+                                  Live Tracking • {orderCode}
+                                </div>
+                                <Link
+                                  to={`/track/${orderCode}`}
+                                  className="text-[11px] font-bold text-purple-700 hover:underline inline-flex items-center gap-1"
+                                >
+                                  <span>Full Map View</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </Link>
+                              </div>
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                                {[
+                                  { step: 'Booked', done: true },
+                                  { step: 'Phlebotomist Assigned', done: ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'IN_PROGRESS', 'SAMPLE_COLLECTED', 'COMPLETED'].includes(String(ord.order_status || '').toUpperCase()) },
+                                  { step: 'Sample Processing', done: ['SAMPLE_COLLECTED', 'PROCESSING', 'COMPLETED'].includes(String(ord.order_status || '').toUpperCase()) || hasReport },
+                                  { step: 'Report Ready', done: hasReport || String(ord.order_status || '').toUpperCase() === 'COMPLETED' }
+                                ].map((st) => (
+                                  <div key={st.step} className={`px-2.5 py-2 rounded-xl border font-bold ${st.done ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-slate-200 text-slate-500'}`}>
+                                    {st.done ? '✓ ' : '• '}{st.step}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
                           {existingRefund && refundBadge && (
                             <div className="p-3 rounded-xl bg-white border border-purple-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                               <div>
@@ -1151,15 +1225,37 @@ export default function GenericDashboardPage() {
                             </div>
                           )}
 
-                          {/* Action Buttons: Track & Download Report */}
+                          {/* Action Buttons: Track (Side Panel), Reorder & Download Report */}
                           <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-slate-200/60">
-                            <Link
-                              to={`/track/${orderCode}`}
+                            <button
+                              type="button"
+                              onClick={() => setTrackedOrder((prev) => (prev?.id === ord.id ? null : ord))}
                               className="px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-black text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
                             >
-                              <span>Track Live Phlebotomist Status</span>
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </Link>
+                              <span>{trackedOrder?.id === ord.id ? 'Hide Tracking' : 'Track'}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+
+                            {Array.isArray(ord.items) && ord.items.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  ord.items.forEach((it) => {
+                                    addToCart({
+                                      id: it.id || it.service_id || `${ord.id}-${it.name}`,
+                                      name: it.name || it.service_name || 'Diagnostic Test',
+                                      price: Number(it.price || it.selling_price || 0),
+                                      slug: it.slug || ''
+                                    });
+                                  });
+                                  openCart();
+                                }}
+                                className="px-3.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 font-black text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                <RefreshCw className="w-3.5 h-3.5" />
+                                <span>Reorder</span>
+                              </button>
+                            )}
 
                             {hasReport && (
                               <a
@@ -1469,6 +1565,69 @@ export default function GenericDashboardPage() {
             {/* ==============================================================
                 TAB 5: NOTIFICATIONS CENTER
                 ============================================================== */}
+            {activeWorkspaceTab === 'personal' && (
+              <PersonalInfoPanel
+                userId={session?.user?.id || user?.id}
+                user={user}
+                patient={profileBundle.patient || memberData.patient}
+                onUpdated={loadProfileExtras}
+              />
+            )}
+
+            {activeWorkspaceTab === 'health_profile' && (
+              <HealthProfilePanel
+                userId={session?.user?.id || user?.id}
+                patient={profileBundle.patient || memberData.patient}
+                familyMembers={familyMembers}
+                onOpenUploadRecord={() => openModalWithCategory('prescription')}
+                onUpdated={loadProfileExtras}
+              />
+            )}
+
+            {activeWorkspaceTab === 'family' && (
+              <SavedProfilesManager userId={session?.user?.id || user?.id} mode="family" onDataChange={loadProfileExtras} />
+            )}
+
+            {activeWorkspaceTab === 'addresses' && (
+              <SavedProfilesManager userId={session?.user?.id || user?.id} mode="addresses" onDataChange={loadProfileExtras} />
+            )}
+
+            {activeWorkspaceTab === 'coins' && (
+              <HealthCoinsReferralPanel
+                userId={session?.user?.id || user?.id}
+                walletCoins={currentWalletCoins}
+                referralCode={profileBundle.referralCode}
+                referralInvites={profileBundle.referralInvites}
+                onOpenWalletModal={() => setIsWalletModalOpen(true)}
+                onUpdated={loadProfileExtras}
+              />
+            )}
+
+            {activeWorkspaceTab === 'payments' && (
+              <PaymentMethodsPanel payments={memberData.payments} />
+            )}
+
+            {activeWorkspaceTab === 'preferences' && (
+              <PreferencesPanel
+                userId={session?.user?.id || user?.id}
+                initialPreferences={profileBundle.preferences}
+                onUpdated={loadProfileExtras}
+              />
+            )}
+
+            {activeWorkspaceTab === 'privacy' && (
+              <PrivacyAndConsentPanel
+                userId={session?.user?.id || user?.id}
+                consents={profileBundle.consents}
+                familyMembers={familyMembers}
+                onOpenFamilyTab={() => {
+                  setActiveWorkspaceTab('family');
+                  setSearchParams({ tab: 'family' });
+                }}
+                onUpdated={loadProfileExtras}
+              />
+            )}
+
             {activeWorkspaceTab === 'notifications' && (
               <NotificationCenter
                 notifications={notificationsList}
@@ -1495,58 +1654,6 @@ export default function GenericDashboardPage() {
                 }}
               />
             )}
-
-            {activeWorkspaceTab === 'profiles' && (
-              <SavedProfilesManager userId={session?.user?.id || user?.id} />
-            )}
-
-          </div>
-
-          {/* RIGHT SIDEBAR COLUMN: 24/7 WHATSAPP CARE MANAGER ASSIST */}
-          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
-            
-            {/* A. 24/7 WHATSAPP CARE MANAGER ASSIST WIDGET */}
-            <div className="bg-gradient-to-br from-emerald-900 via-emerald-950 to-slate-950 text-white rounded-3xl p-6 space-y-4 shadow-md border border-emerald-800/60 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-              <div className="relative z-10 space-y-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider border border-emerald-400/30 flex items-center gap-1.5 w-fit">
-                  <Headphones className="w-3 h-3" />
-                  <span>24/7 Priority Support</span>
-                </span>
-                <h4 className="text-base font-black text-white">Need Personal Care Assistance?</h4>
-                <p className="text-xs text-emerald-200/90 leading-relaxed font-medium">
-                  Connect directly with Health Express care managers on WhatsApp for home sample collection, prescription verification, and lab reports.
-                </p>
-              </div>
-
-              <button
-                onClick={() => handleCTAAction('open_whatsapp')}
-                className="w-full py-3.5 px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-2xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 relative z-10"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>WhatsApp Care Team</span>
-              </button>
-            </div>
-
-            {/* B. DIAGNOSTIC SERVICES CATALOG PROMO */}
-            <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-3">
-              <div className="flex items-center gap-2 text-xs font-black text-purple-700 uppercase tracking-wider">
-                <Stethoscope className="w-4 h-4 text-purple-600" />
-                <span>Diagnostic Services</span>
-              </div>
-              <h4 className="text-sm font-black text-slate-900">Explore Health Packages</h4>
-              <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                Full body health checkups, blood tests, and MRI/CT diagnostic scans with free home sample collection.
-              </p>
-              <button
-                onClick={() => handleCTAAction('navigate_services')}
-                className="w-full py-2.5 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 font-extrabold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Browse Full Catalog</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
 
           </div>
 

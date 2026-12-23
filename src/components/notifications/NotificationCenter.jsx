@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell,
+  Clock,
   CheckCheck,
   Tag,
   Package,
@@ -70,6 +71,22 @@ function getNotificationVisual(item) {
         iconColor: 'text-purple-700',
         badge: 'Report Ready',
         badgeClass: 'bg-purple-100 text-purple-800',
+      };
+    case 'reschedule':
+      return {
+        icon: Clock,
+        bg: 'bg-sky-50 border-sky-200',
+        iconColor: 'text-sky-600',
+        badge: 'Rescheduled',
+        badgeClass: 'bg-sky-100 text-sky-800',
+      };
+    case 'reminder':
+      return {
+        icon: Bell,
+        bg: 'bg-amber-50 border-amber-200',
+        iconColor: 'text-amber-600',
+        badge: 'Reminder',
+        badgeClass: 'bg-amber-100 text-amber-800',
       };
     case 'collection':
       return {
@@ -145,11 +162,20 @@ export default function NotificationCenter({
     if (!item.is_read && onMarkRead) {
       await onMarkRead(item);
     }
+    const orderRef = item.metadata?.order_code || item.metadata?.order_id || null;
+    const isOrderNotification = Boolean(
+      orderRef ||
+      ['order', 'payment', 'refund', 'cancellation', 'report', 'collection', 'reschedule', 'reminder'].includes(item.type)
+    );
+    if (isOrderNotification && onNavigateTab) {
+      onNavigateTab('orders', orderRef);
+      return;
+    }
     if (item.action_url) {
       if (item.action_url.startsWith('/dashboard?tab=') && onNavigateTab) {
         const targetTab = item.action_url.split('tab=')[1]?.split('&')[0];
         if (targetTab) {
-          onNavigateTab(targetTab);
+          onNavigateTab(targetTab, orderRef);
           return;
         }
       }

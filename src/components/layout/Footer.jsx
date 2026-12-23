@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronUp, Heart, MapPin, Search } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 const POPULAR_LAB_KEYWORDS = [
   'Full Body Checkup',
@@ -74,6 +75,7 @@ const POPULAR_LAB_KEYWORDS = [
 ];
 
 export default function Footer({ onOpenUploadModal }) {
+  const { isLoggedIn } = useAuth();
   const [showAllKeywords, setShowAllKeywords] = useState(false);
   const visibleKeywords = showAllKeywords
     ? POPULAR_LAB_KEYWORDS
@@ -81,6 +83,7 @@ export default function Footer({ onOpenUploadModal }) {
 
   return (
     <>
+      {!isLoggedIn && (
       <section aria-labelledby="popular-lab-keywords" className="bg-slate-50 border-t border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-8">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -121,6 +124,7 @@ export default function Footer({ onOpenUploadModal }) {
           </div>
         </div>
       </section>
+      )}
 
       <footer className="bg-slate-900 text-slate-300 pt-14 pb-28 md:pt-16 md:pb-12 border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -206,7 +210,19 @@ export default function Footer({ onOpenUploadModal }) {
               <li><Link to="/services?category=health-packages" className="hover:text-purple-400 transition-colors">Preventive Health Packages</Link></li>
               <li><Link to="/services?category=imaging" className="hover:text-purple-400 transition-colors">Imaging Scans</Link></li>
               <li><Link to="/home-nursing-care" className="hover:text-purple-400 transition-colors">Home Nursing Care</Link></li>
-              <li><Link to="/track" className="hover:text-purple-400 transition-colors font-bold text-emerald-400">Track Order & Reports 📍</Link></li>
+              <li>
+                {isLoggedIn ? (
+                  <Link to="/dashboard?tab=orders" className="hover:text-purple-400 transition-colors font-bold text-emerald-400">Track Order &amp; Reports 📍</Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-auth-modal', { detail: { redirectTo: '/dashboard?tab=orders' } }))}
+                    className="hover:text-purple-400 transition-colors font-bold text-emerald-400 cursor-pointer"
+                  >
+                    Track Order &amp; Reports 📍
+                  </button>
+                )}
+              </li>
             </ul>
           </div>
 

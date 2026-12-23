@@ -8,6 +8,7 @@ import {
   ChevronDown, Search
 } from 'lucide-react';
 import { openWhatsApp } from '../utils/whatsapp';
+import { useAuth } from '../context/AuthContext';
 import SurgerySpecialityIcon, {
   SpecialistMatchIcon,
   HospitalCompareIcon,
@@ -76,6 +77,7 @@ const SURGERY_GROUP_ROWS = [
 
 export default function SurgeriesPage({ onOpenUploadModal }) {
   const navigate = useNavigate();
+  const { isLoggedIn } = useAuth();
   const [surgerySearch, setSurgerySearch] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const sliderRefs = useRef({});
@@ -515,6 +517,7 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
         </section>
 
         {/* 8. SURGERY KEYWORDS DIRECTORY (ABOVE FOOTER) */}
+        {!isLoggedIn && (
         <section className="pt-6 border-t border-slate-200/80 text-left space-y-2">
           <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Procedures &amp; Surgical Specialities Covered
@@ -523,6 +526,7 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
             {allSurgeryKeywords.join(' • ')}
           </p>
         </section>
+        )}
 
       </div>
 

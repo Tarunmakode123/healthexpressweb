@@ -12,6 +12,7 @@ import { useCart } from '../../context/CartContext';
 import { fetchUserNotifications, subscribeUserNotifications } from '../../services/notificationService';
 import { unsubscribeChannel } from '../../services/realtimeService';
 import WaitlistModal from '../common/WaitlistModal';
+import AuthModal from '../common/AuthModal';
 import LanguageSelector from '../common/LanguageSelector';
 import { checkPincodeServiceability } from '../../services/serviceabilityService';
 
@@ -38,6 +39,28 @@ export default function Navbar({ onOpenUploadModal }) {
   // Waitlist Modal state
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
   const [waitlistCity, setWaitlistCity] = useState('Delhi NCR');
+  const [isTrackAuthOpen, setIsTrackAuthOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpenAuth = () => setIsTrackAuthOpen(true);
+    window.addEventListener('open-auth-modal', onOpenAuth);
+    return () => window.removeEventListener('open-auth-modal', onOpenAuth);
+  }, []);
+
+  const handleTrackOrderClick = (e) => {
+    e.preventDefault();
+    setIsMobileMenuOpen(false);
+    if (showCustomerAccount) {
+      if (location.pathname === '/admin' && isAdminUser) {
+        setPendingTarget('/dashboard?tab=orders');
+        setShowAdminExitModal(true);
+        return;
+      }
+      navigate('/dashboard?tab=orders');
+      return;
+    }
+    setIsTrackAuthOpen(true);
+  };
 
   // Location state (remembered during browsing session; defaults to "City or Zip" when unset)
   const [selectedLocation, setSelectedLocation] = useState(() => {
@@ -145,16 +168,36 @@ export default function Navbar({ onOpenUploadModal }) {
     };
   }, [isMobileMenuOpen]);
 
+  useEffect(() => {
+    const syncLocationFromEvent = (e) => {
+      const pin = e?.detail?.pincode || '';
+      const city = e?.detail?.city || '';
+      if (pin) {
+        setSelectedLocation(city ? `${city}, ${pin}` : `PIN: ${pin}`);
+        setPincodeInput(pin);
+      } else if (city) {
+        setSelectedLocation(city);
+        setPincodeInput('');
+      } else {
+        setSelectedLocation('');
+        setPincodeInput('');
+      }
+    };
+    window.addEventListener('he-location-change', syncLocationFromEvent);
+    return () => window.removeEventListener('he-location-change', syncLocationFromEvent);
+  }, []);
+
   const handleSelectLocation = (locName) => {
     if (locName === 'Bengaluru' || locName === 'Bangalore') {
       setSelectedLocation('Bengaluru');
       setPincodeInput('');
       try {
         sessionStorage.setItem('he_user_location', 'Bengaluru');
+        sessionStorage.setItem('he_user_city', 'Bengaluru');
         sessionStorage.removeItem('he_user_pincode');
         localStorage.setItem('he_user_city', 'Bengaluru');
       } catch { /* ignore */ }
-      window.dispatchEvent(new CustomEvent('he-location-change', { detail: { city: 'Bengaluru', pincode: '' } }));
+      window.dispatchEvent(new CustomEvent('he-location-change', { detail: { city: 'Bengaluru', pincode: '', isServiceable: true } }));
       setLocationError(null);
       setShowLocationMenu(false);
     } else {
@@ -177,17 +220,24 @@ export default function Navbar({ onOpenUploadModal }) {
     setIsCheckingPincode(true);
     try {
       const res = await checkPincodeServiceability(cleaned);
-      const label = `PIN: ${cleaned}`;
+      const isOk = Boolean(res.isServiceable ?? res.serviceable);
+      const resolvedCity = res.city || '';
+      const label = resolvedCity ? `${resolvedCity}, ${cleaned}` : `PIN: ${cleaned}`;
       setSelectedLocation(label);
       setPincodeInput(cleaned);
       try {
         sessionStorage.setItem('he_user_location', label);
+        sessionStorage.setItem('he_user_city', resolvedCity);
         sessionStorage.setItem('he_user_pincode', cleaned);
       } catch { /* ignore */ }
-      window.dispatchEvent(new CustomEvent('he-location-change', { detail: { pincode: cleaned, isServiceable: res.isServiceable } }));
+      window.dispatchEvent(
+        new CustomEvent('he-location-change', {
+          detail: { city: resolvedCity, pincode: cleaned, isServiceable: isOk }
+        })
+      );
       setShowLocationMenu(false);
 
-      if (!res.isServiceable || location.pathname === '/services') {
+      if (!isOk || location.pathname === '/services') {
         navigate(`/services?pincode=${cleaned}`);
       }
     } catch {
@@ -461,17 +511,17 @@ export default function Navbar({ onOpenUploadModal }) {
             {/* Right: Auth State, Orders, Cart, WhatsApp */}
             <div className="hidden md:flex items-center gap-2.5 shrink-0 text-xs">
 
-              <Link
-                to="/track"
-                onClick={(e) => handleLinkClick(e, '/track')}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 font-bold transition-colors whitespace-nowrap"
+              <button
+                type="button"
+                onClick={handleTrackOrderClick}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100 font-bold transition-colors whitespace-nowrap cursor-pointer"
               >
                 <Package className="w-3.5 h-3.5" />
                 <span>Track Order</span>
                 <span className="rounded-md bg-emerald-200 px-1.5 py-0.5 text-[9px] font-black uppercase text-emerald-900">
                   Live
                 </span>
-              </Link>
+              </button>
 
               {/* Customer Support Phone Display (Healthians Style - Image 3) */}
               <a
@@ -766,13 +816,10 @@ export default function Navbar({ onOpenUploadModal }) {
                   <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                 </Link>
               ))}
-              <Link
-                to="/track"
-                onClick={(e) => {
-                  setIsMobileMenuOpen(false);
-                  handleLinkClick(e, '/track');
-                }}
-                className="px-3 py-2 rounded-xl text-xs font-bold text-slate-800 hover:bg-purple-50 hover:text-purple-900 flex items-center justify-between"
+              <button
+                type="button"
+                onClick={handleTrackOrderClick}
+                className="w-full px-3 py-2 rounded-xl text-xs font-bold text-slate-800 hover:bg-purple-50 hover:text-purple-900 flex items-center justify-between cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   Track Order
@@ -781,7 +828,7 @@ export default function Navbar({ onOpenUploadModal }) {
                   </span>
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-              </Link>
+              </button>
             </div>
 
             {/* Mobile Actions */}
@@ -897,6 +944,16 @@ export default function Navbar({ onOpenUploadModal }) {
         isOpen={isWaitlistOpen}
         onClose={() => setIsWaitlistOpen(false)}
         defaultCity={waitlistCity}
+      />
+
+      {/* 6. TRACK ORDER AUTH MODAL */}
+      <AuthModal
+        isOpen={isTrackAuthOpen}
+        onClose={() => setIsTrackAuthOpen(false)}
+        onSuccess={() => {
+          setIsTrackAuthOpen(false);
+          navigate('/dashboard?tab=orders');
+        }}
       />
 
     </header>

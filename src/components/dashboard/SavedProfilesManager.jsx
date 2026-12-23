@@ -16,7 +16,7 @@ import {
   deleteFamilyMember
 } from '../../services/savedProfilesService';
 
-export default function SavedProfilesManager({ userId }) {
+export default function SavedProfilesManager({ userId, mode = 'all', onDataChange }) {
   const [addresses, setAddresses] = useState([]);
   const [members, setMembers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -30,18 +30,28 @@ export default function SavedProfilesManager({ userId }) {
     landmark: '',
     pincode: '',
     city: 'Bengaluru',
+    state: 'Karnataka',
+    contact_person: '',
+    phone_number: '',
     is_default: true
   });
 
   const [showMemberForm, setShowMemberForm] = useState(false);
   const [memberForm, setMemberForm] = useState({
     full_name: '',
-    relation: 'Self',
+    relation: 'Spouse',
+    date_of_birth: '',
     phone: '',
     email: '',
     age: '',
-    gender: 'Male',
-    is_default: true
+    gender: 'Female',
+    blood_group: '',
+    abha_id: '',
+    emergency_contact: '',
+    can_book: true,
+    can_view_reports: false,
+    can_manage_records: false,
+    is_default: false
   });
 
   const loadAll = useCallback(async () => {
@@ -51,7 +61,11 @@ export default function SavedProfilesManager({ userId }) {
       fetchSavedAddresses(userId),
       fetchFamilyMembers(userId)
     ]);
-    if (addrRes.success) setAddresses(addrRes.addresses || []);
+    if (addrRes.success) {
+      setAddresses(addrRes.addresses || []);
+    } else if (addrRes.error) {
+      setStatusMsg({ type: 'error', text: addrRes.error });
+    }
     if (memRes.success) setMembers(memRes.members || []);
     setIsLoading(false);
   }, [userId]);
@@ -109,6 +123,7 @@ export default function SavedProfilesManager({ userId }) {
       )}
 
       {/* FAMILY MEMBERS */}
+      {(mode === 'all' || mode === 'family') && (
       <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -156,12 +171,10 @@ export default function SavedProfilesManager({ userId }) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <input
-                type="number"
-                min="0"
-                max="120"
-                placeholder="Age (yrs)"
-                value={memberForm.age}
-                onChange={(e) => setMemberForm({ ...memberForm, age: e.target.value })}
+                type="date"
+                placeholder="Date of Birth *"
+                value={memberForm.date_of_birth}
+                onChange={(e) => setMemberForm({ ...memberForm, date_of_birth: e.target.value })}
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
               />
               <select
@@ -178,6 +191,47 @@ export default function SavedProfilesManager({ userId }) {
                 onChange={(e) => setMemberForm({ ...memberForm, email: e.target.value })}
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
               />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <select
+                value={memberForm.blood_group}
+                onChange={(e) => setMemberForm({ ...memberForm, blood_group: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold"
+              >
+                <option value="">Blood group (optional)</option>
+                {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => <option key={bg} value={bg}>{bg}</option>)}
+              </select>
+              <input
+                type="text"
+                placeholder="ABHA ID (optional)"
+                value={memberForm.abha_id}
+                onChange={(e) => setMemberForm({ ...memberForm, abha_id: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+              />
+              <input
+                type="text"
+                placeholder="Emergency contact (optional)"
+                value={memberForm.emergency_contact}
+                onChange={(e) => setMemberForm({ ...memberForm, emergency_contact: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+              />
+            </div>
+            <div className="p-3 rounded-xl bg-white border border-purple-200/80 space-y-2">
+              <div className="text-[11px] font-bold text-purple-950">Data Access &amp; Booking Permissions (Separated)</div>
+              <div className="flex flex-wrap gap-4 text-xs text-slate-700">
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" checked={memberForm.can_book} onChange={(e) => setMemberForm({ ...memberForm, can_book: e.target.checked })} />
+                  <span>Can manage bookings</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" checked={memberForm.can_view_reports} onChange={(e) => setMemberForm({ ...memberForm, can_view_reports: e.target.checked })} />
+                  <span>Can view medical reports</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input type="checkbox" checked={memberForm.can_manage_records} onChange={(e) => setMemberForm({ ...memberForm, can_manage_records: e.target.checked })} />
+                  <span>Can manage health records</span>
+                </label>
+              </div>
             </div>
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
@@ -216,14 +270,23 @@ export default function SavedProfilesManager({ userId }) {
                     )}
                   </div>
                   <p className="text-xs text-slate-500 mt-1">
-                    {m.age ? `${m.age} yrs` : 'Age N/A'} • {m.gender || 'N/A'} {m.phone ? `• ${m.phone}` : ''}
+                    {m.date_of_birth ? `DOB: ${m.date_of_birth}` : (m.age ? `${m.age} yrs` : 'Age N/A')} • {m.gender || 'N/A'} {m.blood_group ? `• ${m.blood_group}` : ''} {m.phone ? `• ${m.phone}` : ''}
                   </p>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${m.can_book !== false ? 'bg-purple-100 text-purple-900' : 'bg-slate-200 text-slate-600'}`}>
+                      {m.can_book !== false ? 'Booking: Allowed' : 'Booking: Restricted'}
+                    </span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${m.can_view_reports ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+                      {m.can_view_reports ? 'Reports: Access Granted' : 'Reports: Restricted'}
+                    </span>
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={async () => {
                     await deleteFamilyMember(userId, m.id);
-                    loadAll();
+                    await loadAll();
+                    if (onDataChange) onDataChange();
                   }}
                   className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
                   title="Remove profile"
@@ -235,8 +298,10 @@ export default function SavedProfilesManager({ userId }) {
           </div>
         )}
       </div>
+      )}
 
       {/* SAVED ADDRESSES */}
+      {(mode === 'all' || mode === 'addresses') && (
       <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -308,6 +373,29 @@ export default function SavedProfilesManager({ userId }) {
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
               />
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input
+                type="text"
+                placeholder="State"
+                value={addrForm.state}
+                onChange={(e) => setAddrForm({ ...addrForm, state: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+              />
+              <input
+                type="text"
+                placeholder="Contact Person (optional)"
+                value={addrForm.contact_person}
+                onChange={(e) => setAddrForm({ ...addrForm, contact_person: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+              />
+              <input
+                type="tel"
+                placeholder="Phone Number (optional)"
+                value={addrForm.phone_number}
+                onChange={(e) => setAddrForm({ ...addrForm, phone_number: e.target.value })}
+                className="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+              />
+            </div>
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                 <input
@@ -366,6 +454,7 @@ export default function SavedProfilesManager({ userId }) {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
