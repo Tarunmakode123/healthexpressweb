@@ -1,4 +1,6 @@
-export const HEALTH_ARTICLES = [
+import importedArticles from './importedArticles.json';
+
+const CURATED_ARTICLES = [
   {
     id: 'what-is-cbc-blood-test',
     slug: 'what-is-cbc-blood-test',
@@ -401,4 +403,11 @@ export const HEALTH_ARTICLES = [
       </ul>
     `
   }
+];
+
+export const HEALTH_ARTICLES = [...CURATED_ARTICLES, ...importedArticles];
+
+export const ARTICLE_CATEGORIES = [
+  'All',
+  ...Array.from(new Set(HEALTH_ARTICLES.map((a) => a.category).filter(Boolean))),
 ];

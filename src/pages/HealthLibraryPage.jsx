@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { HEALTH_ARTICLES } from '../data/articles';
+import { HEALTH_ARTICLES, ARTICLE_CATEGORIES } from '../data/articles';
 import { 
   Search, Clock, ArrowRight, BookOpen, ShieldCheck, 
   CheckCircle2, ChevronDown, ChevronUp, MessageSquare, Upload, Zap, Activity, X
@@ -32,8 +32,9 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [expandedTakeawayId, setExpandedTakeawayId] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(20);
 
-  const categories = ['All', 'Diagnostics', 'Preventive Health', 'Wellness & Screening', 'Patient Guide'];
+  const categories = ARTICLE_CATEGORIES;
 
   const toggleTakeaways = (e, id) => {
     e.preventDefault();
@@ -43,16 +44,25 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
 
   const featuredArticle = HEALTH_ARTICLES.find(a => a.isFeatured) || HEALTH_ARTICLES[0];
 
-  const filteredArticles = HEALTH_ARTICLES.filter(article => {
-    const matchesSearch = 
-      article.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      article.summary.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      article.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (article.keyTakeaways && article.keyTakeaways.some(k => k.toLowerCase().includes(searchTerm.toLowerCase())));
-    
-    const matchesCategory = selectedCategory === 'All' || article.category === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  const filteredArticles = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return HEALTH_ARTICLES.filter(article => {
+      const matchesCategory = selectedCategory === 'All' || article.category === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!q) return true;
+      return (
+        article.title?.toLowerCase().includes(q) ||
+        article.summary?.toLowerCase().includes(q) ||
+        article.category?.toLowerCase().includes(q) ||
+        article.cluster?.toLowerCase().includes(q) ||
+        article.primaryKeyword?.toLowerCase().includes(q) ||
+        (article.tags && article.tags.some(t => t.toLowerCase().includes(q))) ||
+        (article.keyTakeaways && article.keyTakeaways.some(k => k.toLowerCase().includes(q)))
+      );
+    });
+  }, [searchTerm, selectedCategory]);
+
+  const visibleArticles = filteredArticles.slice(0, visibleCount);
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] pb-20 relative text-left font-sans">
@@ -70,7 +80,10 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
               <input
                 type="text"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setVisibleCount(20);
+                }}
                 placeholder="Search medical guides and health articles..."
                 className="w-full py-2.5 pl-2.5 pr-8 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-transparent outline-none"
               />
@@ -122,7 +135,10 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
             return (
               <button
                 key={cat}
-                onClick={() => setSelectedCategory(cat)}
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  setVisibleCount(20);
+                }}
                 className={`px-4 py-2 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border ${
                   selectedCategory === cat
                     ? 'bg-purple-700 text-white border-purple-700 shadow-xs'
@@ -223,7 +239,7 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
 
         {/* Articles Compact Grid (Amazon-style 5-column density) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5 items-start">
-          {filteredArticles.map((article) => {
+          {visibleArticles.map((article) => {
             const isTakeawayExpanded = expandedTakeawayId === article.id;
             return (
               <div
@@ -322,6 +338,24 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
             );
           })}
         </div>
+
+        {/* Pagination / Load More */}
+        {visibleCount < filteredArticles.length && (
+          <div className="flex flex-col items-center gap-2 pt-4">
+            <p className="text-xs text-slate-500">
+              Showing <strong className="text-slate-800">{visibleArticles.length}</strong> of{' '}
+              <strong className="text-slate-800">{filteredArticles.length}</strong> guides
+            </p>
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 20)}
+              className="px-6 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-2 shadow-xs"
+            >
+              <span>Load More Guides</span>
+              <ChevronDown className="w-4 h-4" />
+            </button>
+          </div>
+        )}
 
         {/* Bottom Healthcare Assistance Banner */}
         <div className="bg-gradient-to-r from-purple-900 via-purple-950 to-slate-950 rounded-3xl p-8 md:p-12 text-white shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8 text-left mt-16">

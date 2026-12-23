@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { HEALTH_ARTICLES } from '../data/articles';
 import {
   ArrowLeft,
@@ -11,20 +11,31 @@ import {
   ChevronRight,
   ChevronUp,
   Clock,
+  ExternalLink,
   MessageSquare,
+  Tag,
   Upload,
   Zap,
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
 import { ArticleTopicIcon, DoctorApprovedSealIcon } from '../components/common/LibraryIcons';
+import { prepareArticleHtml, resolveBacklinkUrl } from '../utils/articleContentHelpers';
 
 export default function ArticleDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const article = HEALTH_ARTICLES.find((a) => a.slug === slug) || HEALTH_ARTICLES[0];
-  const otherArticles = HEALTH_ARTICLES.filter((a) => a.slug !== article.slug);
-  const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const otherArticles = useMemo(() => {
+    const others = HEALTH_ARTICLES.filter((a) => a.slug !== article.slug);
+    const sameCategory = others.filter((a) => a.category === article.category);
+    const rest = others.filter((a) => a.category !== article.category);
+    return [...sameCategory, ...rest].slice(0, 6);
+  }, [article.slug, article.category]);
 
-  // Extract H2 headings for the Table of Contents
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
+  const [mobileTocOpen, setMobileTocOpen] = useState(false);
+
+  // Extract H2 headings for the "On this page" Table of Contents
   const headings = useMemo(() => {
     const matches = [...(article.content || '').matchAll(/<h2[^>]*>(.*?)<\/h2>/gi)];
     return matches.map((m, idx) => ({
@@ -33,26 +44,37 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
     }));
   }, [article.content]);
 
-  // Inject anchor IDs into H2 tags for smooth TOC navigation
-  const htmlWithAnchors = useMemo(() => {
-    let idx = 0;
-    return (article.content || '').replace(/<h2([^>]*)>/gi, (_match, attrs) => {
-      idx += 1;
-      return `<h2 id="section-${idx}"${attrs}>`;
-    });
-  }, [article.content]);
+  // Inject anchor IDs + automatic internal backlinks to Health Express pages
+  const htmlWithAnchors = useMemo(
+    () => prepareArticleHtml(article.content || '', article, HEALTH_ARTICLES),
+    [article]
+  );
+
+  const ctaHref = useMemo(
+    () => resolveBacklinkUrl(article.relatedTest || article.primaryKeyword || article.title, HEALTH_ARTICLES, article.slug),
+    [article]
+  );
+
+  const handleBodyClick = (e) => {
+    const link = e.target.closest('a[data-internal="true"]');
+    if (link) {
+      e.preventDefault();
+      const href = link.getAttribute('href');
+      if (href) navigate(href);
+    }
+  };
 
   // SEO document title & meta description
   useEffect(() => {
     if (!article) return;
-    document.title = `${article.title} | Health Express Medical Guide`;
+    document.title = article.seoTitle || `${article.title} | Health Express Medical Guide`;
     let metaDesc = document.querySelector('meta[name="description"]');
     if (!metaDesc) {
       metaDesc = document.createElement('meta');
       metaDesc.setAttribute('name', 'description');
       document.head.appendChild(metaDesc);
     }
-    metaDesc.setAttribute('content', article.summary || '');
+    metaDesc.setAttribute('content', article.metaDescription || article.summary || '');
   }, [article]);
 
   // Structured Data (Article + FAQPage)
@@ -116,7 +138,7 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
 
           <span className="text-[11px] text-emerald-700 font-semibold inline-flex items-center gap-1.5">
             <DoctorApprovedSealIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span>Medically Reviewed Guide</span>
+            <span>{article.verified ? 'Medically Reviewed Guide' : 'Evidence-Informed Health Guide'}</span>
           </span>
         </div>
       </div>
@@ -150,7 +172,11 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
               <p className="text-sm text-slate-600 leading-relaxed">{article.summary}</p>
 
               <div className="text-xs text-slate-600 font-medium pt-1">
-                Reviewed by <strong className="text-slate-900">{article.author || 'Health Express Medical Board'}</strong>
+                {article.verified ? (
+                  <>Reviewed by <strong className="text-slate-900">{article.author}</strong></>
+                ) : (
+                  <>Prepared by <strong className="text-slate-900">{article.author || 'Health Express Editorial Team'}</strong></>
+                )}
               </div>
             </header>
 
@@ -158,10 +184,47 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
             <div className="border border-slate-200 overflow-hidden h-52 sm:h-64 bg-slate-100">
               <img
                 src={article.image}
-                alt={article.title}
+                alt={article.imageAlt || article.title}
                 className="w-full h-full object-cover"
               />
             </div>
+
+            {/* Mobile Expandable "On this page" TOC */}
+            {headings.length > 0 && (
+              <div className="lg:hidden border border-slate-200 bg-slate-50/70">
+                <button
+                  type="button"
+                  onClick={() => setMobileTocOpen((prev) => !prev)}
+                  className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-700 cursor-pointer"
+                >
+                  <span className="flex items-center gap-2">
+                    <BookOpen className="w-3.5 h-3.5 text-purple-700" />
+                    <span>On this page ({headings.length})</span>
+                  </span>
+                  {mobileTocOpen ? (
+                    <ChevronUp className="w-4 h-4 text-purple-700" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-slate-500" />
+                  )}
+                </button>
+                {mobileTocOpen && (
+                  <ul className="px-4 pb-3.5 pt-1 space-y-2 border-t border-slate-200 text-xs">
+                    {headings.map((h) => (
+                      <li key={h.id}>
+                        <a
+                          href={`#${h.id}`}
+                          onClick={() => setMobileTocOpen(false)}
+                          className="text-slate-700 hover:text-purple-700 font-medium flex items-start gap-2"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5 text-purple-500 shrink-0 mt-0.5" />
+                          <span>{h.text}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
 
             {/* Key Takeaways Box */}
             {article.keyTakeaways?.length > 0 && (
@@ -183,7 +246,8 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
 
             {/* Structured Article Body + Tables */}
             <div
-              className="text-slate-700 text-sm leading-relaxed space-y-4
+              onClick={handleBodyClick}
+              className="text-slate-700 text-sm sm:text-[15px] leading-relaxed space-y-4
                 [&_h2]:text-lg [&_h2]:sm:text-xl [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:pt-4 [&_h2]:pb-1 [&_h2]:border-b [&_h2]:border-slate-100
                 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-slate-900 [&_h3]:pt-2
                 [&_p]:text-slate-700 [&_p]:leading-relaxed
@@ -230,16 +294,74 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
                 </div>
               </section>
             )}
+
+            {/* Internal Backlinks: Related Tests, Keywords & Topics */}
+            {(article.suggestedLinks?.length > 0 || article.tags?.length > 0) && (
+              <section className="pt-4 border-t border-slate-200 space-y-3">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                  <Tag className="w-3.5 h-3.5 text-purple-700" />
+                  <span>Related Tests &amp; Topics on Health Express</span>
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {Array.from(
+                    new Set([
+                      ...(article.suggestedLinks || []),
+                      ...(article.tags || []),
+                    ])
+                  )
+                    .slice(0, 12)
+                    .map((topic) => (
+                      <Link
+                        key={topic}
+                        to={resolveBacklinkUrl(topic, HEALTH_ARTICLES, article.slug)}
+                        className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-semibold transition-colors inline-flex items-center gap-1"
+                      >
+                        <span>{topic}</span>
+                        <ArrowRight className="w-3 h-3 text-purple-600" />
+                      </Link>
+                    ))}
+                </div>
+              </section>
+            )}
+
+            {/* Sources & References */}
+            {article.sources?.length > 0 && (
+              <section className="pt-4 border-t border-slate-200 space-y-2">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Clinical Sources &amp; References
+                </h2>
+                <ul className="space-y-1.5 text-xs text-slate-600">
+                  {article.sources.map((src, idx) => (
+                    <li key={idx} className="flex items-start gap-1.5">
+                      <span className="text-purple-600 font-bold">•</span>
+                      {src.url ? (
+                        <a
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-purple-700 hover:text-purple-900 hover:underline inline-flex items-center gap-1 break-all"
+                        >
+                          <span>{src.label}</span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      ) : (
+                        <span>{src.label}</span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </article>
 
           {/* RIGHT SIDEBAR (4 cols, sticky) */}
           <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
-            {/* Table of Contents */}
+            {/* Desktop Sticky Table of Contents */}
             {headings.length > 0 && (
-              <div className="bg-white border border-slate-200 p-5 space-y-3">
+              <div className="hidden lg:block bg-white border border-slate-200 p-5 space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-purple-700" />
-                  <span>In This Guide</span>
+                  <span>On this page</span>
                 </h3>
                 <ul className="space-y-2 text-xs">
                   {headings.map((h) => (
@@ -257,7 +379,7 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
               </div>
             )}
 
-            {/* Book Related Test CTA */}
+            {/* Contextual Book Related Test CTA */}
             <div className="bg-purple-50 border border-purple-200 p-5 space-y-3.5">
               <div className="space-y-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-purple-800">
@@ -267,11 +389,18 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
                   Need to book {article.relatedTest || 'this test'}?
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Our Care Managers help you book NABL-certified home collection or review your prescription in minutes.
+                  {article.cta || 'Our Care Managers help you book NABL-certified home collection or review your prescription in minutes.'}
                 </p>
               </div>
 
               <div className="space-y-2">
+                <Link
+                  to={ctaHref}
+                  className="w-full px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors"
+                >
+                  <span>Explore {article.relatedTest || 'Diagnostic Services'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
                 <button
                   type="button"
                   onClick={() => openWhatsApp(DEFAULT_MESSAGES.test(article.title))}
@@ -283,7 +412,7 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
                 <button
                   type="button"
                   onClick={onOpenUploadModal}
-                  className="w-full px-4 py-2.5 bg-purple-700 hover:bg-purple-800 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full px-4 py-2.5 bg-white hover:bg-purple-100 border border-purple-300 text-purple-900 font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Upload Prescription</span>
