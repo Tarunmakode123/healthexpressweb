@@ -5,6 +5,7 @@ import {
   savePatientPersonalInfo,
   submitAccountDeletionRequest,
 } from '../../services/patientProfileService';
+import { openPrintablePersonalSummary } from '../../utils/personalDataPdf';
 
 const LANGUAGES = ['English', 'Hindi', 'Kannada', 'Tamil', 'Telugu', 'Malayalam', 'Marathi', 'Bengali'];
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -91,17 +92,23 @@ export default function PersonalInfoPanel({ userId, user, patient, onUpdated }) 
   };
 
   const handleDownloadPersonalData = () => {
-    const exportObj = {
-      exported_at: new Date().toISOString(),
-      account_holder: { ...form, calculated_age: computedAge || null },
-    };
-    const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `healthexpress-personal-info.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    openPrintablePersonalSummary({
+      title: 'Personal Information Summary',
+      subtitle: 'Primary Account Holder Profile',
+      rows: [
+        ['Full Name', form.full_name],
+        ['Mobile Number (OTP Verified)', form.phone],
+        ['Email Address', form.email],
+        ['Date of Birth', form.date_of_birth],
+        ['Age', computedAge ? `${computedAge} years` : ''],
+        ['Gender', form.gender],
+        ['Gender Identity', form.gender_identity],
+        ['Preferred Language', form.preferred_language],
+        ['Blood Group', form.blood_group],
+        ['ABHA ID', form.abha_id],
+        ['Emergency Contact', form.emergency_contact],
+      ],
+    });
   };
 
   const handleRequestDeletion = async (e) => {

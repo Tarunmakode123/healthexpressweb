@@ -12,6 +12,7 @@ import {
   submitAccountDeletionRequest,
   sendReferralInvite,
 } from '../../services/patientProfileService';
+import { openPrintablePersonalSummary } from '../../utils/personalDataPdf';
 
 export function PreferencesPanel({ userId, initialPreferences, onUpdated }) {
   const [prefs, setPrefs] = useState({ ...DEFAULT_PREFERENCES, ...(initialPreferences || {}) });
@@ -139,13 +140,17 @@ export function PrivacyAndConsentPanel({ userId, consents = {}, familyMembers = 
   };
 
   const handleExportData = () => {
-    const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), consents: localConsents }, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'healthexpress-privacy-consents.json';
-    a.click();
-    URL.revokeObjectURL(url);
+    openPrintablePersonalSummary({
+      title: 'Privacy & Consent Summary',
+      subtitle: 'Purpose-specific consents and family access overview',
+      rows: [
+        ...PURPOSE_CONSENTS.map((item) => [
+          item.title,
+          localConsents[item.purpose] ? 'Granted' : 'Not granted / Withdrawn',
+        ]),
+        ['Family Members Linked', String(familyMembers.length)],
+      ],
+    });
   };
 
   const handleDeletionSubmit = async (e) => {
