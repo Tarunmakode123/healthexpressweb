@@ -1,4 +1,4 @@
-import importedArticles from './importedArticles.json';
+import importedArticles from './importedArticles.js';
 
 const CURATED_ARTICLES = [
   {
