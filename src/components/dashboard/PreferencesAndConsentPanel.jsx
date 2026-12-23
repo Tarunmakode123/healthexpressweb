@@ -12,7 +12,6 @@ import {
   submitAccountDeletionRequest,
   sendReferralInvite,
 } from '../../services/patientProfileService';
-import { openWhatsApp } from '../../utils/whatsapp';
 
 export function PreferencesPanel({ userId, initialPreferences, onUpdated }) {
   const [prefs, setPrefs] = useState({ ...DEFAULT_PREFERENCES, ...(initialPreferences || {}) });
@@ -238,6 +237,22 @@ export function HealthCoinsReferralPanel({ userId, walletCoins = 0, referralCode
   const [contact, setContact] = useState('');
   const [msg, setMsg] = useState('');
 
+  const inviteText = `Join Health Express using my referral code ${referralCode} to book trusted home diagnostics! Sign up here: https://healthexpress.care/auth?ref=${encodeURIComponent(referralCode || '')}`;
+
+  const openFriendWhatsApp = (rawPhone = '') => {
+    const digits = String(rawPhone || '').replace(/\D/g, '');
+    let waPhone = '';
+    if (digits.length === 10) {
+      waPhone = `91${digits}`;
+    } else if (digits.length >= 11 && digits.length <= 15) {
+      waPhone = digits;
+    }
+    const url = waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(inviteText)}`
+      : `https://wa.me/?text=${encodeURIComponent(inviteText)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   const handleCopy = () => {
     navigator.clipboard?.writeText(referralCode || 'HE200');
     setCopied(true);
@@ -246,8 +261,13 @@ export function HealthCoinsReferralPanel({ userId, walletCoins = 0, referralCode
 
   const handleInvite = async (e) => {
     e.preventDefault();
-    if (!contact.trim()) return;
-    await sendReferralInvite(userId, referralCode, contact);
+    const trimmed = contact.trim();
+    if (!trimmed) return;
+    await sendReferralInvite(userId, referralCode, trimmed);
+    const digits = trimmed.replace(/\D/g, '');
+    if (digits.length >= 10) {
+      openFriendWhatsApp(trimmed);
+    }
     setContact('');
     setMsg('Invite recorded! You earn 200 HealthCoins once your friend signs up.');
     if (onUpdated) onUpdated();
@@ -292,7 +312,7 @@ export function HealthCoinsReferralPanel({ userId, walletCoins = 0, referralCode
           </button>
           <button
             type="button"
-            onClick={() => openWhatsApp(`Join Health Express using my invite code ${referralCode} to book trusted home diagnostics and get started!`)}
+            onClick={() => openFriendWhatsApp('')}
             className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer"
           >
             Share on WhatsApp
@@ -307,6 +327,22 @@ export function HealthCoinsReferralPanel({ userId, walletCoins = 0, referralCode
             placeholder="Friend's phone number or email"
             className="flex-1 min-w-[200px] px-3.5 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-semibold"
           />
+          {contact.replace(/\D/g, '').length >= 10 && (
+            <button
+              type="button"
+              onClick={async () => {
+                const trimmed = contact.trim();
+                await sendReferralInvite(userId, referralCode, trimmed);
+                openFriendWhatsApp(trimmed);
+                setContact('');
+                setMsg('WhatsApp opened for your friend! Invite recorded.');
+                if (onUpdated) onUpdated();
+              }}
+              className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Share on WhatsApp</span>
+            </button>
+          )}
           <button type="submit" className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer">
             <Send className="w-3.5 h-3.5" />
             <span>Send Invite</span>
