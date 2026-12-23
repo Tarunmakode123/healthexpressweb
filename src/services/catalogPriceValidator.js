@@ -39,9 +39,17 @@ export async function validateCartTotal(
     return { isValid: false, error: 'Your basket contains too many services for secure checkout.' };
   }
 
+  const resolveBaseItemId = (item) => {
+    if (item?.product_id) return String(item.product_id).trim();
+    if (item?.slug) return String(item.slug).trim();
+    const rawId = String(item?.id || '').trim();
+    return rawId.includes('::') ? rawId.split('::')[0] : rawId;
+  };
+
   const strictCatalogById = new Map();
+  const strictProviderPriceMap = new Map();
   if (strictCatalog) {
-    const itemIds = items.map((item) => item?.id || item?.product_id || item?.slug);
+    const itemIds = items.map(resolveBaseItemId);
     if (itemIds.some((id) => typeof id !== 'string' || id.length === 0 || id.length > 200)) {
       return { isValid: false, error: 'Cart contains an invalid service identifier.' };
     }
@@ -78,6 +86,23 @@ export async function validateCartTotal(
         if (service.id) strictCatalogById.set(service.id, catalogService);
       }
     }
+
+    const providerIds = [...new Set(items.map((it) => it?.provider_id).filter(Boolean))];
+    if (providerIds.length > 0) {
+      const matchedServiceUuids = [...new Set(Array.from(strictCatalogById.values()).map((s) => s.id).filter(Boolean))];
+      if (matchedServiceUuids.length > 0) {
+        const { data: provRows } = await dbClient
+          .from('provider_services')
+          .select('provider_id, service_id, selling_price, mrp, active')
+          .in('provider_id', providerIds)
+          .in('service_id', matchedServiceUuids);
+        for (const pr of provRows || []) {
+          if (pr.active !== false) {
+            strictProviderPriceMap.set(`${pr.service_id}::${pr.provider_id}`, pr);
+          }
+        }
+      }
+    }
   }
 
   let verifiedSubtotal = 0;
@@ -90,7 +115,7 @@ export async function validateCartTotal(
 
     const rawQuantity = item.quantity ?? 1;
     const qty = Math.max(1, parseInt(rawQuantity, 10));
-    const itemId = item.id || item.product_id || item.slug;
+    const itemId = resolveBaseItemId(item);
     const itemType = item.item_type || 'diagnostic_service';
 
     if (strictCatalog && (!Number.isSafeInteger(Number(rawQuantity)) || Number(rawQuantity) < 1 || Number(rawQuantity) > 1000)) {
@@ -158,8 +183,11 @@ export async function validateCartTotal(
     let categoryName = item.category || 'Diagnostic Service';
 
     if (catalogService) {
+      const providerOverride = item.provider_id
+        ? strictProviderPriceMap.get(`${catalogService.id}::${item.provider_id}`)
+        : null;
       unitPrice = strictCatalog
-        ? Number(catalogService.discount_price)
+        ? Number(providerOverride?.selling_price ?? catalogService.discount_price)
         : Number(catalogService.discount_price || catalogService.price || 299);
       serviceName = catalogService.name || serviceName;
       categoryName = catalogService.category_name || catalogService.category || categoryName;
