@@ -63,6 +63,7 @@ export default function GenericDashboardPage() {
     walletCoins: 0
   });
   const [isLoadingStats, setIsLoadingStats] = useState(true);
+  const hasLoadedOnceRef = useRef(false);
 
   // Live Wallet Rules Config State (Fetched from Supabase backend)
   const [walletSettings, setWalletSettings] = useState(DEFAULT_WALLET_SETTINGS);
@@ -213,7 +214,9 @@ export default function GenericDashboardPage() {
         return;
       }
 
-      setIsLoadingStats(true);
+      if (!hasLoadedOnceRef.current) {
+        setIsLoadingStats(true);
+      }
       console.info('[HEALTH FORENSIC] DASHBOARD LOADING: START');
       try {
         let activeUserId = session?.user?.id || user?.id;
@@ -287,6 +290,7 @@ export default function GenericDashboardPage() {
         console.error('[HEALTH FORENSIC] Dashboard loading error:', err);
       } finally {
         if (isMounted) {
+          hasLoadedOnceRef.current = true;
           setIsLoadingStats(false);
           console.info('[HEALTH FORENSIC] DASHBOARD LOADING: COMPLETE');
         }
@@ -298,7 +302,7 @@ export default function GenericDashboardPage() {
     return () => {
       isMounted = false;
     };
-  }, [session, user, isAuthLoading]);
+  }, [session?.user?.id, user?.id, isAuthLoading]);
 
   // Auto-sync FCM push token when user is logged in and permission is already granted
   useEffect(() => {
