@@ -61,9 +61,8 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "Invalid or expired session." }, 401);
   }
 
-  // Verify admin privileges via check_is_admin() RPC or patients.is_admin / metadata
-  let isAdmin =
-    caller.app_metadata?.role === "admin" || caller.user_metadata?.role === "admin";
+  // Verify admin privileges via check_is_admin() RPC, patients.is_admin, or server-controlled app_metadata
+  let isAdmin = caller.app_metadata?.role === "admin";
 
   if (!isAdmin && anonKey) {
     const userClient = createClient(supabaseUrl, anonKey, {

@@ -27,10 +27,8 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: 'Authentication required.' });
   }
 
-  // Verify admin privileges via patients.is_admin or auth role metadata
-  let isAdmin =
-    user.app_metadata?.role === 'admin' ||
-    user.user_metadata?.role === 'admin';
+  // Verify admin privileges via patients.is_admin or server-controlled app_metadata
+  let isAdmin = user.app_metadata?.role === 'admin';
   if (!isAdmin) {
     const { data: patientRow } = await supabase
       .from('patients')
