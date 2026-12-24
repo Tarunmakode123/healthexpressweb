@@ -369,7 +369,7 @@ export default function Navbar({ onOpenUploadModal }) {
     }`}>
       
       {/* ================= 1. TOP UTILITY BAR ================= */}
-      <div className="bg-white border-b border-slate-100 py-2 sm:py-2.5">
+      <div className="bg-white border-b border-slate-100 py-1 sm:py-1.5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-3">
             
@@ -379,7 +379,7 @@ export default function Navbar({ onOpenUploadModal }) {
                 <img 
                   src="/logo.png" 
                   alt="Health Express - Everything Health Fast Tracked" 
-                  className="h-10 sm:h-12 lg:h-14 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+                  className="h-9 sm:h-10 lg:h-11 w-auto object-contain transition-transform group-hover:scale-[1.02]"
                 />
               </Link>
 
@@ -709,13 +709,13 @@ export default function Navbar({ onOpenUploadModal }) {
       </div>
 
       {/* ================= 2. SECOND LEVEL MENU / SERVICES BAR ================= */}
-      <div className="relative bg-slate-50/90 border-t border-slate-100 py-1.5 overflow-x-auto no-scrollbar">
+      <div className="relative bg-slate-50/90 border-t border-slate-100 py-1 overflow-x-auto no-scrollbar">
         <div
           aria-hidden="true"
           className="md:hidden pointer-events-none fixed right-0 h-8 w-8 bg-gradient-to-l from-slate-50 to-transparent z-10"
         />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="flex items-center gap-1.5 sm:gap-2 text-xs font-bold text-slate-700 whitespace-nowrap">
+          <nav className="flex items-center gap-1 sm:gap-1.5 text-xs font-bold text-slate-700 whitespace-nowrap">
             {menuBarLinks.map((item) => {
               const isActive = location.pathname + location.search === item.href || (item.href === '/services' && location.pathname === '/services' && !location.search);
               return (
@@ -723,7 +723,7 @@ export default function Navbar({ onOpenUploadModal }) {
                   key={item.label}
                   to={item.href}
                   onClick={(e) => handleLinkClick(e, item.href)}
-                  className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                  className={`px-2.5 py-1 rounded-lg transition-all flex items-center gap-1.5 ${
                     isActive
                       ? 'bg-purple-800 text-white shadow-2xs font-extrabold'
                       : 'hover:bg-purple-100/70 hover:text-purple-900 text-slate-700'
