@@ -1,45 +1,43 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  FlaskConical,
-  Scan,
-  Dna,
-  ClipboardList,
-  HeartPulse,
-  Video,
-  MapPin,
-  X
-} from 'lucide-react';
+import { ArrowRight, MapPin, MessageSquare, X } from 'lucide-react';
+import { openWhatsApp } from '../../utils/whatsapp';
 
 const SERVICE_TILES = [
   {
     title: 'Lab Tests',
-    icon: FlaskConical,
+    subtitle: 'Blood & pathology panels',
+    image: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=600&q=80',
     href: '/services?category=lab-tests'
   },
   {
     title: 'Radiology',
-    icon: Scan,
+    subtitle: 'MRI, CT, X-Ray & Ultrasound',
+    image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=600&q=80',
     href: '/services?category=imaging'
   },
   {
     title: 'Genomics',
-    icon: Dna,
+    subtitle: 'DNA & hereditary screening',
+    image: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=600&q=80',
     href: '/genomics'
   },
   {
     title: 'Health Packages',
-    icon: ClipboardList,
+    subtitle: 'Full body preventive checkups',
+    image: 'https://images.unsplash.com/photo-1584362917165-526a968579e8?auto=format&fit=crop&w=600&q=80',
     href: '/services?category=health-packages'
   },
   {
     title: 'Home Nursing',
-    icon: HeartPulse,
+    subtitle: 'Trained bedside care at home',
+    image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80',
     href: '/home-nursing-care'
   },
   {
     title: 'Telemedicine',
-    icon: Video,
+    subtitle: 'Online doctor consultations',
+    image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
     href: '/telemedicine'
   }
 ];
@@ -48,54 +46,111 @@ export default function HomeCategoryTiles() {
   const [isAvailabilityOpen, setIsAvailabilityOpen] = useState(false);
 
   return (
-    <section aria-label="Explore Our Services" className="bg-white pt-8 pb-10 sm:pt-10 sm:pb-12 font-sans">
+    <section aria-label="Explore Our Services" className="bg-white pt-6 pb-10 sm:pt-8 sm:pb-12 font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs space-y-6">
-          {/* Heading */}
-          <div className="space-y-1 text-left">
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-              Healthcare access, across India.
-            </h2>
-            <p className="text-xs sm:text-sm font-bold text-slate-600">
-              Explore our services
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* LEFT COLUMN: The Problem We Solve + CTA + Visible Availability Disclaimer */}
+          <div className="lg:col-span-5 rounded-3xl border border-slate-200/90 bg-slate-50/70 p-6 sm:p-8 shadow-2xs flex flex-col justify-between text-left space-y-6">
+            <div className="space-y-4">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-purple-700">
+                The Problem We Solve
+              </div>
+
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight tracking-tight">
+                Healthcare shouldn&apos;t feel like a second job.
+              </h2>
+
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Finding a provider, comparing prices, arranging appointments, coordinating home services and following up on reports can take more effort than it should.
+              </p>
+
+              <div className="pt-1 space-y-1.5">
+                <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                  That&apos;s where we come in.
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Health Express brings the coordination together, helping you navigate healthcare without having to manage every detail yourself.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4 pt-2">
+              <button
+                type="button"
+                onClick={() =>
+                  openWhatsApp('Hello Health Express, I would like help coordinating healthcare for my family.')
+                }
+                className="w-full sm:w-auto px-5 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+              >
+                <MessageSquare className="w-4 h-4 shrink-0" />
+                <span>Coordinate your Family Care</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+
+              {/* Visible Availability Disclaimer */}
+              <div className="p-3.5 rounded-2xl bg-white border border-purple-200/80 flex items-start justify-between gap-3 text-xs">
+                <div className="flex items-start gap-2 text-slate-700 font-medium leading-snug">
+                  <MapPin className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                  <span>Availability of select services depends on your location.</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsAvailabilityOpen(true)}
+                  className="text-purple-700 hover:text-purple-900 font-extrabold hover:underline cursor-pointer shrink-0"
+                >
+                  Learn more
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* 6 Clean Purple Line Icons */}
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-4 sm:gap-6">
-            {SERVICE_TILES.map((tile) => {
-              const Icon = tile.icon;
-              return (
+          {/* RIGHT COLUMN: Our Services (3 + 3 Uniform Image Grid) */}
+          <div className="lg:col-span-7 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs flex flex-col justify-between text-left space-y-6">
+            <div className="space-y-2">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-purple-700">
+                Our Services
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+                Healthcare needs are different. Your starting point should be simple.
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Explore the services you need, compare available options and let your Health Manager help coordinate the next steps.
+              </p>
+            </div>
+
+            {/* 6 Services: 3 on first row, 3 on second row, equal height with specific images */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 items-stretch">
+              {SERVICE_TILES.map((tile) => (
                 <Link
                   key={tile.title}
                   to={tile.href}
-                  className="flex flex-col items-center text-center group"
+                  className="group rounded-2xl border border-slate-200/90 hover:border-purple-400 bg-white hover:bg-purple-50/30 overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md h-full"
                 >
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-purple-50 group-hover:bg-purple-100 border border-purple-100 flex items-center justify-center transition-all group-hover:-translate-y-0.5 shadow-2xs">
-                    <Icon className="w-6 h-6 sm:w-7 sm:h-7 text-purple-700 stroke-[1.75]" />
+                  <div className="h-24 sm:h-28 w-full overflow-hidden bg-slate-100 shrink-0">
+                    <img
+                      src={tile.image}
+                      alt={tile.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
-                  <span className="text-xs sm:text-[13px] font-bold text-slate-800 group-hover:text-purple-800 mt-2.5 leading-tight">
-                    {tile.title}
-                  </span>
+                  <div className="p-3 flex flex-col justify-between flex-1 space-y-1">
+                    <div>
+                      <div className="text-xs sm:text-[13.5px] font-extrabold text-slate-900 group-hover:text-purple-800 leading-tight">
+                        {tile.title}
+                      </div>
+                      <div className="text-[11px] text-slate-500 leading-snug mt-0.5 line-clamp-1">
+                        {tile.subtitle}
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 group-hover:text-purple-900 pt-1">
+                      <span>Explore</span>
+                      <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                    </span>
+                  </div>
                 </Link>
-              );
-            })}
-          </div>
-
-          {/* Bottom Availability Strip */}
-          <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-slate-600 font-medium">
-              <MapPin className="w-4 h-4 text-purple-700 shrink-0" />
-              <span>Availability of select services depends on your location.</span>
+              ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setIsAvailabilityOpen(true)}
-              className="text-purple-700 hover:text-purple-900 font-extrabold hover:underline cursor-pointer"
-            >
-              Learn more
-            </button>
           </div>
         </div>
       </div>
