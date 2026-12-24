@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-webhook-secret",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
@@ -103,9 +103,59 @@ Deno.serve(async (req) => {
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+  const webhookSecret = Deno.env.get("PUSH_WEBHOOK_SECRET") || "";
   const supabase = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // Require either a valid server webhook secret OR an authenticated Admin JWT
+  const providedSecret = req.headers.get("x-webhook-secret") || "";
+  const hasValidWebhookSecret = Boolean(webhookSecret) && providedSecret === webhookSecret;
+
+  if (!hasValidWebhookSecret) {
+    const authHeader = req.headers.get("Authorization") || "";
+    const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!token) {
+      return new Response(JSON.stringify({ error: "Authentication required." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { data: userData, error: userErr } = await supabase.auth.getUser(token);
+    const caller = userData?.user;
+    if (userErr || !caller) {
+      return new Response(JSON.stringify({ error: "Invalid or expired session." }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    let isAdmin = caller.app_metadata?.role === "admin";
+    if (!isAdmin && anonKey) {
+      const userClient = createClient(supabaseUrl, anonKey, {
+        global: { headers: { Authorization: `Bearer ${token}` } },
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+      const { data: rpcAdmin } = await userClient.rpc("check_is_admin");
+      if (rpcAdmin === true) isAdmin = true;
+    }
+    if (!isAdmin) {
+      const { data: patientRow } = await supabase
+        .from("patients")
+        .select("is_admin")
+        .eq("user_id", caller.id)
+        .maybeSingle();
+      if (patientRow?.is_admin === true) isAdmin = true;
+    }
+    if (!isAdmin) {
+      return new Response(JSON.stringify({ error: "Admin privileges required." }), {
+        status: 403,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+  }
 
   let body: Record<string, unknown> = {};
   try {

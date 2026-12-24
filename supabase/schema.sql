@@ -84,8 +84,12 @@ create policy "Users can view own prescriptions" on public.prescriptions
 
 -- Structured Insert RLS Policies for Guest Submission Flow
 -- Patients insert policy for authenticated / service role fallback
-create policy "Allow insert for patient records" on public.patients
-  for insert with check (true);
+create policy "Users can insert own patient profile" on public.patients
+  for insert to authenticated
+  with check (
+    coalesce(public.check_is_admin(), false) = true
+    or (auth.uid() = user_id and coalesce(is_admin, false) = false)
+  );
 
 create policy "Allow insert for guest enquiry submissions" on public.enquiries
   for insert with check (patient_id is not null);

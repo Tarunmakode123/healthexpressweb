@@ -118,8 +118,7 @@ flowchart LR
 - `supabase/functions/validate-promo/` (1): index.ts
 - `supabase/functions/verify-razorpay-payment/` (1): index.ts
 
-### Database Migrations (`supabase/migrations/` — 63 SQL files, latest 10)
-- `20261211_replace_lab_tests_catalog.sql`
+### Database Migrations (`supabase/migrations/` — 64 SQL files, latest 10)
 - `20261211_replace_radiology_catalog.sql`
 - `20261216_ai_usage_budget_and_rate_limit.sql`
 - `20261216_restrict_anon_services_columns.sql`
@@ -128,5 +127,6 @@ flowchart LR
 - `20261219_phase2_onboarding_and_approvals.sql`
 - `20261222_replace_health_packages_catalog.sql`
 - `20261223_patient_profile_consent_and_fixes.sql`
+- `20261225_harden_patients_and_order_tracking.sql`
 - `20261225_restrict_order_items_insert_rls.sql`
 <!-- AUTO-GENERATED-INVENTORY:END -->
