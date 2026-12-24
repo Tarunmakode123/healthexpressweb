@@ -64,7 +64,7 @@ export default function NewServicesSection() {
   };
 
   return (
-    <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-b from-[#f8f5fc] via-[#faf7fd] to-[#f5effb] relative overflow-hidden border-y border-purple-100/70">
+    <section className="py-7 sm:py-9 bg-gradient-to-b from-[#f8f5fc] via-[#faf7fd] to-[#f5effb] relative overflow-hidden border-y border-purple-100/70">
      
       <style>{`
         @keyframes scroll-left {

@@ -41,7 +41,7 @@ const ADVANTAGES = [
 
 export default function HealthExpressAdvantage() {
   return (
-    <section aria-label="Why Choose Health Express" className="bg-white border-b border-slate-200/80 py-10 sm:py-14 font-sans">
+    <section aria-label="Why Choose Health Express" className="bg-white border-b border-slate-200/80 py-7 sm:py-9 font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         
         {/* Borderless Centered Healthians Heading */}

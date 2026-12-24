@@ -36,8 +36,8 @@ const STEPS = [
 
 export default function HealthCheckupJourney({ onOpenUploadModal }) {
   return (
-    <section aria-label="Health Checkup Journey" className="bg-[#fafafa] border-b border-slate-200/80 py-10 sm:py-14 font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+    <section aria-label="Health Checkup Journey" className="bg-[#fafafa] border-b border-slate-200/80 py-7 sm:py-9 font-sans">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         <div className="space-y-2 max-w-2xl mx-auto text-center">
           <div className="text-sm sm:text-base font-semibold text-slate-600">

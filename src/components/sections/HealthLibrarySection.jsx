@@ -42,8 +42,8 @@ export default function HealthLibrarySection() {
   };
 
   return (
-    <section className="py-12 md:py-16 bg-purple-50/20 border-t border-purple-100/40 font-sans" id="health-library">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <section className="py-7 sm:py-9 bg-purple-50/20 border-t border-purple-100/40 font-sans" id="health-library">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">

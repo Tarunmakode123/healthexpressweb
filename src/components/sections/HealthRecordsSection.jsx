@@ -6,7 +6,7 @@ export default function HealthRecordsSection() {
   return (
     // Main section with correct public folder path for recordimg.png
     <section 
-      className="py-12 sm:py-16 bg-white relative bg-cover bg-center bg-no-repeat font-sans"
+      className="py-8 sm:py-10 bg-white relative bg-cover bg-center bg-no-repeat font-sans"
       style={{ backgroundImage: "url('/images/services/recordimg.png')" }}
     >
       {/* Dark overlay to ensure background image balances with the text box */}
