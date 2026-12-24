@@ -8,17 +8,62 @@ import {
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import { searchServicesQuery } from '../../services/serviceSearchEngine';
 
-const HERO_SLIDES = [
+const HERO_PACKAGE_BANNERS = [
   {
-    src: '/images/hero-slide-offer-1500.jpg',
-    alt: 'Limited Time Offer — Get ₹1,500 Off on Full Body Health Checkups',
-    href: '/services'
+    name: 'Annual Preventive Health Assessment',
+    slug: 'annual-preventive-health-assessment',
+    params: 76,
+    sellingPrice: 4500,
+    mrp: 13000,
+    discount: '65% OFF',
+    tag: 'BEST VALUE',
+    gradient: 'from-[#f5eeff] via-white to-[#e9d8ff]',
+    accent: 'bg-purple-700',
   },
   {
-    src: '/images/hero-slide-home-nursing-v2.jpg',
-    alt: 'Home Nursing Care at Home — Book Now',
-    href: '/home-nursing-care'
-  }
+    name: 'Comprehensive Preventive Assessment',
+    slug: 'comprehensive-preventive-assessment',
+    params: 87,
+    sellingPrice: 12000,
+    mrp: 24000,
+    discount: '50% OFF',
+    tag: 'MOST COMPREHENSIVE',
+    gradient: 'from-[#eef8ff] via-white to-[#e0f2fe]',
+    accent: 'bg-purple-700',
+  },
+  {
+    name: 'Symptom-Led Fever Assessment',
+    slug: 'symptom-led-fever-assessment',
+    params: 37,
+    sellingPrice: 1400,
+    mrp: 2800,
+    discount: '50% OFF',
+    tag: 'FAST SCREENING',
+    gradient: 'from-[#ecfdf5] via-white to-[#d1fae5]',
+    accent: 'bg-emerald-700',
+  },
+  {
+    name: 'Routine Diabetic Checkup',
+    slug: 'routine-diabetic-checkup',
+    params: 70,
+    sellingPrice: 5000,
+    mrp: 9000,
+    discount: '44% OFF',
+    tag: 'DIABETES CARE',
+    gradient: 'from-[#fff7ed] via-white to-[#ffedd5]',
+    accent: 'bg-purple-700',
+  },
+  {
+    name: 'Weight Management & Metabolic Health',
+    slug: 'weight-management-metabolic-health',
+    params: 39,
+    sellingPrice: 5000,
+    mrp: 10500,
+    discount: '52% OFF',
+    tag: 'METABOLIC PANEL',
+    gradient: 'from-[#fdf2f8] via-white to-[#fce7f3]',
+    accent: 'bg-purple-700',
+  },
 ];
 
 export default function HeroSection({ onOpenUploadModal }) {
@@ -31,12 +76,12 @@ export default function HeroSection({ onOpenUploadModal }) {
   const [isSliderPaused, setIsSliderPaused] = useState(false);
   const searchContainerRef = useRef(null);
 
-  // Auto-advance right-hand hero slider every 3 seconds
+  // Auto-advance right-hand circular package carousel every 3.5 seconds
   useEffect(() => {
     if (isSliderPaused) return undefined;
     const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 3000);
+      setActiveSlide((prev) => (prev + 1) % HERO_PACKAGE_BANNERS.length);
+    }, 3500);
     return () => clearInterval(timer);
   }, [isSliderPaused]);
 
@@ -336,44 +381,111 @@ export default function HeroSection({ onOpenUploadModal }) {
               </button>
             </div>
 
-            {/* COMPACT SLIDER CARD WITH EDGE ARROWS */}
-            <div className="relative">
-              <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white shadow-lg shadow-purple-900/10">
-                <div
-                  className="flex transition-transform duration-500 ease-out"
-                  style={{ transform: `translateX(-${activeSlide * 100}%)` }}
-                >
-                  {HERO_SLIDES.map((slide) => (
-                    <Link
-                      key={slide.src}
-                      to={slide.href}
-                      className="w-full shrink-0 block h-[175px] sm:h-[205px] lg:h-[220px] bg-white"
+            {/* CIRCULAR REVOLVING 5-PACKAGE CAROUSEL */}
+            <div className="relative" style={{ perspective: '1100px' }}>
+              <div className="relative h-[185px] sm:h-[210px] lg:h-[220px] w-full overflow-visible">
+                {HERO_PACKAGE_BANNERS.map((pkg, idx) => {
+                  const total = HERO_PACKAGE_BANNERS.length;
+                  let offset = (idx - activeSlide + total) % total;
+                  if (offset > Math.floor(total / 2)) offset -= total;
+
+                  const isActive = offset === 0;
+                  const translateX = offset * 22;
+                  const scale = isActive ? 1 : Math.abs(offset) === 1 ? 0.86 : 0.72;
+                  const rotateY = offset * -14;
+                  const opacity = isActive ? 1 : Math.abs(offset) === 1 ? 0.35 : 0;
+                  const zIndex = isActive ? 30 : Math.abs(offset) === 1 ? 20 : 10;
+
+                  return (
+                    <div
+                      key={pkg.slug}
+                      onClick={() => {
+                        if (!isActive) setActiveSlide(idx);
+                      }}
+                      style={{
+                        transform: `translateX(${translateX}%) scale(${scale}) rotateY(${rotateY}deg)`,
+                        opacity,
+                        zIndex,
+                        pointerEvents: isActive || Math.abs(offset) === 1 ? 'auto' : 'none',
+                      }}
+                      className={`absolute inset-0 rounded-2xl border border-purple-200/80 bg-gradient-to-br ${pkg.gradient} shadow-xl shadow-purple-900/10 p-4 sm:p-5 flex items-center justify-between gap-3 transition-all duration-700 ease-in-out ${
+                        isActive ? 'cursor-default' : 'cursor-pointer'
+                      }`}
                     >
-                      <img
-                        src={slide.src}
-                        alt={slide.alt}
-                        className="w-full h-full object-cover"
-                      />
-                    </Link>
-                  ))}
-                </div>
+                      <div className="space-y-2 text-left min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black tracking-wide uppercase">
+                            {pkg.discount}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-[10px] font-bold">
+                            {pkg.params} Parameters
+                          </span>
+                          <span className="hidden sm:inline-block text-[9.5px] font-extrabold uppercase tracking-wider text-slate-500">
+                            {pkg.tag}
+                          </span>
+                        </div>
+
+                        <h2 className="text-base sm:text-lg font-black text-slate-900 leading-snug line-clamp-2">
+                          {pkg.name}
+                        </h2>
+
+                        <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
+                          <span className="text-xl sm:text-2xl font-black text-purple-800">
+                            ₹{pkg.sellingPrice.toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-xs sm:text-sm font-medium text-slate-400 line-through">
+                            ₹{pkg.mrp.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+
+                        <div className="pt-0.5">
+                          <Link
+                            to={`/services/${pkg.slug}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full ${pkg.accent} hover:opacity-95 text-white text-xs font-bold shadow-sm transition-all`}
+                          >
+                            <span>Book Package</span>
+                            <span>→</span>
+                          </Link>
+                        </div>
+                      </div>
+
+                      {/* Right Decorative Discount Orb */}
+                      <div className="hidden sm:flex shrink-0 w-24 h-24 rounded-full bg-white/90 border-2 border-purple-200 shadow-inner flex-col items-center justify-center text-center p-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
+                          Save
+                        </span>
+                        <span className="text-lg font-black text-slate-900 leading-none mt-0.5">
+                          {pkg.discount.replace(' OFF', '')}
+                        </span>
+                        <span className="text-[9.5px] font-semibold text-slate-500 mt-1">
+                          Home Visit
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
 
               <button
                 type="button"
-                aria-label="Previous slide"
+                aria-label="Previous package"
                 onClick={() =>
-                  setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                  setActiveSlide(
+                    (prev) => (prev - 1 + HERO_PACKAGE_BANNERS.length) % HERO_PACKAGE_BANNERS.length
+                  )
                 }
-                className="hidden sm:flex absolute -left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white hover:bg-purple-50 text-slate-700 shadow-lg border border-purple-100 items-center justify-center transition cursor-pointer z-10"
+                className="hidden sm:flex absolute -left-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white hover:bg-purple-50 text-slate-700 shadow-lg border border-purple-100 items-center justify-center transition cursor-pointer z-40"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
                 type="button"
-                aria-label="Next slide"
-                onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-                className="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white hover:bg-purple-50 text-slate-700 shadow-lg border border-purple-100 items-center justify-center transition cursor-pointer z-10"
+                aria-label="Next package"
+                onClick={() =>
+                  setActiveSlide((prev) => (prev + 1) % HERO_PACKAGE_BANNERS.length)
+                }
+                className="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white hover:bg-purple-50 text-slate-700 shadow-lg border border-purple-100 items-center justify-center transition cursor-pointer z-40"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -381,15 +493,15 @@ export default function HeroSection({ onOpenUploadModal }) {
 
             {/* PAGINATION DOTS */}
             <div className="flex items-center justify-center gap-2 pt-0.5">
-              {HERO_SLIDES.map((slide, idx) => (
+              {HERO_PACKAGE_BANNERS.map((pkg, idx) => (
                 <button
-                  key={slide.src}
+                  key={pkg.slug}
                   type="button"
-                  aria-label={`Go to slide ${idx + 1}`}
+                  aria-label={`Go to ${pkg.name}`}
                   onClick={() => setActiveSlide(idx)}
                   className={`h-2 rounded-full transition-all cursor-pointer ${
                     activeSlide === idx
-                      ? 'w-2.5 bg-purple-700'
+                      ? 'w-4 bg-purple-700'
                       : 'w-2 bg-purple-200 hover:bg-purple-400'
                   }`}
                 />
