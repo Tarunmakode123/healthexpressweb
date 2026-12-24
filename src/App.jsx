@@ -12,7 +12,6 @@ import CallbackModal from './components/common/CallbackModal';
 import CallbackBottomStrip from './components/layout/CallbackBottomStrip';
 import CareManagerCTA from './components/common/CareManagerCTA';
 import HealthExpressAssistant from './components/chat/HealthExpressAssistant';
-import HealthExpressIntro from './components/common/HealthExpressIntro';
 import { getSeoMetadata } from './seo/metadata';
 
 import HomePage from './pages/HomePage';
@@ -354,7 +353,6 @@ function MainLayout() {
     <>
       <RouteSeo />
       <ScrollToTop />
-      {!isStandaloneApp && <HealthExpressIntro />}
       <div className={`min-h-screen flex flex-col font-sans font-healthians selection:bg-purple-100 selection:text-purple-900 antialiased w-full max-w-full overflow-x-hidden ${isAdminRoute ? 'bg-slate-900 text-slate-100' : 'bg-white text-slate-900'}`}>
         <CapacitorBridge />
         
