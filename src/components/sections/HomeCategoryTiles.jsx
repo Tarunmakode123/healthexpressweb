@@ -124,7 +124,7 @@ export default function HomeCategoryTiles() {
           </div>
 
           {/* RIGHT COLUMN: Our Services (3 + 3 Uniform Image Grid) */}
-          <div className="lg:col-span-7 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs flex flex-col justify-between text-left space-y-6">
+          <div className="lg:col-span-7 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs flex flex-col justify-start text-left space-y-5">
             <div className="space-y-2">
               <div className="text-xs font-extrabold uppercase tracking-wider text-purple-700">
                 Our Services
