@@ -3,20 +3,20 @@ import React from 'react';
 const FEATURES = [
   {
     image: '/images/trust-strip/nabl_accredited.svg',
-    title: 'CAP & NABL',
+    title: 'NABL',
     subtitle: 'Accredited Labs',
     iconBg: 'bg-emerald-50 border-emerald-200'
   },
   {
     image: '/images/trust-strip/ontime_sample.svg',
-    title: 'On-Time Sample',
-    subtitle: 'Doorstep Collection',
+    title: '30 Min',
+    subtitle: 'Home Sample Collection',
     iconBg: 'bg-amber-50 border-amber-200'
   },
   {
     image: '/images/trust-strip/smart_reports.svg',
     title: 'Smart Reports',
-    subtitle: 'Fast in 6 Hours',
+    subtitle: 'Fast in 4 Hours',
     iconBg: 'bg-blue-50 border-blue-200'
   },
   {
