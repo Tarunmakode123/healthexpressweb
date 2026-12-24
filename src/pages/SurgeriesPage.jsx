@@ -134,14 +134,6 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
     return { ...group, cards };
   });
 
-  const allSurgeryKeywords = Array.from(
-    new Set([
-      ...SURGERY_SPECIALITIES.map((s) => s.name),
-      ...SURGERY_SPECIALITIES.flatMap((s) => s.procedures || []),
-      ...POPULAR_SURGERIES_CATEGORIES.flatMap((g) => g.items.map((it) => it.name)),
-    ])
-  );
-
   const handleWhatsAppConsultation = (serviceName = '') => {
     const message = serviceName
       ? `Hello Health Express!\n\nI am inquiring about surgical options for: ${serviceName}.\nPlease help me connect with specialists, compare hospitals, and get estimated treatment costs.`
@@ -515,18 +507,6 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
             ))}
           </div>
         </section>
-
-        {/* 8. SURGERY KEYWORDS DIRECTORY (ABOVE FOOTER) */}
-        {!isLoggedIn && (
-        <section className="pt-6 border-t border-slate-200/80 text-left space-y-2">
-          <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Procedures &amp; Surgical Specialities Covered
-          </h4>
-          <p className="text-[11px] text-slate-400 leading-relaxed font-normal">
-            {allSurgeryKeywords.join(' • ')}
-          </p>
-        </section>
-        )}
 
       </div>
 
