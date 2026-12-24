@@ -28,6 +28,23 @@ const categoryIconMap = {
   'Patient Guide': LibraryPatientGuideIcon,
 };
 
+const CATEGORY_CARD_THEMES = {
+  'Blood & Lab': 'from-purple-50 via-fuchsia-50/70 to-indigo-50 border-purple-100',
+  'Diagnostics': 'from-purple-50 via-violet-50 to-indigo-50 border-purple-100',
+  'Diabetes & Thyroid': 'from-teal-50 via-emerald-50/60 to-cyan-50 border-teal-100',
+  'Preventive & Nutrition': 'from-emerald-50 via-lime-50/60 to-teal-50 border-emerald-100',
+  'Preventive Health': 'from-emerald-50 via-teal-50/60 to-sky-50 border-emerald-100',
+  'Heart & Vascular': 'from-rose-50 via-pink-50/60 to-purple-50 border-rose-100',
+  'Imaging & Scans': 'from-sky-50 via-blue-50/70 to-indigo-50 border-sky-100',
+  "Women's & Fertility": 'from-pink-50 via-rose-50/60 to-purple-50 border-pink-100',
+  'Infectious & Fever': 'from-amber-50 via-orange-50/60 to-yellow-50 border-amber-100',
+  'Digestive & Liver': 'from-orange-50 via-amber-50/60 to-rose-50 border-orange-100',
+  'Kidney & Urinary': 'from-cyan-50 via-sky-50/70 to-teal-50 border-cyan-100',
+  'Genetics & Oncology': 'from-indigo-50 via-purple-50/70 to-slate-50 border-indigo-100',
+  'Wellness & Screening': 'from-teal-50 via-sky-50/60 to-purple-50 border-teal-100',
+  'Patient Guide': 'from-slate-50 via-purple-50/50 to-indigo-50 border-slate-200',
+};
+
 export default function HealthLibraryPage({ onOpenUploadModal }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -248,26 +265,40 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
               >
                 <div>
                   
-                  {/* Compact Image Container */}
-                  <div className="relative h-36 overflow-hidden bg-slate-100">
-                    <img
-                      src={article.image}
-                      alt={article.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  {/* Branded Editorial Topic Card Header (Zero Stock Photo Repetition) */}
+                  <Link
+                    to={`/health-library/${article.slug}`}
+                    className={`relative h-28 overflow-hidden bg-gradient-to-br ${
+                      CATEGORY_CARD_THEMES[article.category] || 'from-purple-50 via-slate-50 to-indigo-50 border-slate-200'
+                    } border-b p-3 flex flex-col justify-between group-hover:brightness-[0.98] transition-all`}
+                  >
+                    <ArticleTopicIcon
+                      slug={article.slug}
+                      category={article.category}
+                      className="absolute -right-3 -bottom-3 w-20 h-20 opacity-10 pointer-events-none group-hover:scale-110 transition-transform duration-500"
                     />
-                    
-                    <div className="absolute top-2 left-2 flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 bg-white/95 backdrop-blur-md text-[10px] font-semibold text-purple-900 shadow-2xs flex items-center gap-1">
-                        <ArticleTopicIcon slug={article.slug} category={article.category} className="w-3 h-3" />
-                        <span>{article.category}</span>
+
+                    <div className="flex items-center justify-between gap-2 relative z-10">
+                      <span className="px-2 py-0.5 bg-white/95 text-[10px] font-bold text-purple-900 shadow-2xs flex items-center gap-1 border border-purple-100">
+                        <ArticleTopicIcon slug={article.slug} category={article.category} className="w-3 h-3 shrink-0" />
+                        <span className="truncate max-w-[130px]">{article.category}</span>
+                      </span>
+
+                      <span className="px-1.5 py-0.5 bg-slate-900/80 text-[10px] font-medium text-white flex items-center gap-1 shrink-0">
+                        <Clock className="w-2.5 h-2.5 text-purple-300" />
+                        <span>{article.readTime}</span>
                       </span>
                     </div>
 
-                    <div className="absolute bottom-2 right-2 px-2 py-0.5 bg-slate-950/80 backdrop-blur-md text-[10px] font-medium text-white flex items-center gap-1">
-                      <Clock className="w-2.5 h-2.5 text-purple-300" />
-                      <span>{article.readTime}</span>
+                    <div className="relative z-10 flex items-center gap-2 pt-1">
+                      <div className="w-7 h-7 rounded-lg bg-white/90 border border-purple-200/70 flex items-center justify-center shadow-2xs shrink-0">
+                        <ArticleTopicIcon slug={article.slug} category={article.category} className="w-4 h-4" />
+                      </div>
+                      <span className="text-[11px] font-extrabold text-slate-800 line-clamp-1">
+                        {article.cluster || article.primaryKeyword || article.category}
+                      </span>
                     </div>
-                  </div>
+                  </Link>
 
                   {/* Compact Article Content */}
                   <div className="p-3.5 space-y-2">
