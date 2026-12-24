@@ -1,5 +1,6 @@
 import React from 'react';
 import HeroSection from '../components/sections/HeroSection';
+import RunningMarqueeStrip from '../components/sections/RunningMarqueeStrip';
 import HomeCategoryTiles from '../components/sections/HomeCategoryTiles';
 import HealthiansTrustStrip from '../components/sections/HealthiansTrustStrip';
 import NewServicesSection from '../components/sections/NewServicesSection';
@@ -15,6 +16,8 @@ export default function HomePage({ onOpenUploadModal, onOpenCalculatorModal }) {
   return (
     <div className="space-y-0 relative font-healthians">
       <HeroSection onOpenUploadModal={onOpenUploadModal} />
+
+      <RunningMarqueeStrip />
 
       <HealthiansTrustStrip />
 
