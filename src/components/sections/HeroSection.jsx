@@ -346,7 +346,11 @@ export default function HeroSection({ onOpenUploadModal }) {
                     <div
                       key={pkg.slug}
                       onClick={() => {
-                        if (!isActive) setActiveSlide(idx);
+                        if (isActive) {
+                          navigate(`/services/${pkg.slug}`);
+                        } else {
+                          setActiveSlide(idx);
+                        }
                       }}
                       style={{
                         transform: `translateX(${translateX}%) scale(${scale}) rotateY(${rotateY}deg)`,
@@ -354,8 +358,8 @@ export default function HeroSection({ onOpenUploadModal }) {
                         zIndex,
                         pointerEvents: isActive || Math.abs(offset) === 1 ? 'auto' : 'none',
                       }}
-                      className={`absolute inset-0 rounded-2xl border border-purple-200/80 bg-gradient-to-br ${pkg.gradient} shadow-xl shadow-purple-900/10 p-4 sm:p-5 flex items-center justify-between gap-3 transition-all duration-700 ease-in-out ${
-                        isActive ? 'cursor-default' : 'cursor-pointer'
+                      className={`absolute inset-0 rounded-2xl border border-purple-200/80 bg-gradient-to-br ${pkg.gradient} shadow-xl shadow-purple-900/10 p-4 sm:p-5 flex items-center justify-between gap-3 transition-all duration-700 ease-in-out cursor-pointer ${
+                        isActive ? 'hover:border-purple-400 hover:shadow-2xl' : 'hover:opacity-60'
                       }`}
                     >
                       <div className="space-y-2 text-left min-w-0 flex-1">
