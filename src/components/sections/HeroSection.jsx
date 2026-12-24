@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Search, UploadCloud, MessageCircle,
   FlaskConical, Scan, Home, Dna, ChevronLeft, ChevronRight, X,
-  Award, Zap, MessageSquare
+  MessageSquare
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import { searchServicesQuery } from '../../services/serviceSearchEngine';
@@ -318,36 +318,6 @@ export default function HeroSection({ onOpenUploadModal }) {
                 <MessageCircle className="w-4 h-4 text-purple-700" />
                 <span>WhatsApp Us</span>
               </button>
-            </div>
-
-            {/* 3-ITEM TRUST ROW WITH VERTICAL DIVIDERS */}
-            <div className="pt-2 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-0 max-w-xl">
-              <div className="flex items-center gap-2.5 sm:pr-4 sm:border-r sm:border-purple-200/90">
-                <Home className="w-5 h-5 text-purple-700 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-700 leading-tight">
-                  Home Collection
-                  <br />
-                  in 30 Minutes*
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5 sm:px-4 sm:border-r sm:border-purple-200/90">
-                <Award className="w-5 h-5 text-purple-700 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-700 leading-tight">
-                  NABL
-                  <br />
-                  Accredited Partners
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5 sm:pl-4">
-                <Zap className="w-5 h-5 text-purple-700 shrink-0" />
-                <span className="text-[11px] font-semibold text-slate-700 leading-tight">
-                  Quick
-                  <br />
-                  Report Turnaround
-                </span>
-              </div>
             </div>
           </div>
 
