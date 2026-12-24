@@ -321,36 +321,12 @@ export default function HeroSection({ onOpenUploadModal }) {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: OFFER STRIP + COMPACT AUTO-SLIDING CAROUSEL (3s) */}
+          {/* RIGHT COLUMN: COMPACT CIRCULAR AUTO-SLIDING CAROUSEL */}
           <div
             className="lg:col-span-6 relative space-y-2 max-w-[490px] w-full mx-auto lg:ml-auto"
             onMouseEnter={() => setIsSliderPaused(true)}
             onMouseLeave={() => setIsSliderPaused(false)}
           >
-            {/* OFFER STRIP ON TOP OF SLIDER */}
-            <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-1.5 px-3 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium">
-              <div className="flex items-center gap-1.5">
-                <span className="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
-                  OFFER
-                </span>
-                <span className="font-extrabold text-amber-300">Upto 70% off</span>
-                <span className="text-slate-300">on select services.</span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() =>
-                  openWhatsApp(
-                    'Hello Health Express, I would like to connect with my Care Manager today for the up to 70% discount offer.'
-                  )
-                }
-                className="text-amber-300 hover:text-white font-bold underline transition-colors cursor-pointer inline-flex items-center gap-1 active:scale-95"
-              >
-                <span>Connect with Care Manager</span>
-                <span>→</span>
-              </button>
-            </div>
-
             {/* CIRCULAR REVOLVING 5-PACKAGE CAROUSEL */}
             <div className="relative" style={{ perspective: '1100px' }}>
               <div className="relative h-[185px] sm:h-[210px] lg:h-[220px] w-full overflow-visible">

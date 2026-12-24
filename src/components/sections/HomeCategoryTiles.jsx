@@ -25,7 +25,7 @@ const SERVICE_TILES = [
   {
     title: 'Health Packages',
     subtitle: 'Full body preventive checkups',
-    image: 'https://images.unsplash.com/photo-1584362917165-526a968579e8?auto=format&fit=crop&w=600&q=80',
+    image: '/images/service-health-packages.jpg',
     href: '/services?category=health-packages'
   },
   {
