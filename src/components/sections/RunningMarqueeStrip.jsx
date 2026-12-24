@@ -24,7 +24,7 @@ export default function RunningMarqueeStrip() {
   return (
     <div
       aria-label="Health & Diagnostics Focus Areas"
-      className="w-full bg-slate-950 text-white py-2.5 overflow-hidden border-y border-slate-800 select-none font-sans"
+      className="w-full bg-slate-950 text-white py-1.5 overflow-hidden border-y border-slate-800 select-none font-sans"
     >
       <style>{`
         @keyframes he-marquee-scroll {

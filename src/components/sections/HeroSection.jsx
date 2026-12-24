@@ -75,10 +75,10 @@ export default function HeroSection({ onOpenUploadModal }) {
   };
 
   return (
-    <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#faf8ff] via-[#f5f0ff] to-[#ede4ff] pt-6 pb-14 sm:pt-8 sm:pb-16 lg:pt-10 lg:pb-16">
+    <section className="relative isolate overflow-hidden bg-gradient-to-br from-[#faf8ff] via-[#f5f0ff] to-[#ede4ff] pt-4 pb-6 sm:pt-5 sm:pb-7 lg:pt-5 lg:pb-8">
       {/* Organic Layered Lavender-to-White Wave Transition */}
       <svg
-        className="pointer-events-none absolute bottom-0 left-0 w-full h-16 sm:h-24 text-[#e9deff]/65 -z-10"
+        className="pointer-events-none absolute bottom-0 left-0 w-full h-8 sm:h-10 text-[#e9deff]/65 -z-10"
         viewBox="0 0 1440 120"
         preserveAspectRatio="none"
         aria-hidden="true"
@@ -89,7 +89,7 @@ export default function HeroSection({ onOpenUploadModal }) {
         />
       </svg>
       <svg
-        className="pointer-events-none absolute bottom-0 left-0 w-full h-12 sm:h-20 text-white -z-10"
+        className="pointer-events-none absolute bottom-0 left-0 w-full h-6 sm:h-8 text-white -z-10"
         viewBox="0 0 1440 120"
         preserveAspectRatio="none"
         aria-hidden="true"
@@ -101,25 +101,25 @@ export default function HeroSection({ onOpenUploadModal }) {
       </svg>
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
 
           {/* LEFT COLUMN: EYEBROW, HEADLINE, SEARCH, CTAS & TRUST STRIP */}
-          <div className="relative z-10 lg:col-span-6 space-y-4 sm:space-y-5 text-left">
+          <div className="relative z-10 lg:col-span-6 space-y-3 text-left">
 
             {/* EYEBROW WITH LINE */}
             <div className="flex items-center gap-3">
-              <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-purple-800">
+              <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] text-purple-800">
                 Healthcare at Your Doorstep
               </span>
               <span className="h-[1.5px] w-10 bg-purple-700/70 rounded-full" />
             </div>
 
             {/* EDITORIAL HEADLINE & SUBTITLE */}
-            <div className="space-y-2">
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] xl:text-[46px] font-black text-[#2e0b4f] tracking-tight leading-[1.08]">
+            <div className="space-y-1.5">
+              <h1 className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-black text-[#2e0b4f] tracking-tight leading-[1.1]">
                 Your Personal <span className="text-purple-700">Health Manager,</span> for You and Your Family
               </h1>
-              <p className="text-sm sm:text-base text-slate-600 font-medium">
+              <p className="text-xs sm:text-sm text-slate-600 font-medium">
                 Quality care at home. Trusted partners. Transparent pricing.
               </p>
             </div>
@@ -143,7 +143,7 @@ export default function HeroSection({ onOpenUploadModal }) {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setIsSearchFocused(true)}
                   placeholder="Search tests, services or health packages"
-                  className="w-full py-3.5 pl-3 pr-10 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-500 bg-transparent outline-none"
+                  className="w-full py-2.5 pl-3 pr-10 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-500 bg-transparent outline-none"
                 />
 
                 {searchQuery && (
@@ -306,14 +306,14 @@ export default function HeroSection({ onOpenUploadModal }) {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: OFFER STRIP + AUTO-SLIDING CAROUSEL (3s) */}
+          {/* RIGHT COLUMN: OFFER STRIP + COMPACT AUTO-SLIDING CAROUSEL (3s) */}
           <div
-            className="lg:col-span-6 relative space-y-3"
+            className="lg:col-span-6 relative space-y-2 max-w-[490px] w-full mx-auto lg:ml-auto"
             onMouseEnter={() => setIsSliderPaused(true)}
             onMouseLeave={() => setIsSliderPaused(false)}
           >
             {/* OFFER STRIP ON TOP OF SLIDER */}
-            <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-2 px-3.5 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-medium">
+            <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white py-1.5 px-3 rounded-xl shadow-xs border border-purple-800/40 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium">
               <div className="flex items-center gap-1.5">
                 <span className="bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider shrink-0">
                   OFFER
@@ -336,9 +336,9 @@ export default function HeroSection({ onOpenUploadModal }) {
               </button>
             </div>
 
-            {/* SLIDER CARD WITH EDGE ARROWS */}
+            {/* COMPACT SLIDER CARD WITH EDGE ARROWS */}
             <div className="relative">
-              <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-white shadow-xl shadow-purple-900/10">
+              <div className="relative overflow-hidden rounded-2xl border border-white/80 bg-white shadow-lg shadow-purple-900/10">
                 <div
                   className="flex transition-transform duration-500 ease-out"
                   style={{ transform: `translateX(-${activeSlide * 100}%)` }}
@@ -347,7 +347,7 @@ export default function HeroSection({ onOpenUploadModal }) {
                     <Link
                       key={slide.src}
                       to={slide.href}
-                      className="w-full shrink-0 block aspect-[16/9] bg-white"
+                      className="w-full shrink-0 block h-[175px] sm:h-[205px] lg:h-[220px] bg-white"
                     >
                       <img
                         src={slide.src}

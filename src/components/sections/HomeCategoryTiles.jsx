@@ -46,7 +46,7 @@ export default function HomeCategoryTiles() {
   const [isAvailabilityOpen, setIsAvailabilityOpen] = useState(false);
 
   return (
-    <section aria-label="Explore Our Services" className="bg-white pt-6 pb-10 sm:pt-8 sm:pb-12 font-sans">
+    <section aria-label="Explore Our Services" className="bg-white pt-4 pb-8 sm:pt-5 sm:pb-10 font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* LEFT COLUMN: The Problem We Solve + CTA + Visible Availability Disclaimer */}

@@ -29,9 +29,9 @@ const FEATURES = [
 
 export default function HealthiansTrustStrip() {
   return (
-    <section aria-label="Why Patients Trust Us" className="py-6 sm:py-8 font-sans bg-slate-50/60">
+    <section aria-label="Why Patients Trust Us" className="py-3 sm:py-4 font-sans bg-slate-50/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-sm transition-shadow py-4 px-4 sm:py-5 sm:px-6 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-6">
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-sm transition-shadow py-2.5 px-4 sm:py-3 sm:px-6 flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-6">
           <div className="shrink-0 lg:border-r lg:border-dashed lg:border-slate-300 lg:pr-6 text-center lg:text-left">
             <h3 className="text-sm sm:text-base font-bold text-slate-800 leading-tight">
               Why <span className="text-purple-700 font-extrabold">10,000+</span> Patients
