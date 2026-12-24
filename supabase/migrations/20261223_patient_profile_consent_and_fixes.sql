@@ -29,7 +29,7 @@ SET search_path = public
 AS $$
 DECLARE
   v_uid uuid := auth.uid();
-  v_is_admin boolean := public.is_admin_user();
+  v_is_admin boolean := coalesce(public.check_is_admin(), false);
   v_order public.orders%rowtype;
   v_payment public.payments%rowtype;
   v_job_status text;
