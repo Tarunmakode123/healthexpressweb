@@ -137,15 +137,15 @@ export default function HomeCategoryTiles() {
               </p>
             </div>
 
-            {/* 6 Services: 3 on first row, 3 on second row, equal height with specific images */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 items-stretch">
+            {/* 6 Services: 3 on first row, 3 on second row, stretched to fill column height */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 sm:grid-rows-2 gap-3.5 sm:gap-4 items-stretch flex-1">
               {SERVICE_TILES.map((tile) => (
                 <Link
                   key={tile.title}
                   to={tile.href}
                   className="group rounded-2xl border border-slate-200/90 hover:border-purple-400 bg-white hover:bg-purple-50/30 overflow-hidden flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-md h-full"
                 >
-                  <div className="h-24 sm:h-28 w-full overflow-hidden bg-slate-100 shrink-0">
+                  <div className="h-28 sm:h-32 lg:h-auto lg:flex-1 lg:min-h-[125px] w-full overflow-hidden bg-slate-100">
                     <img
                       src={tile.image}
                       alt={tile.title}
@@ -153,7 +153,7 @@ export default function HomeCategoryTiles() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
-                  <div className="p-3 flex flex-col justify-between flex-1 space-y-1">
+                  <div className="p-3 flex flex-col justify-between shrink-0 space-y-1">
                     <div>
                       <div className="text-xs sm:text-[13.5px] font-extrabold text-slate-900 group-hover:text-purple-800 leading-tight">
                         {tile.title}
