@@ -62,10 +62,18 @@ export default function DoctorDetailPage({ onOpenUploadModal }) {
             {/* 1. Doctor Header Card */}
             <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-7 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-                <div className={`w-24 h-24 rounded-2xl bg-gradient-to-br ${doctor.gradient} border border-slate-200/70 flex items-center justify-center shrink-0`}>
-                  <div className={`w-16 h-16 rounded-full ${doctor.avatarBg} text-white font-bold text-xl flex items-center justify-center shadow-md ring-2 ring-white`}>
-                    {doctor.initials}
-                  </div>
+                <div className={`w-24 h-24 rounded-2xl bg-gradient-to-br ${doctor.gradient} border border-slate-200/70 flex items-center justify-center shrink-0 overflow-hidden`}>
+                  {doctor.image ? (
+                    <img
+                      src={doctor.image}
+                      alt={doctor.name}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className={`w-16 h-16 rounded-full ${doctor.avatarBg} text-white font-bold text-xl flex items-center justify-center shadow-md ring-2 ring-white`}>
+                      {doctor.initials}
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2 flex-1">

@@ -278,9 +278,19 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
                     className="absolute -bottom-4 -right-4 w-28 h-28 opacity-15 pointer-events-none"
                   />
                   <div className="relative z-10 flex flex-col items-center gap-2 pt-3">
-                    <div className={`w-20 h-20 rounded-full ${doc.avatarBg} text-white font-semibold text-2xl flex items-center justify-center shadow-lg ring-4 ring-white group-hover:scale-105 transition-transform duration-300`}>
-                      {doc.initials}
-                    </div>
+                    {doc.image ? (
+                      <div className="w-24 h-24 rounded-full overflow-hidden shadow-lg ring-4 ring-white bg-white group-hover:scale-105 transition-transform duration-300">
+                        <img
+                          src={doc.image}
+                          alt={doc.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      </div>
+                    ) : (
+                      <div className={`w-20 h-20 rounded-full ${doc.avatarBg} text-white font-semibold text-2xl flex items-center justify-center shadow-lg ring-4 ring-white group-hover:scale-105 transition-transform duration-300`}>
+                        {doc.initials}
+                      </div>
+                    )}
                   </div>
                   {doc.verified && (
                     <div className="absolute top-3 left-3 bg-emerald-50/95 backdrop-blur-sm px-2 py-0.5 text-[10px] font-medium text-emerald-800 border border-emerald-200 flex items-center gap-1 rounded-full">

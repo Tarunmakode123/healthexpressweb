@@ -6,6 +6,7 @@
 export const DOCTORS = [
   {
     slug: 'dr-ananya-sharma',
+    image: '/images/doctors/dr-ananya-sharma.jpg',
     name: 'Dr. Ananya Sharma',
     initials: 'AS',
     gradient: 'from-purple-100 via-violet-50 to-indigo-100',
@@ -51,6 +52,7 @@ export const DOCTORS = [
   },
   {
     slug: 'dr-priya-deshmukh',
+    image: '/images/doctors/dr-priya-deshmukh.jpg',
     name: 'Dr. Priya Deshmukh',
     initials: 'PD',
     gradient: 'from-rose-100 via-pink-50 to-purple-100',
@@ -96,6 +98,7 @@ export const DOCTORS = [
   },
   {
     slug: 'dr-neha-verma',
+    image: '/images/doctors/dr-neha-verma.jpg',
     name: 'Dr. Neha Verma',
     initials: 'NV',
     gradient: 'from-amber-100 via-orange-50 to-yellow-100',
@@ -141,6 +144,7 @@ export const DOCTORS = [
   },
   {
     slug: 'dr-pooja-iyer',
+    image: '/images/doctors/dr-pooja-iyer.jpg',
     name: 'Dr. Pooja Iyer',
     initials: 'PI',
     gradient: 'from-teal-100 via-emerald-50 to-cyan-100',
@@ -182,6 +186,7 @@ export const DOCTORS = [
   },
   {
     slug: 'dr-ritu-saxena',
+    image: '/images/doctors/dr-ritu-saxena.jpg',
     name: 'Dr. Ritu Saxena',
     initials: 'RS',
     gradient: 'from-red-100 via-rose-50 to-orange-100',
@@ -223,6 +228,7 @@ export const DOCTORS = [
   },
   {
     slug: 'dr-sneha-pillai',
+    image: '/images/doctors/dr-sneha-pillai.jpg',
     name: 'Dr. Sneha Pillai',
     initials: 'SP',
     gradient: 'from-indigo-100 via-blue-50 to-sky-100',
@@ -264,6 +270,7 @@ export const DOCTORS = [
   },
   {
     slug: 'dr-kavita-menon',
+    image: '/images/doctors/dr-kavita-menon.jpg',
     name: 'Dr. Kavita Menon',
     initials: 'KM',
     gradient: 'from-violet-100 via-purple-50 to-fuchsia-100',
@@ -305,6 +312,7 @@ export const DOCTORS = [
   },
   {
     slug: 'dr-meenakshi-roy',
+    image: '/images/doctors/dr-meenakshi-roy.jpg',
     name: 'Dr. Meenakshi Roy',
     initials: 'MR',
     gradient: 'from-cyan-100 via-sky-50 to-teal-100',
