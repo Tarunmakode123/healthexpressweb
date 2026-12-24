@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MapPin, MessageSquare, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, MapPin, MessageSquare, X } from 'lucide-react';
 import { openWhatsApp } from '../../utils/whatsapp';
 
 const SERVICE_TILES = [
@@ -72,6 +72,25 @@ export default function HomeCategoryTiles() {
                   Health Express brings the coordination together, helping you navigate healthcare without having to manage every detail yourself.
                 </p>
               </div>
+
+              <ul className="pt-2 space-y-2.5 text-xs sm:text-[13px] text-slate-700">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                  <span><strong className="text-slate-900">Dedicated Health Manager</strong> — one point of contact from booking to follow-up</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                  <span><strong className="text-slate-900">Whole-Family Profiles</strong> — manage parents, spouse &amp; children in one account</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                  <span><strong className="text-slate-900">Transparent Comparison</strong> — compare diagnostic options &amp; pricing upfront</span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                  <span><strong className="text-slate-900">Prescription-to-Booking Help</strong> — upload any Rx and we arrange the rest</span>
+                </li>
+              </ul>
             </div>
 
             <div className="space-y-4 pt-2">
