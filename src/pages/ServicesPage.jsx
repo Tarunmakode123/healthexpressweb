@@ -4,7 +4,7 @@ import {
   FlaskConical, Scan, Dna, Home, ShieldCheck, 
   Search, ChevronRight, MessageSquare, Upload, SlidersHorizontal, 
   X, ChevronDown, ChevronUp, ShoppingBag, RefreshCw, Filter, MapPin, Stethoscope, ArrowRight,
-  Heart, Droplets, Activity, Sparkles, Brain, Crosshair, Clock, Zap, CheckCircle2
+  Heart, Droplets, Activity, Sparkles, Brain, Crosshair, Clock, Zap, CheckCircle2, CheckSquare
 } from 'lucide-react';
 import { fetchServices } from '../services/catalogService';
 import { checkPincodeServiceability } from '../services/serviceabilityService';
@@ -17,7 +17,8 @@ import {
   getServiceAvailabilityState,
   getHighValueAttributeBadges,
   getConciseCardDescription,
-  getCategoryPrimaryCta
+  getCategoryPrimaryCta,
+  getHealthPackageKeyParameters
 } from '../utils/productCardHelpers';
 import WaitlistModal from '../components/common/WaitlistModal';
 import AuthModal from '../components/common/AuthModal';
@@ -1010,13 +1011,20 @@ export default function ServicesPage({ onOpenUploadModal }) {
                 ))}
               </div>
             ) : services.length > 0 ? (
-              /* SLEEK COMPACT AMAZON-STYLE MARKETPLACE CARDS (5 PER ROW ON DESKTOP) */
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 items-stretch">
+              /* SLEEK MARKETPLACE CARDS (3 PER ROW FOR HEALTH PACKAGES 2-COL CHECKLIST, 5 PER ROW OTHERWISE) */
+              <div className={
+                selectedCategory === 'health-packages'
+                  ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch'
+                  : 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 items-stretch'
+              }>
                 {services.map((service) => {
                   const IconComp = categoryIconMap[service.category_id] || FlaskConical;
                   const isHomeNursing = service.service_type === 'home_nursing' || service.category_id === 'home-nursing' || service.subcategory === 'Home Nursing' || service.category_name === 'Home Nursing';
                   const isHealthPackage = service.category_id === 'health-packages' || String(service.category_name || '').toLowerCase().includes('package');
                   const showCategoryPill = selectedCategory === 'all';
+                  const displayServiceName = String(service.name || '').replace(/^HEX\s+/i, '');
+                  const packageTotalParams = service.parameters_count || service.tests_included || (Array.isArray(service.parameters) ? service.parameters.length : 0);
+                  const packageKeyParams = isHealthPackage ? getHealthPackageKeyParameters(service, 8) : [];
 
                   const displayCategoryName = (service.category_name || 'Healthcare')
                     .replace('Imaging & Radiology', 'Radiology')
@@ -1057,28 +1065,59 @@ export default function ServicesPage({ onOpenUploadModal }) {
                           to={`/services/${service.slug}`}
                           onClick={(e) => e.stopPropagation()}
                           className="text-[13.5px] font-bold text-slate-900 group-hover:text-purple-800 transition-colors line-clamp-2 leading-snug min-h-[2.375rem] block"
-                          title={service.name}
+                          title={displayServiceName}
                         >
-                          {service.name}
+                          {displayServiceName}
                         </Link>
+
+                        {/* Parameter count subtitle for Health Packages */}
+                        {isHealthPackage && packageTotalParams > 0 && (
+                          <div className="text-[10.5px] font-bold uppercase tracking-wider text-teal-600">
+                            {packageTotalParams} Parameters
+                          </div>
+                        )}
 
                         {/* 3. Concise description (fixed 2-line slot) + aligned "see more" */}
                         <div className="space-y-0.5">
                           <p className="text-[11.5px] font-normal text-slate-500 leading-snug line-clamp-2 min-h-[2rem]">
                             {conciseDescription}
                           </p>
-                          <span className="inline-block text-[11px] font-semibold text-purple-800 group-hover:underline">
-                            see more
-                          </span>
+                          {!isHealthPackage && (
+                            <span className="inline-block text-[11px] font-semibold text-purple-800 group-hover:underline">
+                              see more
+                            </span>
+                          )}
                         </div>
 
-                        {/* Healthians-style parameter highlight for Health Packages only */}
-                        {isHealthPackage && (service.parameters_count || service.tests_included) && (
+                        {/* 8 Key Parameters 2-Column Checklist (4 + 4) for Health Packages */}
+                        {isHealthPackage && packageKeyParams.length > 0 ? (
+                          <div className="pt-2 border-t border-slate-100 space-y-2.5">
+                            <div className="grid grid-cols-2 gap-x-3 gap-y-1.5">
+                              {packageKeyParams.map((paramName, pIdx) => (
+                                <div key={pIdx} className="flex items-start gap-1.5 text-[11px] text-slate-700 leading-snug">
+                                  <CheckSquare className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
+                                  <span className="line-clamp-2">{paramName}</span>
+                                </div>
+                              ))}
+                            </div>
+                            {packageTotalParams > packageKeyParams.length && (
+                              <div className="pt-1 flex justify-center">
+                                <Link
+                                  to={`/services/${service.slug}`}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="px-3.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50/60 hover:bg-teal-100/70 text-[11px] font-semibold text-teal-800 transition-colors"
+                                >
+                                  View All {packageTotalParams} Parameters
+                                </Link>
+                              </div>
+                            )}
+                          </div>
+                        ) : isHealthPackage && packageTotalParams > 0 ? (
                           <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 border border-teal-100 text-[10.5px] font-medium text-teal-900">
                             <ShieldCheck className="w-3 h-3 text-teal-600 shrink-0" />
-                            <span>Includes {service.parameters_count || service.tests_included} Parameters</span>
+                            <span>Includes {packageTotalParams} Parameters</span>
                           </div>
-                        )}
+                        ) : null}
 
                         {/* 4. Conditional high-value attribute badges */}
                         {attributeBadges.length > 0 && (

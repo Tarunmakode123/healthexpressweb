@@ -159,3 +159,38 @@ export function getCategoryPrimaryCta(category = '', availabilityStatus = 'booka
   if (cat.includes('lab') || cat.includes('pathology') || cat.includes('genomic')) return 'Book Test';
   return 'Book Now';
 }
+
+/**
+ * Extracts up to `limit` concise, deduplicated key parameter names for Health Package cards.
+ */
+export function getHealthPackageKeyParameters(service, limit = 8) {
+  const rawList = Array.isArray(service?.parameters)
+    ? service.parameters
+    : Array.isArray(service?.included_tests)
+      ? service.included_tests
+      : [];
+
+  const seen = new Set();
+  const result = [];
+
+  for (const item of rawList) {
+    let label = typeof item === 'string' ? item : item?.name || item?.parameter || '';
+    label = String(label).replace(/^HEX\s+/i, '').trim();
+    if (!label) continue;
+
+    // If formatted as "Panel Name — Parameter Name", use the concise parameter name
+    if (label.includes(' — ')) {
+      label = label.split(' — ').slice(1).join(' — ').trim();
+    } else if (label.includes(' - ') && label.length > 36) {
+      label = label.split(' - ').slice(1).join(' - ').trim();
+    }
+
+    const key = label.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(label);
+    if (result.length >= limit) break;
+  }
+
+  return result;
+}
