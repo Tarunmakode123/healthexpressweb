@@ -4,11 +4,11 @@ import {
   Phone, ArrowRight, CheckCircle2, ShieldCheck,
   Sparkles, AlertCircle, RefreshCw, ChevronLeft, Gift,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
-import { POPULAR_COUNTRY_CODES, validateAndNormalizeInternationalPhone } from '../utils/phone';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
+import { POPULAR_COUNTRY_CODES, validateAndNormalizeInternationalPhone } from '../../utils/phone';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -88,7 +88,7 @@ export default function AuthPage() {
     try {
       // 1. Record OTP_REQUESTED analytics event
       try {
-        const { logAnalyticsEvent } = await import('../utils/analytics.js');
+        const { logAnalyticsEvent } = await import('../../utils/analytics.js');
         await logAnalyticsEvent('OTP_REQUESTED', { metadata: { auth_method: 'phone_otp', phone: phoneCheck.phone_e164 } });
       } catch (e) {
         // Non-blocking
@@ -183,7 +183,7 @@ export default function AuthPage() {
       if (authErr || !authData?.session) {
         console.warn('Supabase verifyOtp error:', authErr?.message);
         try {
-          const { logAnalyticsEvent } = await import('../utils/analytics.js');
+          const { logAnalyticsEvent } = await import('../../utils/analytics.js');
           await logAnalyticsEvent('LOGIN_FAILED', { metadata: { phone: phone_e164, reason: authErr?.message || 'Invalid OTP' } });
         } catch (e) {}
         
@@ -194,7 +194,7 @@ export default function AuthPage() {
 
       // Log canonical login success event
       try {
-        const { logAnalyticsEvent } = await import('../utils/analytics.js');
+        const { logAnalyticsEvent } = await import('../../utils/analytics.js');
         await logAnalyticsEvent('LOGIN_SUCCESS', { userId: authData.session.user.id, metadata: { auth_method: 'phone_otp', phone: phone_e164 }, deduplicate: true });
       } catch (e) {}
 
@@ -218,7 +218,7 @@ export default function AuthPage() {
     const phoneCheck = validateAndNormalizeInternationalPhone(phone, countryCode);
     if (phoneCheck.isValid) {
       try {
-        const { logAnalyticsEvent } = await import('../utils/analytics.js');
+        const { logAnalyticsEvent } = await import('../../utils/analytics.js');
         await logAnalyticsEvent('OTP_REQUESTED', { metadata: { auth_method: 'phone_otp', resend: true, phone: phoneCheck.phone_e164 } });
       } catch (e) {}
 

@@ -4,12 +4,12 @@ import {
   UserCheck, CheckCircle2, AlertCircle, Upload, ShieldCheck,
   Clock, XCircle, ArrowRight, Bike, MapPin, FileText
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import {
   uploadPartnerDocument,
   submitDriverApplication,
   fetchMyDriverApplications
-} from '../services/onboardingService';
+} from '../../services/onboardingService';
 
 const QUALIFICATIONS = ['DMLT', 'B.Sc MLT', 'GNM', 'B.Sc Nursing', 'ANM / Paramedical', 'Other'];
 const VEHICLES = [

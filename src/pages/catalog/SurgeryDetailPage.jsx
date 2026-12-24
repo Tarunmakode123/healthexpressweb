@@ -4,10 +4,10 @@ import {
   Stethoscope, Upload, MessageSquare, ArrowRight, ShieldCheck, ChevronRight, 
   CheckCircle2, Building2, UserCheck, Clock, FileText, AlertCircle, Phone
 } from 'lucide-react';
-import { getSurgeryBySlug } from '../data/surgeries';
-import { openWhatsApp } from '../utils/whatsapp';
-import DiscountHeroBanner from '../components/common/DiscountHeroBanner';
-import { SurgeryCategoryIcon } from '../components/common/SurgeryIcons';
+import { getSurgeryBySlug } from '../../data/surgeries';
+import { openWhatsApp } from '../../utils/whatsapp';
+import DiscountHeroBanner from '../../components/common/DiscountHeroBanner';
+import { SurgeryCategoryIcon } from '../../components/common/SurgeryIcons';
 
 export default function SurgeryDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();

@@ -1,6 +1,6 @@
 import React from 'react';
-import HealthCheckupJourney from '../components/sections/HealthCheckupJourney';
-import HealthExpressAdvantage from '../components/sections/HealthExpressAdvantage';
+import HealthCheckupJourney from '../../components/sections/HealthCheckupJourney';
+import HealthExpressAdvantage from '../../components/sections/HealthExpressAdvantage';
 
 export default function HowItWorksPage({ onOpenUploadModal }) {
   return (

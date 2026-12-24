@@ -3,17 +3,17 @@ import {
   Building2, ShieldCheck, TrendingUp, Handshake, Send, Mail, CheckCircle2, 
   MessageSquare, Sparkles, Zap, ArrowRight, Activity, Clock
 } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { useAuth } from '../context/AuthContext';
-import { submitVendorApplication } from '../services/onboardingService';
-import CitySearchSelect from '../components/common/CitySearchSelect';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { useAuth } from '../../context/AuthContext';
+import { submitVendorApplication } from '../../services/onboardingService';
+import CitySearchSelect from '../../components/common/CitySearchSelect';
 import {
   ProviderLabIcon, ProviderImagingIcon, ProviderNursingIcon, ProviderPharmacyIcon,
   ProviderPreventiveIcon, ProviderGenomicsIcon, ProviderClinicIcon,
   ZeroCacIcon, CareManagerPartnerIcon, PartnerTrustBadgeIcon,
   DispatchClockIcon, ColdChainTempIcon, ZeroFeeIcon, Desk247Icon
-} from '../components/common/ProviderIcons';
+} from '../../components/common/ProviderIcons';
 
 export default function ProvidersPage() {
   const { session } = useAuth();

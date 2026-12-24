@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck, ArrowLeft, Calendar, FileText, Lock, Cookie, MessageSquare, RefreshCw, Scale, Trash2 } from 'lucide-react';
-import { LEGAL_POLICIES } from '../data/legalPolicies';
+import { LEGAL_POLICIES } from '../../data/legalPolicies';
 
 export default function LegalPage() {
   const { type = 'cookies' } = useParams();

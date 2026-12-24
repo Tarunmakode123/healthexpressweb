@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Stethoscope, Video, MessageSquare, Clock, ShieldCheck, Sparkles, ArrowRight, Phone, Award, Star, Search, Upload } from 'lucide-react';
-import { openWhatsApp } from '../utils/whatsapp';
-import { DOCTORS } from '../data/doctors';
+import { openWhatsApp } from '../../utils/whatsapp';
+import { DOCTORS } from '../../data/doctors';
 import {
   HdVideoConsultIcon,
   LabIntegrationIcon,
@@ -12,7 +12,7 @@ import {
   CardiologySpecialtyIcon,
   DermatologySpecialtyIcon,
   DoctorSpecialtyIcon
-} from '../components/common/TelemedicineIcons';
+} from '../../components/common/TelemedicineIcons';
 
 export default function TelemedicinePage({ onOpenUploadModal }) {
   const [formData, setFormData] = useState({ name: '', phone: '', specialty: 'General Physician', details: '' });

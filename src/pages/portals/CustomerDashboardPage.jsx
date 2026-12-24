@@ -5,15 +5,15 @@ import {
   Calendar, ArrowRight, Download, Eye, ExternalLink, RefreshCw, AlertCircle, 
   CheckCircle2, Clock, Package, Sparkles, LogOut, MessageSquare, Coins, Gift, History
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../../context/AuthContext';
 import { 
   fetchCustomerHealthRecords, 
   fetchCustomerOrders, 
   fetchCustomerOverviewStats 
-} from '../services/customerAccountService';
-import { fetchWalletData, DEFAULT_WALLET_SETTINGS } from '../services/walletService';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
-import { subscribeUserDashboard, unsubscribeChannel } from '../services/realtimeService';
+} from '../../services/customerAccountService';
+import { fetchWalletData, DEFAULT_WALLET_SETTINGS } from '../../services/walletService';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
+import { subscribeUserDashboard, unsubscribeChannel } from '../../services/realtimeService';
 
 export default function CustomerDashboardPage() {
   const navigate = useNavigate();

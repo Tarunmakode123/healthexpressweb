@@ -22,9 +22,9 @@ import {
   Stethoscope,
   Activity
 } from 'lucide-react';
-import { ALL_SERVICES } from '../data/services';
-import { fetchServices } from '../services/catalogService';
-import { useCart } from '../context/CartContext';
+import { ALL_SERVICES } from '../../data/services';
+import { fetchServices } from '../../services/catalogService';
+import { useCart } from '../../context/CartContext';
 
 const GENOMICS_FAQS = [
   {

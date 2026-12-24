@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { HEALTH_ARTICLES } from '../data/articles';
+import { HEALTH_ARTICLES } from '../../data/articles';
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,9 +17,9 @@ import {
   Upload,
   Zap,
 } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
-import { ArticleTopicIcon, DoctorApprovedSealIcon } from '../components/common/LibraryIcons';
-import { prepareArticleHtml, resolveBacklinkUrl } from '../utils/articleContentHelpers';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
+import { ArticleTopicIcon, DoctorApprovedSealIcon } from '../../components/common/LibraryIcons';
+import { prepareArticleHtml, resolveBacklinkUrl } from '../../utils/articleContentHelpers';
 
 export default function ArticleDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();

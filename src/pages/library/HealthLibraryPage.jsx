@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { HEALTH_ARTICLES, ARTICLE_CATEGORIES } from '../data/articles';
+import { HEALTH_ARTICLES, ARTICLE_CATEGORIES } from '../../data/articles';
 import { 
   Search, Clock, ArrowRight, BookOpen, ShieldCheck, 
   CheckCircle2, ChevronDown, ChevronUp, MessageSquare, Upload, Zap, Activity, X
 } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import {
   LibraryAllIcon,
   LibraryDiagnosticsIcon,
@@ -16,9 +16,9 @@ import {
   DoctorApprovedSealIcon,
   FeaturedGuideStarIcon,
   MedicalReportConsultIcon
-} from '../components/common/LibraryIcons';
+} from '../../components/common/LibraryIcons';
 
-import DiscountHeroBanner from '../components/common/DiscountHeroBanner';
+import DiscountHeroBanner from '../../components/common/DiscountHeroBanner';
 
 const categoryIconMap = {
   'All': LibraryAllIcon,

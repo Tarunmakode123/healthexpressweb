@@ -4,10 +4,10 @@ import {
   ChevronRight, ChevronDown, ShieldCheck, Star, Award, Clock, Globe,
   Video, Phone, MessageSquare, Upload, ArrowRight, CheckCircle2, Stethoscope, ArrowLeft
 } from 'lucide-react';
-import { findDoctorBySlug } from '../data/doctors';
-import { DoctorSpecialtyIcon } from '../components/common/TelemedicineIcons';
-import { openWhatsApp } from '../utils/whatsapp';
-import { HEALTH_MANAGER_PHONE } from '../config/constants';
+import { findDoctorBySlug } from '../../data/doctors';
+import { DoctorSpecialtyIcon } from '../../components/common/TelemedicineIcons';
+import { openWhatsApp } from '../../utils/whatsapp';
+import { HEALTH_MANAGER_PHONE } from '../../config/constants';
 
 export default function DoctorDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();

@@ -8,43 +8,43 @@ import {
   Zap, ArrowUpRight, Check, AlertCircle, Folder, UploadCloud, Download, Share2, Search,
   FileCheck, X, HardDrive, Headphones, PhoneCall, Stethoscope, Shield, Bookmark, Gift, Trash2, MapPin, Bell
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { useCart } from '../context/CartContext';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
-import { getMemberOverview, buildUnifiedTimelineStream, formatTimelineDateGroup, formatTimelineTimeIST } from '../services/memberDashboardService';
-import { classifyMemberActivity } from '../services/memberActivityClassifier';
-import { validatePrescriptionFile } from '../services/prescriptionService';
-import { fetchWalletSettings, DEFAULT_WALLET_SETTINGS } from '../services/walletService';
-import { subscribeUserDashboard, unsubscribeChannel } from '../services/realtimeService';
-import NotificationCenter from '../components/notifications/NotificationCenter';
-import CancelRefundModal from '../components/orders/CancelRefundModal';
-import RescheduleSlotModal from '../components/orders/RescheduleSlotModal';
-import SavedProfilesManager from '../components/dashboard/SavedProfilesManager';
-import PersonalInfoPanel from '../components/dashboard/PersonalInfoPanel';
-import HealthProfilePanel from '../components/dashboard/HealthProfilePanel';
+import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
+import { getMemberOverview, buildUnifiedTimelineStream, formatTimelineDateGroup, formatTimelineTimeIST } from '../../services/memberDashboardService';
+import { classifyMemberActivity } from '../../services/memberActivityClassifier';
+import { validatePrescriptionFile } from '../../services/prescriptionService';
+import { fetchWalletSettings, DEFAULT_WALLET_SETTINGS } from '../../services/walletService';
+import { subscribeUserDashboard, unsubscribeChannel } from '../../services/realtimeService';
+import NotificationCenter from '../../components/notifications/NotificationCenter';
+import CancelRefundModal from '../../components/orders/CancelRefundModal';
+import RescheduleSlotModal from '../../components/orders/RescheduleSlotModal';
+import SavedProfilesManager from '../../components/dashboard/SavedProfilesManager';
+import PersonalInfoPanel from '../../components/dashboard/PersonalInfoPanel';
+import HealthProfilePanel from '../../components/dashboard/HealthProfilePanel';
 import {
   PreferencesPanel,
   PrivacyAndConsentPanel,
   HealthCoinsReferralPanel,
   PaymentMethodsPanel,
-} from '../components/dashboard/PreferencesAndConsentPanel';
-import { fetchPatientProfileBundle } from '../services/patientProfileService';
-import { fetchFamilyMembers } from '../services/savedProfilesService';
-import { fetchUserRefundRequests } from '../services/refundService';
-import { getOrderRefundEligibility, formatRefundStatusBadge } from '../utils/refundHelpers';
-import { getOrderRescheduleEligibility } from '../utils/rescheduleHelpers';
-import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
-import { fetchUserPrescriptionQuotes, markPrescriptionQuoteStatus } from '../services/prescriptionQuoteService';
+} from '../../components/dashboard/PreferencesAndConsentPanel';
+import { fetchPatientProfileBundle } from '../../services/patientProfileService';
+import { fetchFamilyMembers } from '../../services/savedProfilesService';
+import { fetchUserRefundRequests } from '../../services/refundService';
+import { getOrderRefundEligibility, formatRefundStatusBadge } from '../../utils/refundHelpers';
+import { getOrderRescheduleEligibility } from '../../utils/rescheduleHelpers';
+import { openPrintableOrderInvoice } from '../../utils/invoiceGenerator';
+import { fetchUserPrescriptionQuotes, markPrescriptionQuoteStatus } from '../../services/prescriptionQuoteService';
 import {
   fetchUserNotifications,
   markNotificationRead,
   markAllUserNotificationsRead,
   subscribeUserNotifications,
-} from '../services/notificationService';
+} from '../../services/notificationService';
 import {
   registerDeviceForPushNotifications,
   getWebNotificationPermissionState
-} from '../services/pushNotificationService';
+} from '../../services/pushNotificationService';
 
 export default function GenericDashboardPage() {
   const navigate = useNavigate();

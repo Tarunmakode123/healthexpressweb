@@ -2,19 +2,19 @@ import React, { useState, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   SURGERY_SPECIALITIES, POPULAR_SURGERIES_CATEGORIES, SURGERIES_FAQ 
-} from '../data/surgeries';
+} from '../../data/surgeries';
 import { 
   Stethoscope, Upload, MessageSquare, ArrowRight, ShieldCheck, ChevronLeft, ChevronRight, 
   ChevronDown, Search
 } from 'lucide-react';
-import { openWhatsApp } from '../utils/whatsapp';
-import { useAuth } from '../context/AuthContext';
+import { openWhatsApp } from '../../utils/whatsapp';
+import { useAuth } from '../../context/AuthContext';
 import SurgerySpecialityIcon, {
   SpecialistMatchIcon,
   HospitalCompareIcon,
   CostTransparencyIcon,
   CareDeskCoordinationIcon
-} from '../components/common/SurgeryIcons';
+} from '../../components/common/SurgeryIcons';
 
 const SURGERY_GROUP_ROWS = [
   {

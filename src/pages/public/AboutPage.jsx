@@ -5,15 +5,15 @@ import {
   Upload, Activity, Zap, Compass, Award, ShieldCheck, Clock, Layers, Mail,
   Calendar, MapPin, HeartPulse
 } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 
-import DiscountHeroBanner from '../components/common/DiscountHeroBanner';
+import DiscountHeroBanner from '../../components/common/DiscountHeroBanner';
 import {
   PeopleFirstIcon, TrustShieldIcon, ZeroFrictionIcon, TransparentPricingIcon, FamilyCareIcon,
   WaitingRoomIcon, FragmentedRecordsIcon, UncertainFollowupIcon,
   ColdChainPickupIcon, AutoSyncedEHRIcon, CareManagerDeskIcon,
   BpScreeningIcon, DoctorConsultIcon, OnsiteTestTubeIcon
-} from '../components/common/AboutIcons';
+} from '../../components/common/AboutIcons';
 
 export default function AboutPage({ onOpenUploadModal }) {
   const [activeTab, setActiveTab] = useState('health-express');

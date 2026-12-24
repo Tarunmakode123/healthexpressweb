@@ -11,8 +11,8 @@ import {
   CheckSquare,
   Square
 } from 'lucide-react';
-import { PATIENT_BOOKING_GUIDE } from '../data/patientBookingGuide';
-import { openWhatsApp } from '../utils/whatsapp';
+import { PATIENT_BOOKING_GUIDE } from '../../data/patientBookingGuide';
+import { openWhatsApp } from '../../utils/whatsapp';
 
 export default function ImportantInfoBeforeBookingPage({ onOpenUploadModal }) {
   const [checkedItems, setCheckedItems] = useState({});

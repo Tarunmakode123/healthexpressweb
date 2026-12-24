@@ -14,7 +14,7 @@ import CareManagerCTA from './components/common/CareManagerCTA';
 import HealthExpressAssistant from './components/chat/HealthExpressAssistant';
 import { getSeoMetadata } from './seo/metadata';
 
-import HomePage from './pages/HomePage';
+import HomePage from './pages/public/HomePage';
 
 const CHUNK_RELOAD_KEY = 'he_chunk_reload_at';
 
@@ -101,31 +101,31 @@ class RouteErrorBoundary extends React.Component {
   }
 }
 
-const ServicesPage = lazyWithRetry(() => import('./pages/ServicesPage'));
-const HomeNursingCarePage = lazyWithRetry(() => import('./pages/HomeNursingCarePage'));
-const ServiceDetailPage = lazyWithRetry(() => import('./pages/ServiceDetailPage'));
-const HealthLibraryPage = lazyWithRetry(() => import('./pages/HealthLibraryPage'));
-const ArticleDetailPage = lazyWithRetry(() => import('./pages/ArticleDetailPage'));
-const HealthCalculatorsPage = lazyWithRetry(() => import('./pages/HealthCalculatorsPage'));
-const CalculatorDetailPage = lazyWithRetry(() => import('./pages/CalculatorDetailPage'));
-const SurgeriesPage = lazyWithRetry(() => import('./pages/SurgeriesPage'));
-const SurgeryDetailPage = lazyWithRetry(() => import('./pages/SurgeryDetailPage'));
-const AboutPage = lazyWithRetry(() => import('./pages/AboutPage'));
-const HowItWorksPage = lazyWithRetry(() => import('./pages/HowItWorksPage'));
-const ProvidersPage = lazyWithRetry(() => import('./pages/ProvidersPage'));
-const ContactPage = lazyWithRetry(() => import('./pages/ContactPage'));
-const TelemedicinePage = lazyWithRetry(() => import('./pages/TelemedicinePage'));
-const DoctorDetailPage = lazyWithRetry(() => import('./pages/DoctorDetailPage'));
-const GenomicsPage = lazyWithRetry(() => import('./pages/GenomicsPage'));
-const LegalPage = lazyWithRetry(() => import('./pages/LegalPage'));
-const ImportantInfoBeforeBookingPage = lazyWithRetry(() => import('./pages/ImportantInfoBeforeBookingPage'));
-const AuthPage = lazyWithRetry(() => import('./pages/AuthPage'));
-const GenericDashboardPage = lazyWithRetry(() => import('./pages/GenericDashboardPage'));
-const AdminDashboardPage = lazyWithRetry(() => import('./pages/AdminDashboardPage'));
+const ServicesPage = lazyWithRetry(() => import('./pages/catalog/ServicesPage'));
+const HomeNursingCarePage = lazyWithRetry(() => import('./pages/catalog/HomeNursingCarePage'));
+const ServiceDetailPage = lazyWithRetry(() => import('./pages/catalog/ServiceDetailPage'));
+const HealthLibraryPage = lazyWithRetry(() => import('./pages/library/HealthLibraryPage'));
+const ArticleDetailPage = lazyWithRetry(() => import('./pages/library/ArticleDetailPage'));
+const HealthCalculatorsPage = lazyWithRetry(() => import('./pages/library/HealthCalculatorsPage'));
+const CalculatorDetailPage = lazyWithRetry(() => import('./pages/library/CalculatorDetailPage'));
+const SurgeriesPage = lazyWithRetry(() => import('./pages/catalog/SurgeriesPage'));
+const SurgeryDetailPage = lazyWithRetry(() => import('./pages/catalog/SurgeryDetailPage'));
+const AboutPage = lazyWithRetry(() => import('./pages/public/AboutPage'));
+const HowItWorksPage = lazyWithRetry(() => import('./pages/public/HowItWorksPage'));
+const ProvidersPage = lazyWithRetry(() => import('./pages/public/ProvidersPage'));
+const ContactPage = lazyWithRetry(() => import('./pages/public/ContactPage'));
+const TelemedicinePage = lazyWithRetry(() => import('./pages/telemedicine/TelemedicinePage'));
+const DoctorDetailPage = lazyWithRetry(() => import('./pages/telemedicine/DoctorDetailPage'));
+const GenomicsPage = lazyWithRetry(() => import('./pages/catalog/GenomicsPage'));
+const LegalPage = lazyWithRetry(() => import('./pages/public/LegalPage'));
+const ImportantInfoBeforeBookingPage = lazyWithRetry(() => import('./pages/public/ImportantInfoBeforeBookingPage'));
+const AuthPage = lazyWithRetry(() => import('./pages/portals/AuthPage'));
+const GenericDashboardPage = lazyWithRetry(() => import('./pages/portals/GenericDashboardPage'));
+const AdminDashboardPage = lazyWithRetry(() => import('./pages/portals/AdminDashboardPage'));
 const DispatchDashboard = lazyWithRetry(() => import('./pages/admin/Dispatch'));
-const OrderTrackingPage = lazyWithRetry(() => import('./pages/OrderTrackingPage'));
-const PhlebotomistPortalPage = lazyWithRetry(() => import('./pages/PhlebotomistPortalPage'));
-const PhlebotomistOnboardingPage = lazyWithRetry(() => import('./pages/PhlebotomistOnboardingPage'));
+const OrderTrackingPage = lazyWithRetry(() => import('./pages/portals/OrderTrackingPage'));
+const PhlebotomistPortalPage = lazyWithRetry(() => import('./pages/portals/PhlebotomistPortalPage'));
+const PhlebotomistOnboardingPage = lazyWithRetry(() => import('./pages/portals/PhlebotomistOnboardingPage'));
 
 function PageRouteFallback() {
   return (

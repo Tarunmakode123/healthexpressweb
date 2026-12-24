@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { MessageSquare, Phone, Mail, MapPin, CheckCircle, Send } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);

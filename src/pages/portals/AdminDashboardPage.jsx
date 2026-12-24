@@ -8,26 +8,26 @@ import {
   Cpu, Sparkles, Key, EyeOff, Play, Server, Globe, TrendingUp, ArrowUp, ArrowDown, FolderTree,
   Upload, Paperclip, Copy, IndianRupee, Building2
 } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import AdminNotificationsPanel from '../components/admin/AdminNotificationsPanel';
-import AdminDispatchPanel from '../components/admin/AdminDispatchPanel';
-import AdminPhlebotomistsPanel from '../components/admin/AdminPhlebotomistsPanel';
-import AdminTrafficExplorer from '../components/admin/AdminTrafficExplorer';
-import AdminRefundsPanel from '../components/admin/AdminRefundsPanel';
-import AdminPrescriptionQuoteModal from '../components/admin/AdminPrescriptionQuoteModal';
-import AdminCodReconciliationPanel from '../components/admin/AdminCodReconciliationPanel';
-import AdminServiceabilityPanel from '../components/admin/AdminServiceabilityPanel';
-import AdminPinEnquiriesPanel from '../components/admin/AdminPinEnquiriesPanel';
-import AdminProviderApplicationsPanel from '../components/admin/AdminProviderApplicationsPanel';
-import AdminServiceProvidersPanel from '../components/admin/AdminServiceProvidersPanel';
-import AdminOnboardingReviewPanel from '../components/admin/AdminOnboardingReviewPanel';
-import AdminEmployeesPanel from '../components/admin/AdminEmployeesPanel';
-import AdminAiUsagePanel from '../components/admin/AdminAiUsagePanel';
-import { useAuth } from '../context/AuthContext';
-import AdminOrderItemAddBox from '../components/admin/AdminOrderItemAddBox';
-import { removeOrderItem } from '../services/orderAdjustmentService';
-import { canRemoveOrderItem, canAddOrderItem } from '../utils/orderAdjustmentHelpers';
-import { openPrintableOrderInvoice } from '../utils/invoiceGenerator';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import AdminNotificationsPanel from '../../components/admin/AdminNotificationsPanel';
+import AdminDispatchPanel from '../../components/admin/AdminDispatchPanel';
+import AdminPhlebotomistsPanel from '../../components/admin/AdminPhlebotomistsPanel';
+import AdminTrafficExplorer from '../../components/admin/AdminTrafficExplorer';
+import AdminRefundsPanel from '../../components/admin/AdminRefundsPanel';
+import AdminPrescriptionQuoteModal from '../../components/admin/AdminPrescriptionQuoteModal';
+import AdminCodReconciliationPanel from '../../components/admin/AdminCodReconciliationPanel';
+import AdminServiceabilityPanel from '../../components/admin/AdminServiceabilityPanel';
+import AdminPinEnquiriesPanel from '../../components/admin/AdminPinEnquiriesPanel';
+import AdminProviderApplicationsPanel from '../../components/admin/AdminProviderApplicationsPanel';
+import AdminServiceProvidersPanel from '../../components/admin/AdminServiceProvidersPanel';
+import AdminOnboardingReviewPanel from '../../components/admin/AdminOnboardingReviewPanel';
+import AdminEmployeesPanel from '../../components/admin/AdminEmployeesPanel';
+import AdminAiUsagePanel from '../../components/admin/AdminAiUsagePanel';
+import { useAuth } from '../../context/AuthContext';
+import AdminOrderItemAddBox from '../../components/admin/AdminOrderItemAddBox';
+import { removeOrderItem } from '../../services/orderAdjustmentService';
+import { canRemoveOrderItem, canAddOrderItem } from '../../utils/orderAdjustmentHelpers';
+import { openPrintableOrderInvoice } from '../../utils/invoiceGenerator';
 import { 
   verifyAdminAuth,
   fetchAdminOrders, 
@@ -57,17 +57,17 @@ import {
   updateAdminService,
   toggleAdminServiceStatus,
   uploadAdminOrderReport
-} from '../services/adminService';
+} from '../../services/adminService';
 import { 
   fetchAdminCategories,
   createAdminCategory,
   updateAdminCategory,
   toggleAdminCategoryStatus
-} from '../services/adminCategoryService';
-import { subscribeAdminOps, unsubscribeChannel } from '../services/realtimeService';
-import { CATEGORIES, ALL_SERVICES, PROVIDERS } from '../data/services';
-import { openWhatsAppToNumber } from '../utils/whatsapp';
-import { getGeminiEngineStatus, testAiConnection, getEffectiveApiKey } from '../services/geminiService';
+} from '../../services/adminCategoryService';
+import { subscribeAdminOps, unsubscribeChannel } from '../../services/realtimeService';
+import { CATEGORIES, ALL_SERVICES, PROVIDERS } from '../../data/services';
+import { openWhatsAppToNumber } from '../../utils/whatsapp';
+import { getGeminiEngineStatus, testAiConnection, getEffectiveApiKey } from '../../services/geminiService';
 
 /**
  * Interactive SVG Line & Area Chart for Revenue & Order Growth

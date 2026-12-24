@@ -6,11 +6,11 @@ import {
   HelpCircle, Upload, TestTube2, CheckCircle2, FileText, MapPin, Building2,
   SlidersHorizontal
 } from 'lucide-react';
-import { ALL_SERVICES, CATEGORIES } from '../data/services';
-import { openWhatsApp } from '../utils/whatsapp';
-import { useCart } from '../context/CartContext';
-import { fetchServiceBySlug } from '../services/catalogService';
-import { checkPincodeServiceability, resolveCityFromPincode } from '../services/serviceabilityService';
+import { ALL_SERVICES, CATEGORIES } from '../../data/services';
+import { openWhatsApp } from '../../utils/whatsapp';
+import { useCart } from '../../context/CartContext';
+import { fetchServiceBySlug } from '../../services/catalogService';
+import { checkPincodeServiceability, resolveCityFromPincode } from '../../services/serviceabilityService';
 
 function getCategoryIcon(categoryId) {
   switch (categoryId) {
@@ -147,7 +147,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
 
   useEffect(() => {
     if (slug) {
-      import('../utils/analytics.js').then(({ logAnalyticsEvent }) => {
+      import('../../utils/analytics.js').then(({ logAnalyticsEvent }) => {
         logAnalyticsEvent('SERVICE_VIEW', { metadata: { service_id: slug }, deduplicate: true });
       }).catch(() => {});
     }

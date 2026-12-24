@@ -4,10 +4,10 @@ import {
   ChevronRight, ShieldCheck, MessageSquare, 
   ArrowRight, BookOpen, ExternalLink, PhoneCall
 } from 'lucide-react';
-import { CALCULATORS, getCalculatorBySlug } from '../data/calculators';
-import { openWhatsApp } from '../utils/whatsapp';
-import DiscountHeroBanner from '../components/common/DiscountHeroBanner';
-import CalculatorIcon from '../components/common/CalculatorIcons';
+import { CALCULATORS, getCalculatorBySlug } from '../../data/calculators';
+import { openWhatsApp } from '../../utils/whatsapp';
+import DiscountHeroBanner from '../../components/common/DiscountHeroBanner';
+import CalculatorIcon from '../../components/common/CalculatorIcons';
 
 export default function CalculatorDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();

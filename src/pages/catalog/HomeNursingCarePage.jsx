@@ -6,7 +6,7 @@ import {
   ArrowRight, ChevronLeft, ChevronRight, HelpCircle, UserCheck, ShieldAlert,
   Droplet, Syringe, Pill, TestTube
 } from 'lucide-react';
-import { openWhatsApp, DEFAULT_MESSAGES } from '../utils/whatsapp';
+import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import {
   InjectionNursingIcon,
   IvDripNursingIcon,
@@ -29,7 +29,7 @@ import {
   CompanionCareProgramIcon,
   DisabilityCareProgramIcon,
   LiveInCareProgramIcon
-} from '../components/common/NursingIcons';
+} from '../../components/common/NursingIcons';
 
 // 10 On-Demand Home Health Care Needs for Carousel 1
 const ON_DEMAND_SERVICES = [

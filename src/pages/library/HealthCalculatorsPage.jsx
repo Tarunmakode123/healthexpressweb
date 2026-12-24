@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   CALCULATORS,
   CALCULATOR_CATEGORIES,
-} from '../data/calculators';
+} from '../../data/calculators';
 import {
   ArrowRight,
   BookOpen,
@@ -21,8 +21,8 @@ import CalculatorIcon, {
   CategoryBodyFitnessIcon,
   CategoryHeartHealthIcon,
   CategoryWomensHealthIcon,
-} from '../components/common/CalculatorIcons';
-import { openWhatsApp } from '../utils/whatsapp';
+} from '../../components/common/CalculatorIcons';
+import { openWhatsApp } from '../../utils/whatsapp';
 
 const categoryIconMap = {
   all: CategoryAllToolsIcon,

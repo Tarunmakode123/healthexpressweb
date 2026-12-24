@@ -6,12 +6,12 @@ import {
   X, ChevronDown, ChevronUp, ShoppingBag, RefreshCw, Filter, MapPin, Stethoscope, ArrowRight,
   Heart, Droplets, Activity, Sparkles, Brain, Crosshair, Clock, Zap, CheckCircle2, CheckSquare
 } from 'lucide-react';
-import { fetchServices } from '../services/catalogService';
-import { checkPincodeServiceability } from '../services/serviceabilityService';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
-import { openWhatsApp } from '../utils/whatsapp';
+import { fetchServices } from '../../services/catalogService';
+import { checkPincodeServiceability } from '../../services/serviceabilityService';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
+import { openWhatsApp } from '../../utils/whatsapp';
 import {
   formatServicePriceDisplay,
   getServiceAvailabilityState,
@@ -19,9 +19,9 @@ import {
   getConciseCardDescription,
   getCategoryPrimaryCta,
   getHealthPackageKeyParameters
-} from '../utils/productCardHelpers';
-import WaitlistModal from '../components/common/WaitlistModal';
-import AuthModal from '../components/common/AuthModal';
+} from '../../utils/productCardHelpers';
+import WaitlistModal from '../../components/common/WaitlistModal';
+import AuthModal from '../../components/common/AuthModal';
 import {
   GenomicsDnaHelixIcon,
   DnaSampleCollectionIcon,
@@ -29,7 +29,7 @@ import {
   GeneticCounselorSessionIcon,
   HealthVaultDnaIcon,
   GenomicsServiceIcon
-} from '../components/common/GenomicsIcons';
+} from '../../components/common/GenomicsIcons';
 
 const CATEGORY_HERO_DATA = {
   'all': {
@@ -404,7 +404,7 @@ export default function ServicesPage({ onOpenUploadModal }) {
   useEffect(() => {
     if (searchQuery.trim().length > 0) {
       const timer = setTimeout(() => {
-        import('../utils/analytics.js').then(({ logAnalyticsEvent }) => {
+        import('../../utils/analytics.js').then(({ logAnalyticsEvent }) => {
           logAnalyticsEvent('SEARCH', {
             metadata: { results_count: catalogData.totalMatches },
             deduplicate: true
