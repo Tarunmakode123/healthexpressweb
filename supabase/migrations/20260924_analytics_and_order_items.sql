@@ -64,8 +64,11 @@ create policy "Users can view own order items" on public.order_items
   );
 
 drop policy if exists "Allow insert for order items" on public.order_items;
-create policy "Allow insert for order items" on public.order_items
-  for insert with check (order_id is not null);
+drop policy if exists "Admins can insert order items" on public.order_items;
+create policy "Admins can insert order items" on public.order_items
+  for insert with check (
+    coalesce(public.check_is_admin(), false) = true
+  );
 
 -- 6. UPDATE RPC create_checkout_order TO POPULATE order_items ACCURATELY
 create or replace function public.create_checkout_order(
