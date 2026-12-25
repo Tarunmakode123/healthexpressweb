@@ -38,7 +38,11 @@ const EMPTY_PROVIDER_FORM = {
   description: '',
   home_collection_supported: true,
   centre_visit_supported: true,
-  active: true
+  active: true,
+  branch_name: '',
+  branch_address: '',
+  branch_city: 'Bengaluru',
+  branch_pincode: ''
 };
 
 const EMPTY_OFFERING_FORM = {
@@ -168,9 +172,25 @@ export default function AdminServiceProvidersPanel({ onToast }) {
   const handleSaveProvider = async (e) => {
     e.preventDefault();
     setSavingProvider(true);
-    const res = providerForm.id
-      ? await updateAdminProvider(providerForm.id, providerForm)
-      : await createAdminProvider(providerForm);
+    const isCreate = !providerForm.id;
+    const res = isCreate
+      ? await createAdminProvider(providerForm)
+      : await updateAdminProvider(providerForm.id, providerForm);
+
+    if (res.success && isCreate && res.provider?.id && providerForm.branch_address?.trim()) {
+      const locRes = await upsertAdminProviderLocation({
+        provider_id: res.provider.id,
+        branch_name: providerForm.branch_name?.trim() || 'Main Branch',
+        address: providerForm.branch_address.trim(),
+        city: providerForm.branch_city?.trim() || 'Bengaluru',
+        pincode: providerForm.branch_pincode?.trim() || '',
+        is_primary: true,
+        active: true
+      });
+      if (!locRes.success) {
+        notify('error', `Provider created, but branch address failed: ${locRes.error || 'Unknown error'}`);
+      }
+    }
     setSavingProvider(false);
 
     if (res.success) {
@@ -179,6 +199,8 @@ export default function AdminServiceProvidersPanel({ onToast }) {
       await loadProviders();
       if (selectedProvider?.id === providerForm.id && res.provider) {
         setSelectedProvider(res.provider);
+      } else if (isCreate && res.provider) {
+        await loadOfferings(res.provider);
       }
     } else {
       notify('error', res.error || 'Could not save provider.');
@@ -1233,6 +1255,54 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                   <span>Active</span>
                 </label>
               </div>
+
+              {!providerForm.id && (
+                <div className="pt-3 mt-1 border-t border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-sky-300 flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>Primary Branch Address (Optional)</span>
+                    </span>
+                    <span className="text-[10px] text-slate-400">More branches can be added later</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input
+                      type="text"
+                      value={providerForm.branch_name}
+                      onChange={(e) => setProviderForm({ ...providerForm, branch_name: e.target.value })}
+                      placeholder="Branch Name (e.g., Main Branch)"
+                      className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                    />
+                    <input
+                      type="text"
+                      value={providerForm.branch_city}
+                      onChange={(e) => setProviderForm({ ...providerForm, branch_city: e.target.value })}
+                      placeholder="City (e.g., Bengaluru)"
+                      className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                    />
+                    <input
+                      type="text"
+                      maxLength={6}
+                      value={providerForm.branch_pincode}
+                      onChange={(e) =>
+                        setProviderForm({
+                          ...providerForm,
+                          branch_pincode: e.target.value.replace(/\D/g, '').slice(0, 6)
+                        })
+                      }
+                      placeholder="PIN Code (e.g., 560016)"
+                      className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={providerForm.branch_address}
+                    onChange={(e) => setProviderForm({ ...providerForm, branch_address: e.target.value })}
+                    placeholder="Full street address with landmark (e.g., No 9 VMS Tower, TC Palya Main Rd...)"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
