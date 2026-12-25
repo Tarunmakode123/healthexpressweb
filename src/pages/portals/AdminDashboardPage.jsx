@@ -6,7 +6,7 @@ import {
   BarChart2, Activity, Calendar, ArrowUpRight, CheckSquare, Layers, UserCheck, Menu, Settings,
   CreditCard as PaymentIcon, Bell, Tag, Percent, Plus, Layers3, Coins, Gift, History, Award,
   Cpu, Sparkles, Key, EyeOff, Play, Server, Globe, TrendingUp, ArrowUp, ArrowDown, FolderTree,
-  Upload, Paperclip, Copy, IndianRupee, Building2, Stethoscope
+  Upload, Paperclip, Copy, IndianRupee, Building2, Stethoscope, BookOpen
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import AdminNotificationsPanel from '../../components/admin/AdminNotificationsPanel';
@@ -26,6 +26,7 @@ import AdminAiUsagePanel from '../../components/admin/AdminAiUsagePanel';
 import AdminSiteContentPanel from '../../components/admin/AdminSiteContentPanel';
 import AdminDoctorsPanel from '../../components/admin/AdminDoctorsPanel';
 import AdminSurgeriesPanel from '../../components/admin/AdminSurgeriesPanel';
+import AdminArticlesPanel from '../../components/admin/AdminArticlesPanel';
 import { useAuth } from '../../context/AuthContext';
 import AdminOrderItemAddBox from '../../components/admin/AdminOrderItemAddBox';
 import { removeOrderItem } from '../../services/orderAdjustmentService';
@@ -2195,6 +2196,7 @@ function AdminDashboardPage() {
             { id: 'service-providers', label: 'Service Providers', icon: Building2, perm: 'catalog.manage' },
             { id: 'doctors', label: 'Doctors / Telemedicine', icon: Stethoscope, perm: 'catalog.manage' },
             { id: 'surgeries', label: 'Surgeries Manager', icon: Activity, perm: 'catalog.manage' },
+            { id: 'articles', label: 'Health Library / Blogs', icon: BookOpen, perm: 'catalog.manage' },
             { id: 'onboarding-review', label: 'Onboarding Review', icon: UserCheck, perm: 'onboarding.review' },
             { id: 'provider-applications', label: 'Provider Applications', icon: Building2, perm: 'onboarding.review' },
             { id: 'dispatch', label: 'Dispatch', icon: Truck, perm: 'dispatch.manage' },
@@ -2284,6 +2286,7 @@ function AdminDashboardPage() {
                 {activeNav === 'ai-usage' && 'AI Usage & Cost Monitoring'}
                 {activeNav === 'doctors' && 'Telemedicine Doctors Manager'}
                 {activeNav === 'surgeries' && 'Surgeries & Procedures Manager'}
+                {activeNav === 'articles' && 'Health Library & Blogs Manager'}
                 {activeNav === 'site-content' && 'Site Content, Banners & Legal CMS'}
                 {activeNav === 'settings' && 'System Configuration'}
               </h1>
@@ -4145,6 +4148,10 @@ function AdminDashboardPage() {
 
         {activeNav === 'surgeries' && (
           <AdminSurgeriesPanel onToast={(type, msg) => showToast(msg, type)} />
+        )}
+
+        {activeNav === 'articles' && (
+          <AdminArticlesPanel onToast={(type, msg) => showToast(msg, type)} />
         )}
 
         {activeNav === 'site-content' && (

@@ -11,7 +11,8 @@ import {
   fetchDoctorBySlug,
   normalizeSurgeryRecord,
   fetchSurgeriesList,
-  fetchSurgeryBySlug
+  fetchSurgeryBySlug,
+  mergeArticlesWithOverrides
 } from '../src/services/cmsService.js';
 
 test('mergeSiteContentRows overrides defaults with DB rows and preserves missing keys', () => {
@@ -100,4 +101,21 @@ test('normalizeSurgeryRecord and fetchSurgeriesList fall back cleanly when offli
   assert.ok(list.length >= 40);
   const item = await fetchSurgeryBySlug('knee-replacement');
   assert.equal(item.name, 'Knee Replacement');
+});
+
+test('mergeArticlesWithOverrides adds new articles, overrides edited ones, and hides inactive ones', () => {
+  const base = [
+    { slug: 'a1', title: 'Old Title 1', category: 'Diagnostics' },
+    { slug: 'a2', title: 'Hidden Article', category: 'Diagnostics' }
+  ];
+  const dbRows = [
+    { id: 'uuid-1', slug: 'a1', title: 'Updated Title 1', is_active: true },
+    { id: 'uuid-2', slug: 'a2', title: 'Hidden Article', is_active: false },
+    { id: 'uuid-3', slug: 'brand-new', title: 'Brand New Blog', is_active: true }
+  ];
+
+  const merged = mergeArticlesWithOverrides(dbRows, base);
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].slug, 'brand-new');
+  assert.equal(merged[1].title, 'Updated Title 1');
 });

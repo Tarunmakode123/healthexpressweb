@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HEALTH_ARTICLES, ARTICLE_CATEGORIES } from '../../data/articles';
+import { fetchArticlesList } from '../../services/cmsService';
 import { 
   Search, Clock, ArrowRight, BookOpen, ShieldCheck, 
   CheckCircle2, ChevronDown, ChevronUp, MessageSquare, Upload, Zap, Activity, X
@@ -33,8 +34,25 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [expandedTakeawayId, setExpandedTakeawayId] = useState(null);
   const [visibleCount, setVisibleCount] = useState(20);
+  const [articlesList, setArticlesList] = useState(HEALTH_ARTICLES);
 
-  const categories = ARTICLE_CATEGORIES;
+  useEffect(() => {
+    let active = true;
+    fetchArticlesList().then((list) => {
+      if (active && Array.isArray(list) && list.length > 0) {
+        setArticlesList(list);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  const categories = useMemo(() => {
+    const set = new Set(ARTICLE_CATEGORIES || ['All']);
+    articlesList.forEach((a) => {
+      if (a.category) set.add(a.category);
+    });
+    return Array.from(set);
+  }, [articlesList]);
 
   const toggleTakeaways = (e, id) => {
     e.preventDefault();
@@ -42,11 +60,11 @@ export default function HealthLibraryPage({ onOpenUploadModal }) {
     setExpandedTakeawayId(prev => (prev === id ? null : id));
   };
 
-  const featuredArticle = HEALTH_ARTICLES.find(a => a.isFeatured) || HEALTH_ARTICLES[0];
+  const featuredArticle = articlesList.find(a => a.isFeatured) || articlesList[0];
 
   const filteredArticles = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
-    return HEALTH_ARTICLES.filter(article => {
+    return articlesList.filter(article => {
       const matchesCategory = selectedCategory === 'All' || article.category === selectedCategory;
       if (!matchesCategory) return false;
       if (!q) return true;

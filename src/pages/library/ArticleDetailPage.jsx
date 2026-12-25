@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { HEALTH_ARTICLES } from '../../data/articles';
+import { fetchArticlesList } from '../../services/cmsService';
 import {
   ArrowLeft,
   ArrowRight,
@@ -24,13 +25,25 @@ import { prepareArticleHtml, resolveBacklinkUrl } from '../../utils/articleConte
 export default function ArticleDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const article = HEALTH_ARTICLES.find((a) => a.slug === slug) || HEALTH_ARTICLES[0];
+  const [articlesList, setArticlesList] = useState(HEALTH_ARTICLES);
+
+  useEffect(() => {
+    let active = true;
+    fetchArticlesList().then((list) => {
+      if (active && Array.isArray(list) && list.length > 0) {
+        setArticlesList(list);
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  const article = articlesList.find((a) => a.slug === slug) || articlesList[0];
   const otherArticles = useMemo(() => {
-    const others = HEALTH_ARTICLES.filter((a) => a.slug !== article.slug);
+    const others = articlesList.filter((a) => a.slug !== article.slug);
     const sameCategory = others.filter((a) => a.category === article.category);
     const rest = others.filter((a) => a.category !== article.category);
     return [...sameCategory, ...rest].slice(0, 6);
-  }, [article.slug, article.category]);
+  }, [articlesList, article.slug, article.category]);
 
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
@@ -46,13 +59,13 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
 
   // Inject anchor IDs + automatic internal backlinks to Health Express pages
   const htmlWithAnchors = useMemo(
-    () => prepareArticleHtml(article.content || '', article, HEALTH_ARTICLES),
-    [article]
+    () => prepareArticleHtml(article.content || '', article, articlesList),
+    [article, articlesList]
   );
 
   const ctaHref = useMemo(
-    () => resolveBacklinkUrl(article.relatedTest || article.primaryKeyword || article.title, HEALTH_ARTICLES, article.slug),
-    [article]
+    () => resolveBacklinkUrl(article.relatedTest || article.primaryKeyword || article.title, articlesList, article.slug),
+    [article, articlesList]
   );
 
   const handleBodyClick = (e) => {
@@ -313,7 +326,7 @@ export default function ArticleDetailPage({ onOpenUploadModal }) {
                     .map((topic) => (
                       <Link
                         key={topic}
-                        to={resolveBacklinkUrl(topic, HEALTH_ARTICLES, article.slug)}
+                        to={resolveBacklinkUrl(topic, articlesList, article.slug)}
                         className="px-3 py-1.5 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-semibold transition-colors inline-flex items-center gap-1"
                       >
                         <span>{topic}</span>

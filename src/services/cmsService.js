@@ -2,6 +2,7 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import { VERIFIED_CONTACT_INFO } from '../data/siteContent.js';
 import { DOCTORS, findDoctorBySlug } from '../data/doctors.js';
 import { POPULAR_SURGERIES_CATEGORIES, getSurgeryBySlug } from '../data/surgeries.js';
+import { HEALTH_ARTICLES } from '../data/articles.js';
 
 export const DEFAULT_HERO_CONFIG = {
   headline_prefix: 'Your Personal',
@@ -618,6 +619,210 @@ export async function deleteAdminSurgery(id) {
     const { error } = await supabase.from('surgeries').delete().eq('id', id);
     if (error) return { success: false, error: error.message };
     invalidateSurgeriesCache();
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// PHASE 4: DYNAMIC HEALTH LIBRARY / BLOGS
+// ---------------------------------------------------------------------------
+
+let cachedArticlesList = null;
+let articlesCacheTimestamp = 0;
+
+export function invalidateArticlesCache() {
+  cachedArticlesList = null;
+  articlesCacheTimestamp = 0;
+}
+
+export function normalizeArticleRecord(row) {
+  if (!row) return null;
+  return {
+    id: row.id || row.slug,
+    dbId: row.id || null,
+    slug: row.slug,
+    title: row.title || 'Health Guide',
+    summary: row.summary || '',
+    category: row.category || 'Diagnostics',
+    readTime: row.read_time ?? row.readTime ?? '4 min read',
+    publishedDate: row.published_date ?? row.publishedDate ?? '',
+    author: row.author || 'Health Express Editorial Team',
+    verified: row.verified !== false,
+    isFeatured: Boolean(row.is_featured ?? row.isFeatured),
+    image: row.image || '',
+    relatedTest: row.related_test ?? row.relatedTest ?? '',
+    keyTakeaways: Array.isArray(row.key_takeaways)
+      ? row.key_takeaways
+      : Array.isArray(row.keyTakeaways)
+        ? row.keyTakeaways
+        : [],
+    faqs: Array.isArray(row.faqs) ? row.faqs : [],
+    content: row.content || '',
+    isActive: row.is_active !== false && row.isActive !== false,
+    inDatabase: Boolean(row.id && !row.isStaticFallback)
+  };
+}
+
+export function mergeArticlesWithOverrides(dbRows = [], baseArticles = HEALTH_ARTICLES) {
+  const bySlug = new Map();
+  const newDbArticles = [];
+
+  for (const row of dbRows || []) {
+    const norm = normalizeArticleRecord(row);
+    if (!norm?.slug) continue;
+    bySlug.set(norm.slug, norm);
+  }
+
+  const baseSlugs = new Set((baseArticles || []).map((a) => a.slug));
+  for (const [slug, norm] of bySlug.entries()) {
+    if (!baseSlugs.has(slug) && norm.isActive) {
+      newDbArticles.push(norm);
+    }
+  }
+
+  const mergedBase = [];
+  for (const base of baseArticles || []) {
+    const override = bySlug.get(base.slug);
+    if (override) {
+      if (override.isActive) {
+        mergedBase.push(override);
+      }
+    } else {
+      mergedBase.push({ ...base, isActive: true, inDatabase: false });
+    }
+  }
+
+  return [...newDbArticles, ...mergedBase];
+}
+
+export async function fetchArticlesList(forceRefresh = false) {
+  if (!forceRefresh && cachedArticlesList && Date.now() - articlesCacheTimestamp < CACHE_TTL_MS) {
+    return cachedArticlesList;
+  }
+  if (!isSupabaseConfigured || !supabase) {
+    return HEALTH_ARTICLES;
+  }
+  try {
+    const { data, error } = await supabase
+      .from('articles')
+      .select('*')
+      .order('updated_at', { ascending: false });
+
+    if (error || !Array.isArray(data) || data.length === 0) {
+      return HEALTH_ARTICLES;
+    }
+    const merged = mergeArticlesWithOverrides(data, HEALTH_ARTICLES);
+    cachedArticlesList = merged;
+    articlesCacheTimestamp = Date.now();
+    return merged;
+  } catch {
+    return HEALTH_ARTICLES;
+  }
+}
+
+export async function fetchArticleBySlug(slug) {
+  const cleanSlug = String(slug || '').trim();
+  const list = await fetchArticlesList();
+  return list.find((a) => a.slug === cleanSlug) || list[0] || HEALTH_ARTICLES[0];
+}
+
+export async function fetchAdminArticles() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.', articles: HEALTH_ARTICLES };
+  }
+  try {
+    const { data, error } = await supabase
+      .from('articles')
+      .select('*')
+      .order('updated_at', { ascending: false });
+
+    if (error) {
+      const msg = error.message || '';
+      const migrationPending = error.code === '42P01' || msg.includes('articles');
+      return {
+        success: false,
+        migrationPending,
+        error: migrationPending
+          ? 'Dynamic Articles migration (20261226_dynamic_articles.sql) has not been executed yet.'
+          : msg,
+        articles: HEALTH_ARTICLES
+      };
+    }
+
+    const bySlug = new Map((data || []).map((r) => [r.slug, normalizeArticleRecord(r)]));
+    const newOnes = (data || [])
+      .filter((r) => !HEALTH_ARTICLES.some((b) => b.slug === r.slug))
+      .map(normalizeArticleRecord);
+
+    const combined = [
+      ...newOnes,
+      ...HEALTH_ARTICLES.map((b) => bySlug.get(b.slug) || { ...b, isActive: true, inDatabase: false })
+    ];
+
+    return { success: true, articles: combined };
+  } catch (err) {
+    return { success: false, error: err.message, articles: HEALTH_ARTICLES };
+  }
+}
+
+export async function upsertAdminArticle(payload) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+  const title = String(payload?.title || '').trim();
+  if (!title) return { success: false, error: 'Article title is required.' };
+  const slug = String(payload?.slug || '').trim() || slugifyDoctorName(title);
+  if (!slug) return { success: false, error: 'Valid slug is required.' };
+
+  const takeaways = Array.isArray(payload.keyTakeaways ?? payload.key_takeaways)
+    ? (payload.keyTakeaways ?? payload.key_takeaways).map((s) => String(s).trim()).filter(Boolean)
+    : String(payload.keyTakeaways || '').split('\n').map((s) => s.trim()).filter(Boolean);
+
+  const row = {
+    slug,
+    title,
+    summary: String(payload.summary || '').trim(),
+    category: String(payload.category || 'Diagnostics').trim(),
+    read_time: String(payload.readTime ?? payload.read_time ?? '4 min read').trim(),
+    published_date: String(payload.publishedDate ?? payload.published_date ?? new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })).trim(),
+    author: String(payload.author || 'Health Express Editorial Team').trim(),
+    verified: payload.verified !== false,
+    is_featured: Boolean(payload.isFeatured ?? payload.is_featured),
+    image: String(payload.image || '').trim() || null,
+    related_test: String(payload.relatedTest ?? payload.related_test ?? '').trim() || null,
+    key_takeaways: takeaways,
+    faqs: Array.isArray(payload.faqs) ? payload.faqs : [],
+    content: String(payload.content || '').trim(),
+    is_active: payload.isActive !== false && payload.is_active !== false,
+    updated_at: new Date().toISOString()
+  };
+
+  try {
+    const { data, error } = await supabase
+      .from('articles')
+      .upsert(row, { onConflict: 'slug' })
+      .select()
+      .single();
+
+    if (error) return { success: false, error: error.message };
+    invalidateArticlesCache();
+    return { success: true, article: normalizeArticleRecord(data) };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function deleteAdminArticle(dbId) {
+  if (!dbId) return { success: false, error: 'Missing database article ID.' };
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+  try {
+    const { error } = await supabase.from('articles').delete().eq('id', dbId);
+    if (error) return { success: false, error: error.message };
+    invalidateArticlesCache();
     return { success: true };
   } catch (err) {
     return { success: false, error: err.message };
