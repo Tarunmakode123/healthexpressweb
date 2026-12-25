@@ -1303,10 +1303,14 @@ function AdminDashboardPage() {
 
     const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_OUT') {
-        setIsAuthenticated(false);
-        setSelectedOrder(null);
-        setSelectedPatientId(null);
-      } else if (event === 'SIGNED_IN' && session?.user) {
+        // Guard against transient multi-tab token refresh races before logging out Admin
+        const { data: current } = await supabase.auth.getSession();
+        if (!current?.session) {
+          setIsAuthenticated(false);
+          setSelectedOrder(null);
+          setSelectedPatientId(null);
+        }
+      } else if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') && session?.user) {
         const userEmail = (session.user.email || '').toLowerCase().trim();
         let { data: isAdmin } = await supabase.rpc('check_is_admin');
 
