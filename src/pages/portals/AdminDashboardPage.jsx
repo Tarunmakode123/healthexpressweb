@@ -1657,6 +1657,10 @@ function AdminDashboardPage() {
 
   // Load 360 Customer Detail Modal
   const handleOpenCustomer360 = async (patientId) => {
+    if (!patientId) {
+      showToast('No linked customer profile found for this order.', 'error');
+      return;
+    }
     setSelectedPatientId(patientId);
     setIsLoadingCustomer(true);
     setCustomer360Data(null);
@@ -3330,10 +3334,14 @@ function AdminDashboardPage() {
                               </div>
                             </td>
 
-                            <td className="p-4 cursor-pointer" onClick={() => handleOpenCustomer360(ord.patient_id)}>
-                              <div className="font-extrabold text-white hover:text-purple-300 flex items-center gap-1">
+                            <td
+                              className="p-4 cursor-pointer group"
+                              title="Open Customer 360° Profile"
+                              onClick={() => handleOpenCustomer360(ord.patient_id)}
+                            >
+                              <div className="font-extrabold text-white group-hover:text-purple-300 group-hover:underline flex items-center gap-1">
                                 <span>{ord.customer_name}</span>
-                                <ChevronRight className="w-3 h-3 text-slate-400" />
+                                <ChevronRight className="w-3.5 h-3.5 text-purple-400 shrink-0 group-hover:translate-x-0.5 transition-transform" />
                               </div>
                               <div className="text-[11px] text-slate-300 font-semibold">{ord.customer_phone}</div>
                             </td>
