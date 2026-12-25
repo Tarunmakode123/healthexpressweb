@@ -162,13 +162,73 @@ export const DEFAULT_HOMEPAGE_REVIEWS = [
   }
 ];
 
+export const DEFAULT_TRUST_STRIP = {
+  heading_count: '10,000+',
+  heading_prefix: 'Why',
+  heading_suffix: 'Patients Trust Health Express',
+  features: [
+    { image: '/images/trust-strip/nabl_accredited.svg', title: 'NABL', subtitle: 'Accredited Labs', iconBg: 'bg-emerald-50 border-emerald-200' },
+    { image: '/images/trust-strip/ontime_sample.svg', title: '30 Min', subtitle: 'Home Sample Collection', iconBg: 'bg-amber-50 border-amber-200' },
+    { image: '/images/trust-strip/smart_reports.svg', title: 'Smart Reports', subtitle: 'Fast in 4 Hours', iconBg: 'bg-blue-50 border-blue-200' },
+    { image: '/images/trust-strip/doctor_consult.svg', title: 'Free Report', subtitle: 'Doctor Consultation', iconBg: 'bg-purple-50 border-purple-200' }
+  ]
+};
+
+export const DEFAULT_HOME_SERVICES_INTRO = {
+  right_eyebrow: 'Our Services',
+  right_heading: 'Healthcare needs are different. Your starting point should be simple.',
+  right_subtitle: 'Explore the services you need, compare available options and let your Health Manager help coordinate the next steps.',
+  tiles: [
+    { title: 'Lab Tests', subtitle: 'Blood & pathology panels', image: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=600&q=80', href: '/services?category=lab-tests' },
+    { title: 'Radiology', subtitle: 'MRI, CT, X-Ray & Ultrasound', image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=600&q=80', href: '/services?category=imaging' },
+    { title: 'Genomics', subtitle: 'DNA & hereditary screening', image: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=600&q=80', href: '/genomics' },
+    { title: 'Health Packages', subtitle: 'Full body preventive checkups', image: '/images/service-health-packages.jpg', href: '/services?category=health-packages' },
+    { title: 'Home Nursing', subtitle: 'Trained bedside care at home', image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80', href: '/home-nursing-care' },
+    { title: 'Telemedicine', subtitle: 'Online doctor consultations', image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80', href: '/telemedicine' }
+  ]
+};
+
+export const DEFAULT_JOURNEY_STEPS = {
+  eyebrow: 'Your Health Express',
+  steps: [
+    { num: '01', title: 'Book with Ease', description: 'Upload your prescription file or choose diagnostic tests from our catalog in seconds.', image: '/images/journey/step1_book.svg', badgeBg: 'bg-[#fff0e6] border-[#ffd8bf]' },
+    { num: '02', title: 'Hassle-Free Home Collection', description: 'Safe & timely sample collection by trained, certified phlebotomists right at your doorstep.', image: '/images/journey/step2_collection.svg', badgeBg: 'bg-[#f3e8ff] border-[#e9d5ff]' },
+    { num: '03', title: 'Secure Sample Transfer', description: 'Temperature-controlled and safe sample logistics to accredited NABL processing labs.', image: '/images/journey/step3_transfer.svg', badgeBg: 'bg-[#e0f2fe] border-[#bae6fd]' },
+    { num: '04', title: 'Quick & Easy Report Access', description: 'Get verified smart digital PDF reports delivered directly via WhatsApp, SMS, and Email.', image: '/images/journey/step4_reports.svg', badgeBg: 'bg-[#dcfce7] border-[#bbf7d0]' }
+  ]
+};
+
+export const DEFAULT_ADVANTAGES = {
+  heading: 'Why Choose Health Express',
+  subtitle: 'The Health Express Advantage',
+  items: [
+    { image: '/images/advantages/advantage_01_pickup.svg', title: 'Free & On-Time Sample Collection', desc: 'Doorstep pickup by certified phlebotomists', iconBg: 'bg-[#d1f9fb] border-[#b2eff2]' },
+    { image: '/images/advantages/advantage_02_nursing.svg', title: 'Professional Home Nursing Care', desc: 'Doctor-prescribed home nursing & eldercare', iconBg: 'bg-[#ffe6f2] border-[#ffcce5]' },
+    { image: '/images/advantages/advantage_03_manager.svg', title: 'Free Dedicated Health Manager', desc: '1-on-1 assistance on WhatsApp & phone', iconBg: 'bg-[#fff0e6] border-[#ffd8bf]' },
+    { image: '/images/advantages/advantage_04_microscope.svg', title: '100% NABL Accredited Labs', desc: 'High-precision partner diagnostic testing', iconBg: 'bg-[#e6ecff] border-[#d4deff]' },
+    { image: '/images/advantages/advantage_05_pricing.svg', title: 'Transparent Pricing', desc: 'Save up to 70% off with zero hidden fees', iconBg: 'bg-[#dcfce7] border-[#bbf7d0]' },
+    { image: '/images/advantages/advantage_06_reports.svg', title: 'Fast Smart Digital Reports', desc: 'Verified PDF reports delivered in hours', iconBg: 'bg-[#f3e8ff] border-[#e9d5ff]' }
+  ]
+};
+
+export const DEFAULT_HEALTH_RECORDS_SECTION = {
+  eyebrow: 'Smart Digital Vault',
+  heading: 'All Your Health Records in One Secure Locker',
+  description: 'Keep family reports, prescriptions, and medical history organized. Access your records from anywhere in the world—just a quick signup away!'
+};
+
 export const DEFAULT_SITE_CONTENT_MAP = {
   hero_config: DEFAULT_HERO_CONFIG,
   hero_package_banners: { items: DEFAULT_HERO_PACKAGE_BANNERS },
   contact_info: { ...VERIFIED_CONTACT_INFO },
   marquee_strip: { items: DEFAULT_MARQUEE_ITEMS },
   homepage_faqs: { items: DEFAULT_HOMEPAGE_FAQS },
-  homepage_reviews: { items: DEFAULT_HOMEPAGE_REVIEWS }
+  homepage_reviews: { items: DEFAULT_HOMEPAGE_REVIEWS },
+  trust_strip: DEFAULT_TRUST_STRIP,
+  home_services_intro: DEFAULT_HOME_SERVICES_INTRO,
+  journey_steps: DEFAULT_JOURNEY_STEPS,
+  advantages_section: DEFAULT_ADVANTAGES,
+  health_records_section: DEFAULT_HEALTH_RECORDS_SECTION
 };
 
 let cachedContentMap = null;

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, MapPin, MessageSquare, X } from 'lucide-react';
 import { openWhatsApp } from '../../utils/whatsapp';
+import { DEFAULT_HOME_SERVICES_INTRO, fetchSiteContentMap } from '../../services/cmsService';
 
 const SERVICE_TILES = [
   {
@@ -44,6 +45,21 @@ const SERVICE_TILES = [
 
 export default function HomeCategoryTiles() {
   const [isAvailabilityOpen, setIsAvailabilityOpen] = useState(false);
+  const [introData, setIntroData] = useState(DEFAULT_HOME_SERVICES_INTRO);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (active && map?.home_services_intro) {
+        setIntroData({ ...DEFAULT_HOME_SERVICES_INTRO, ...map.home_services_intro });
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  const serviceTiles = Array.isArray(introData.tiles) && introData.tiles.length > 0
+    ? introData.tiles
+    : SERVICE_TILES;
 
   return (
     <section aria-label="Explore Our Services" className="bg-white pt-4 pb-8 sm:pt-5 sm:pb-10 font-sans">
@@ -127,19 +143,19 @@ export default function HomeCategoryTiles() {
           <div className="lg:col-span-7 rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-2xs flex flex-col justify-start text-left space-y-5">
             <div className="space-y-2">
               <div className="text-xs font-extrabold uppercase tracking-wider text-purple-700">
-                Our Services
+                {introData.right_eyebrow || 'Our Services'}
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
-                Healthcare needs are different. Your starting point should be simple.
+                {introData.right_heading || 'Healthcare needs are different. Your starting point should be simple.'}
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Explore the services you need, compare available options and let your Health Manager help coordinate the next steps.
+                {introData.right_subtitle || 'Explore the services you need, compare available options and let your Health Manager help coordinate the next steps.'}
               </p>
             </div>
 
             {/* 6 Services: 3 on first row, 3 on second row, stretched to fill column height */}
             <div className="grid grid-cols-2 sm:grid-cols-3 sm:grid-rows-2 gap-3.5 sm:gap-4 items-stretch flex-1">
-              {SERVICE_TILES.map((tile) => (
+              {serviceTiles.map((tile) => (
                 <Link
                   key={tile.title}
                   to={tile.href}

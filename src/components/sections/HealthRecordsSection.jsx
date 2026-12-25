@@ -1,8 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { openWhatsApp } from '../../utils/whatsapp';
+import { DEFAULT_HEALTH_RECORDS_SECTION, fetchSiteContentMap } from '../../services/cmsService';
 
 export default function HealthRecordsSection() {
+  const [recordsData, setRecordsData] = useState(DEFAULT_HEALTH_RECORDS_SECTION);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (active && map?.health_records_section) {
+        setRecordsData({ ...DEFAULT_HEALTH_RECORDS_SECTION, ...map.health_records_section });
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
   return (
     // Main section with correct public folder path for recordimg.png
     <section 
@@ -19,17 +32,17 @@ export default function HealthRecordsSection() {
           {/* Eyebrow Tag */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-xs font-bold uppercase tracking-wide">
             <img src="/images/health-vault/vault_locker.svg" alt="Digital Vault" className="w-4 h-4 object-contain" />
-            <span>Smart Digital Vault</span>
+            <span>{recordsData.eyebrow || 'Smart Digital Vault'}</span>
           </div>
 
           {/* Main Heading */}
           <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
-            All Your Health Records in One Secure Locker
+            {recordsData.heading || 'All Your Health Records in One Secure Locker'}
           </h2>
 
           {/* Description Text */}
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
-            Keep family reports, prescriptions, and medical history organized. Access your records from anywhere in the world—just a quick signup away!
+            {recordsData.description || 'Keep family reports, prescriptions, and medical history organized. Access your records from anywhere in the world—just a quick signup away!'}
           </p>
 
           {/* Key Benefit Points */}

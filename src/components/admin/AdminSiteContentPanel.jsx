@@ -9,6 +9,11 @@ import {
   DEFAULT_MARQUEE_ITEMS,
   DEFAULT_HOMEPAGE_FAQS,
   DEFAULT_HOMEPAGE_REVIEWS,
+  DEFAULT_TRUST_STRIP,
+  DEFAULT_HOME_SERVICES_INTRO,
+  DEFAULT_JOURNEY_STEPS,
+  DEFAULT_ADVANTAGES,
+  DEFAULT_HEALTH_RECORDS_SECTION,
   fetchAdminSiteContent,
   upsertAdminSiteContent
 } from '../../services/cmsService';
@@ -44,6 +49,11 @@ export default function AdminSiteContentPanel({ onToast }) {
   const [marqueeText, setMarqueeText] = useState(DEFAULT_MARQUEE_ITEMS.join('\n'));
   const [reviews, setReviews] = useState(DEFAULT_HOMEPAGE_REVIEWS);
   const [faqs, setFaqs] = useState(DEFAULT_HOMEPAGE_FAQS);
+  const [trustStrip, setTrustStrip] = useState(DEFAULT_TRUST_STRIP);
+  const [servicesIntro, setServicesIntro] = useState(DEFAULT_HOME_SERVICES_INTRO);
+  const [journeySteps, setJourneySteps] = useState(DEFAULT_JOURNEY_STEPS);
+  const [advantagesSection, setAdvantagesSection] = useState(DEFAULT_ADVANTAGES);
+  const [recordsSection, setRecordsSection] = useState(DEFAULT_HEALTH_RECORDS_SECTION);
 
   const [legalPoliciesMap, setLegalPoliciesMap] = useState(LEGAL_POLICIES);
   const [selectedPolicyKey, setSelectedPolicyKey] = useState('privacy');
@@ -79,6 +89,11 @@ export default function AdminSiteContentPanel({ onToast }) {
       if (Array.isArray(map.homepage_faqs?.items) && map.homepage_faqs.items.length > 0) {
         setFaqs(map.homepage_faqs.items);
       }
+      if (map.trust_strip) setTrustStrip({ ...DEFAULT_TRUST_STRIP, ...map.trust_strip });
+      if (map.home_services_intro) setServicesIntro({ ...DEFAULT_HOME_SERVICES_INTRO, ...map.home_services_intro });
+      if (map.journey_steps) setJourneySteps({ ...DEFAULT_JOURNEY_STEPS, ...map.journey_steps });
+      if (map.advantages_section) setAdvantagesSection({ ...DEFAULT_ADVANTAGES, ...map.advantages_section });
+      if (map.health_records_section) setRecordsSection({ ...DEFAULT_HEALTH_RECORDS_SECTION, ...map.health_records_section });
       if (map.legal_policies) {
         setLegalPoliciesMap({ ...LEGAL_POLICIES, ...map.legal_policies });
       }
@@ -192,6 +207,22 @@ export default function AdminSiteContentPanel({ onToast }) {
     else notify('error', res.error || 'Failed to save FAQs.');
   };
 
+  const handleSaveMarketingSections = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    const results = await Promise.all([
+      upsertAdminSiteContent({ key: 'trust_strip', label: 'Trust Strip', category: 'homepage', content: trustStrip }),
+      upsertAdminSiteContent({ key: 'home_services_intro', label: 'Our Services Intro & Tiles', category: 'homepage', content: servicesIntro }),
+      upsertAdminSiteContent({ key: 'journey_steps', label: '4-Step Checkup Journey', category: 'homepage', content: journeySteps }),
+      upsertAdminSiteContent({ key: 'advantages_section', label: 'Health Express Advantage', category: 'homepage', content: advantagesSection }),
+      upsertAdminSiteContent({ key: 'health_records_section', label: 'Digital Health Locker', category: 'homepage', content: recordsSection })
+    ]);
+    setSaving(false);
+    const failed = results.find((r) => !r.success);
+    if (!failed) notify('success', 'All Homepage marketing sections updated live.');
+    else notify('error', failed.error || 'Failed to save marketing sections.');
+  };
+
   const handleSaveLegal = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -290,6 +321,7 @@ export default function AdminSiteContentPanel({ onToast }) {
         {[
           { id: 'hero', label: 'Homepage Hero', icon: Layout },
           { id: 'banners', label: `Package Banners (${banners.length})`, icon: Sparkles },
+          { id: 'sections', label: 'Homepage Sections', icon: Globe },
           { id: 'marquee', label: 'Marquee Strip', icon: Tag },
           { id: 'reviews', label: `Reviews (${reviews.length})`, icon: Star },
           { id: 'faqs', label: `FAQs (${faqs.length})`, icon: HelpCircle },
@@ -817,6 +849,224 @@ export default function AdminSiteContentPanel({ onToast }) {
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? 'Saving...' : 'Save FAQs'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* SECTION 8: HOMEPAGE MARKETING SECTIONS */}
+      {activeSection === 'sections' && (
+        <form onSubmit={handleSaveMarketingSections} className="space-y-5 text-xs">
+          {/* Trust Strip */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">1. Trust Strip (&ldquo;Why 10,000+ Patients Trust Health Express&rdquo;)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={trustStrip.heading_count || ''}
+                onChange={(e) => setTrustStrip({ ...trustStrip, heading_count: e.target.value })}
+                placeholder="10,000+"
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={trustStrip.heading_suffix || ''}
+                onChange={(e) => setTrustStrip({ ...trustStrip, heading_suffix: e.target.value })}
+                placeholder="Patients Trust Health Express"
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(trustStrip.features || []).map((f, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex gap-2">
+                  <input
+                    type="text"
+                    value={f.title}
+                    onChange={(e) => {
+                      const next = [...trustStrip.features];
+                      next[idx] = { ...f, title: e.target.value };
+                      setTrustStrip({ ...trustStrip, features: next });
+                    }}
+                    className="w-28 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
+                  />
+                  <input
+                    type="text"
+                    value={f.subtitle}
+                    onChange={(e) => {
+                      const next = [...trustStrip.features];
+                      next[idx] = { ...f, subtitle: e.target.value };
+                      setTrustStrip({ ...trustStrip, features: next });
+                    }}
+                    className="flex-1 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Our Services Intro */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">2. Our Services Section &amp; 6 Tiles</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={servicesIntro.right_eyebrow || ''}
+                onChange={(e) => setServicesIntro({ ...servicesIntro, right_eyebrow: e.target.value })}
+                placeholder="Our Services"
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={servicesIntro.right_heading || ''}
+                onChange={(e) => setServicesIntro({ ...servicesIntro, right_heading: e.target.value })}
+                placeholder="Main heading"
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+            </div>
+            <input
+              type="text"
+              value={servicesIntro.right_subtitle || ''}
+              onChange={(e) => setServicesIntro({ ...servicesIntro, right_subtitle: e.target.value })}
+              placeholder="Subtitle"
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {(servicesIntro.tiles || []).map((t, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                  <input
+                    type="text"
+                    value={t.title}
+                    onChange={(e) => {
+                      const next = [...servicesIntro.tiles];
+                      next[idx] = { ...t, title: e.target.value };
+                      setServicesIntro({ ...servicesIntro, tiles: next });
+                    }}
+                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
+                  />
+                  <input
+                    type="text"
+                    value={t.subtitle}
+                    onChange={(e) => {
+                      const next = [...servicesIntro.tiles];
+                      next[idx] = { ...t, subtitle: e.target.value };
+                      setServicesIntro({ ...servicesIntro, tiles: next });
+                    }}
+                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 4-Step Journey */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">3. 4-Step Health Checkup Journey</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {(journeySteps.steps || []).map((st, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                  <input
+                    type="text"
+                    value={st.title}
+                    onChange={(e) => {
+                      const next = [...journeySteps.steps];
+                      next[idx] = { ...st, title: e.target.value };
+                      setJourneySteps({ ...journeySteps, steps: next });
+                    }}
+                    className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
+                  />
+                  <textarea
+                    rows={2}
+                    value={st.description}
+                    onChange={(e) => {
+                      const next = [...journeySteps.steps];
+                      next[idx] = { ...st, description: e.target.value };
+                      setJourneySteps({ ...journeySteps, steps: next });
+                    }}
+                    className="w-full px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Health Express Advantage */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">4. Why Choose Health Express (Advantage Cards)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={advantagesSection.heading || ''}
+                onChange={(e) => setAdvantagesSection({ ...advantagesSection, heading: e.target.value })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={advantagesSection.subtitle || ''}
+                onChange={(e) => setAdvantagesSection({ ...advantagesSection, subtitle: e.target.value })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {(advantagesSection.items || []).map((item, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                  <input
+                    type="text"
+                    value={item.title}
+                    onChange={(e) => {
+                      const next = [...advantagesSection.items];
+                      next[idx] = { ...item, title: e.target.value };
+                      setAdvantagesSection({ ...advantagesSection, items: next });
+                    }}
+                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
+                  />
+                  <input
+                    type="text"
+                    value={item.desc}
+                    onChange={(e) => {
+                      const next = [...advantagesSection.items];
+                      next[idx] = { ...item, desc: e.target.value };
+                      setAdvantagesSection({ ...advantagesSection, items: next });
+                    }}
+                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Health Records Vault */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">5. Smart Digital Vault (Health Records Section)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={recordsSection.eyebrow || ''}
+                onChange={(e) => setRecordsSection({ ...recordsSection, eyebrow: e.target.value })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={recordsSection.heading || ''}
+                onChange={(e) => setRecordsSection({ ...recordsSection, heading: e.target.value })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+            </div>
+            <textarea
+              rows={2}
+              value={recordsSection.description || ''}
+              onChange={(e) => setRecordsSection({ ...recordsSection, description: e.target.value })}
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200"
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? 'Saving...' : 'Save All Homepage Sections'}</span>
             </button>
           </div>
         </form>

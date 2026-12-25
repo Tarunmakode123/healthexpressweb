@@ -1,40 +1,26 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { resolveVideoUrl } from '../../utils/mediaUrl';
 import { Upload, MessageSquare } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
-
-const STEPS = [
-  {
-    num: '01',
-    title: 'Book with Ease',
-    description: 'Upload your prescription file or choose diagnostic tests from our catalog in seconds.',
-    image: '/images/journey/step1_book.svg',
-    badgeBg: 'bg-[#fff0e6] border-[#ffd8bf]'
-  },
-  {
-    num: '02',
-    title: 'Hassle-Free Home Collection',
-    description: 'Safe & timely sample collection by trained, certified phlebotomists right at your doorstep.',
-    image: '/images/journey/step2_collection.svg',
-    badgeBg: 'bg-[#f3e8ff] border-[#e9d5ff]'
-  },
-  {
-    num: '03',
-    title: 'Secure Sample Transfer',
-    description: 'Temperature-controlled and safe sample logistics to accredited NABL processing labs.',
-    image: '/images/journey/step3_transfer.svg',
-    badgeBg: 'bg-[#e0f2fe] border-[#bae6fd]'
-  },
-  {
-    num: '04',
-    title: 'Quick & Easy Report Access',
-    description: 'Get verified smart digital PDF reports delivered directly via WhatsApp, SMS, and Email.',
-    image: '/images/journey/step4_reports.svg',
-    badgeBg: 'bg-[#dcfce7] border-[#bbf7d0]'
-  }
-];
+import { DEFAULT_JOURNEY_STEPS, fetchSiteContentMap } from '../../services/cmsService';
 
 export default function HealthCheckupJourney({ onOpenUploadModal }) {
+  const [journeyData, setJourneyData] = useState(DEFAULT_JOURNEY_STEPS);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (active && map?.journey_steps) {
+        setJourneyData({ ...DEFAULT_JOURNEY_STEPS, ...map.journey_steps });
+      }
+    });
+    return () => { active = false; };
+  }, []);
+
+  const STEPS = Array.isArray(journeyData.steps) && journeyData.steps.length > 0
+    ? journeyData.steps
+    : DEFAULT_JOURNEY_STEPS.steps;
+
   return (
     <section aria-label="Health Checkup Journey" className="bg-[#fafafa] border-b border-slate-200/80 py-7 sm:py-9 font-sans">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
