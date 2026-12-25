@@ -286,6 +286,16 @@ export default function AdminSiteContentPanel({ onToast }) {
     updatePolicyField('sections', nextSections);
   };
 
+  const addPolicySection = () => {
+    const nextSections = [...(activePolicy.sections || []), { heading: 'New Section', content: [''] }];
+    updatePolicyField('sections', nextSections);
+  };
+
+  const removePolicySection = (idx) => {
+    const nextSections = (activePolicy.sections || []).filter((_, i) => i !== idx);
+    updatePolicyField('sections', nextSections);
+  };
+
   const addBanner = () => {
     const preset = BANNER_THEME_PRESETS[banners.length % BANNER_THEME_PRESETS.length];
     setBanners((prev) => [
@@ -692,13 +702,23 @@ export default function AdminSiteContentPanel({ onToast }) {
           <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1">
             {(activePolicy.sections || []).map((sec, sIdx) => (
               <div key={sIdx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                <input
-                  type="text"
-                  value={sec.heading || ''}
-                  onChange={(e) => updatePolicySection(sIdx, 'heading', e.target.value)}
-                  placeholder="Section heading"
-                  className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={sec.heading || ''}
+                    onChange={(e) => updatePolicySection(sIdx, 'heading', e.target.value)}
+                    placeholder="Section heading"
+                    className="flex-1 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => removePolicySection(sIdx)}
+                    title="Delete section"
+                    className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-900/60 text-rose-400 border border-slate-700 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
                 <textarea
                   rows={3}
                   value={(sec.content || []).join('\n\n')}
@@ -710,7 +730,15 @@ export default function AdminSiteContentPanel({ onToast }) {
             ))}
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={addPolicySection}
+              className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Section</span>
+            </button>
             <button
               type="submit"
               disabled={saving}
