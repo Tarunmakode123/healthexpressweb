@@ -1584,3 +1584,20 @@ export async function setAdminStaffRole({ email, roleCode, isActive = true }) {
     return { success: false, error: err.message };
   }
 }
+
+/**
+ * Remove an internal employee role assignment by ID
+ */
+export async function deleteAdminStaffRole(id) {
+  if (!id) return { success: false, error: 'Missing role assignment ID.' };
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+  try {
+    const { error } = await supabase.from('user_roles').delete().eq('id', id);
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}

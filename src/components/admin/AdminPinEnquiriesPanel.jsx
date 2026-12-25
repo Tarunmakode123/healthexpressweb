@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { MapPin, Phone, RefreshCw, Search, CheckCircle2, MessageSquare, Clock } from 'lucide-react';
+import { MapPin, Phone, RefreshCw, Search, CheckCircle2, MessageSquare, Clock, Trash2 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { openWhatsAppToNumber } from '../../utils/whatsapp';
 
@@ -67,6 +67,22 @@ export default function AdminPinEnquiriesPanel({ onToast }) {
       onToast?.('success', nextStatus === 'waitlist_notified' ? 'Marked as Notified.' : 'Moved back to Pending.');
     } catch (err) {
       onToast?.('error', err.message || 'Failed to update status.');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleDeleteEnquiry = async (row) => {
+    if (!isSupabaseConfigured || !supabase || !row?.id) return;
+    if (!window.confirm(`Delete PIN code enquiry for ${extractPincode(row)}?`)) return;
+    setUpdatingId(row.id);
+    try {
+      const { error } = await supabase.from('enquiries').delete().eq('id', row.id);
+      if (error) throw error;
+      setEnquiries((prev) => prev.filter((item) => item.id !== row.id));
+      onToast?.('success', 'Enquiry deleted.');
+    } catch (err) {
+      onToast?.('error', err.message || 'Failed to delete enquiry.');
     } finally {
       setUpdatingId(null);
     }
@@ -262,6 +278,15 @@ export default function AdminPinEnquiriesPanel({ onToast }) {
                           className="px-3 py-1.5 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 border border-purple-500/40 font-bold cursor-pointer disabled:opacity-50"
                         >
                           {isNotified ? 'Mark Pending' : 'Mark Notified'}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={updatingId === row.id}
+                          onClick={() => handleDeleteEnquiry(row)}
+                          title="Delete enquiry"
+                          className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-900/60 text-rose-400 border border-slate-700 cursor-pointer disabled:opacity-50 inline-flex items-center"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </td>
                     </tr>

@@ -11,11 +11,13 @@ import {
   MapPin,
   Edit3,
   Power,
+  Trash2,
   X,
   CheckCircle2,
   AlertCircle,
   Truck,
 } from 'lucide-react';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import {
   fetchAdminDispatchData,
   createAdminPhlebotomist,
@@ -169,6 +171,24 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
       );
     } catch (err) {
       setFeedback({ type: 'error', text: err.message || 'Failed to update status.' });
+    }
+  };
+
+  const handleDeletePhlebotomist = async (phleb) => {
+    if (!phleb?.id || !isSupabaseConfigured || !supabase) return;
+    if (!window.confirm(`Delete phlebotomist "${phleb.full_name}"? If they have past jobs, disable them instead.`)) return;
+    try {
+      const { error } = await supabase.from('phlebotomists').delete().eq('id', phleb.id);
+      if (error) throw error;
+      setPhlebotomists((prev) => prev.filter((p) => p.id !== phleb.id));
+      setFeedback({ type: 'success', text: `Deleted ${phleb.full_name}.` });
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err.message?.includes('foreign key')
+          ? `Cannot delete ${phleb.full_name} because they have historical jobs. Use the Disable button instead.`
+          : err.message || 'Failed to delete phlebotomist.'
+      });
     }
   };
 
@@ -388,6 +408,15 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
                       title={p.is_active !== false ? 'Disable Phlebotomist' : 'Enable Phlebotomist'}
                     >
                       <Power className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePhlebotomist(p)}
+                      className="p-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-rose-900/60 text-rose-400 cursor-pointer"
+                      title="Delete Phlebotomist"
+                    >
+                      <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>

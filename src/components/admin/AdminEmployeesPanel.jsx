@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ShieldCheck, UserPlus, RefreshCw, AlertTriangle, Power, Users } from 'lucide-react';
-import { fetchAdminStaffRoles, setAdminStaffRole } from '../../services/adminService';
+import { ShieldCheck, UserPlus, RefreshCw, AlertTriangle, Power, Users, Trash2 } from 'lucide-react';
+import { fetchAdminStaffRoles, setAdminStaffRole, deleteAdminStaffRole } from '../../services/adminService';
 
 const STAFF_ROLE_OPTIONS = [
   { code: 'SUPER_ADMIN', label: 'Super Admin', desc: 'Full platform, RBAC, finance, dispatch & settings access' },
@@ -69,6 +69,17 @@ export default function AdminEmployeesPanel({ onToast }) {
       loadRoles();
     } else {
       notify('error', res.error || 'Failed to update role status.');
+    }
+  };
+
+  const handleDeleteRole = async (row) => {
+    if (!window.confirm(`Remove role "${row.role_code}" from ${row.email}?`)) return;
+    const res = await deleteAdminStaffRole(row.id);
+    if (res.success) {
+      notify('success', `Removed ${row.role_code} from ${row.email}.`);
+      loadRoles();
+    } else {
+      notify('error', res.error || 'Failed to remove role.');
     }
   };
 
@@ -194,7 +205,7 @@ export default function AdminEmployeesPanel({ onToast }) {
                         {row.is_active ? 'Active' : 'Inactive'}
                       </span>
                     </td>
-                    <td className="py-3 pl-2 text-right">
+                    <td className="py-3 pl-2 text-right whitespace-nowrap space-x-1.5">
                       <button
                         type="button"
                         onClick={() => handleToggleActive(row)}
@@ -202,6 +213,14 @@ export default function AdminEmployeesPanel({ onToast }) {
                       >
                         <Power className={`w-3 h-3 ${row.is_active ? 'text-emerald-400' : 'text-slate-500'}`} />
                         <span>{row.is_active ? 'Deactivate' : 'Activate'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteRole(row)}
+                        title="Delete role"
+                        className="inline-flex items-center p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </td>
                   </tr>

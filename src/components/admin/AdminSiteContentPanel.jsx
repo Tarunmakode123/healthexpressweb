@@ -911,7 +911,22 @@ export default function AdminSiteContentPanel({ onToast }) {
         <form onSubmit={handleSaveMarketingSections} className="space-y-5 text-xs">
           {/* Trust Strip */}
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <h3 className="text-sm font-bold text-white">1. Trust Strip (&ldquo;Why 10,000+ Patients Trust Health Express&rdquo;)</h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-white">1. Trust Strip (&ldquo;Why 10,000+ Patients Trust Health Express&rdquo;)</h3>
+              <button
+                type="button"
+                onClick={() =>
+                  setTrustStrip({
+                    ...trustStrip,
+                    features: [...(trustStrip.features || []), { title: 'New Feature', subtitle: 'Feature description' }]
+                  })
+                }
+                className="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 font-bold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Add Feature</span>
+              </button>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
@@ -951,6 +966,19 @@ export default function AdminSiteContentPanel({ onToast }) {
                     }}
                     className="flex-1 px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200"
                   />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTrustStrip({
+                        ...trustStrip,
+                        features: (trustStrip.features || []).filter((_, i) => i !== idx)
+                      })
+                    }
+                    title="Delete feature"
+                    className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-900/60 text-rose-400 border border-slate-700 cursor-pointer shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               ))}
             </div>
@@ -1028,9 +1056,35 @@ export default function AdminSiteContentPanel({ onToast }) {
                       }}
                       className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"
                     />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setServicesIntro({
+                          ...servicesIntro,
+                          left_points: (servicesIntro.left_points || []).filter((_, i) => i !== idx)
+                        })
+                      }
+                      title="Delete bullet"
+                      className="p-1 rounded-lg bg-slate-900 hover:bg-rose-900/60 text-rose-400 border border-slate-700 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
                   </div>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setServicesIntro({
+                    ...servicesIntro,
+                    left_points: [...(servicesIntro.left_points || []), { title: 'New Benefit', desc: 'Short description' }]
+                  })
+                }
+                className="px-2.5 py-1 rounded-lg bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/30 font-bold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-3 h-3" />
+                <span>Add Bullet Point</span>
+              </button>
             </div>
 
             <div className="text-[11px] font-bold text-purple-300 uppercase pt-1">Right Column (Our Services &amp; 6 Tiles)</div>
