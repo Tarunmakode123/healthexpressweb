@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   ShieldCheck, Lock, DollarSign, ShoppingBag, FileText, Users, User,
   RefreshCw, CheckCircle2, AlertCircle, Clock, Search, Filter, 
@@ -654,6 +654,12 @@ function AdminDashboardPage() {
   // NAVIGATION & SIDEBAR: 'overview' | 'orders' | 'customers' | 'prescriptions' | 'promotions' | 'payments' | 'analytics' | 'activity' | 'settings'
   const [activeNav, setActiveNav] = useState('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const mainContentRef = useRef(null);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    mainContentRef.current?.scrollTo?.({ top: 0, behavior: 'instant' });
+  }, [activeNav]);
   
   // FILTERS & PAGINATION
   const [orderFilter, setOrderFilter] = useState('ALL');
@@ -2157,7 +2163,7 @@ function AdminDashboardPage() {
       )}
 
       {/* LEFT SIDEBAR NAVIGATION */}
-      <aside className={`w-full md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col shrink-0 transition-all ${isSidebarOpen ? 'block' : 'hidden md:flex'}`}>
+      <aside className={`w-full md:w-64 bg-slate-950 border-r border-slate-800 flex flex-col shrink-0 transition-all md:sticky md:top-0 md:h-screen md:overflow-y-auto ${isSidebarOpen ? 'block' : 'hidden md:flex'}`}>
         <div className="p-5 border-b border-slate-800/80 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-purple-900/80 border border-purple-500/40 p-1.5 overflow-hidden flex items-center justify-center shrink-0">
@@ -2246,7 +2252,7 @@ function AdminDashboardPage() {
       </aside>
 
       {/* MAIN CONTENT AREA */}
-      <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
+      <main ref={mainContentRef} className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
         
         {/* TOP APP BAR & GLOBAL CONTROLS */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-800/80 p-5 rounded-3xl border border-slate-700/80 shadow-xl">
