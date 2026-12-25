@@ -73,13 +73,19 @@ export default function AdminProviderApplicationsPanel({ onToast }) {
     try {
       const { data, error } = await supabase
         .from('enquiries')
-        .select('id, full_name, phone_e164, city, notes, status, created_at')
+        .select('id, enquiry_code, notes, status, created_at, patients:patient_id (full_name, phone_e164, city)')
         .in('status', ['provider_pending', 'provider_contacted', 'provider_onboarded'])
         .order('created_at', { ascending: false })
         .limit(500);
 
       if (error) throw error;
-      setApplications(data || []);
+      const normalized = (data || []).map((row) => ({
+        ...row,
+        full_name: row.patients?.full_name || '',
+        phone_e164: row.patients?.phone_e164 || '',
+        city: row.patients?.city || ''
+      }));
+      setApplications(normalized);
     } catch (err) {
       console.error('Failed to fetch provider applications:', err);
       onToast?.('error', err.message || 'Unable to load provider applications.');

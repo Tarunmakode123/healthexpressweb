@@ -28,13 +28,19 @@ export default function AdminPinEnquiriesPanel({ onToast }) {
     try {
       const { data, error } = await supabase
         .from('enquiries')
-        .select('id, full_name, phone_e164, city, notes, status, created_at')
-        .or('status.in.(waitlist_pending,waitlist_notified),city.ilike.PIN %')
+        .select('id, enquiry_code, notes, status, created_at, patients:patient_id (full_name, phone_e164, city)')
+        .or('status.in.(waitlist_pending,waitlist_notified),notes.ilike.%PIN%')
         .order('created_at', { ascending: false })
         .limit(500);
 
       if (error) throw error;
-      setEnquiries(data || []);
+      const normalized = (data || []).map((row) => ({
+        ...row,
+        full_name: row.patients?.full_name || '',
+        phone_e164: row.patients?.phone_e164 || '',
+        city: row.patients?.city || ''
+      }));
+      setEnquiries(normalized);
     } catch (err) {
       console.error('Failed to fetch PIN enquiries:', err);
       onToast?.('error', err.message || 'Unable to load PIN code enquiries.');
