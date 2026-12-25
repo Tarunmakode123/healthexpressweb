@@ -1368,14 +1368,27 @@ export async function fetchAdminProviderOfferings(providerId) {
   if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.', offerings: [] };
 
   try {
-    const { data, error } = await supabase
-      .from('provider_services')
-      .select('*, services ( id, service_name, slug, category_name, service_code, mrp, selling_price )')
-      .eq('provider_id', providerId)
-      .order('updated_at', { ascending: false });
+    const pageSize = 1000;
+    const allRows = [];
+    let from = 0;
 
-    if (error) return { success: false, error: error.message, offerings: [] };
-    return { success: true, offerings: data || [] };
+    while (true) {
+      const { data, error } = await supabase
+        .from('provider_services')
+        .select('*, services ( id, service_name, slug, category_name, service_code, mrp, selling_price )')
+        .eq('provider_id', providerId)
+        .order('updated_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, from + pageSize - 1);
+
+      if (error) return { success: false, error: error.message, offerings: [] };
+      const batch = data || [];
+      allRows.push(...batch);
+      if (batch.length < pageSize) break;
+      from += pageSize;
+    }
+
+    return { success: true, offerings: allRows };
   } catch (err) {
     return { success: false, error: err.message, offerings: [] };
   }
