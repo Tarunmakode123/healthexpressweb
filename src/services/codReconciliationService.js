@@ -34,7 +34,7 @@ export async function fetchAdminCodCollections(statusFilter = 'ALL') {
       .from('cod_collections')
       .select(`
         *,
-        phlebotomists:phlebotomist_id (id, full_name, phone_e164, employee_code),
+        phlebotomists:phlebotomist_id (id, full_name, phone, employee_code),
         orders:order_id (id, order_code, customer_name, customer_phone)
       `)
       .order('collected_at', { ascending: false })
