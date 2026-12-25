@@ -1,5 +1,6 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import { VERIFIED_CONTACT_INFO } from '../data/siteContent.js';
+import { DOCTORS, findDoctorBySlug } from '../data/doctors.js';
 
 export const DEFAULT_HERO_CONFIG = {
   headline_prefix: 'Your Personal',
@@ -227,6 +228,217 @@ export async function upsertAdminSiteContent({ key, label, category = 'general',
     if (error) return { success: false, error: error.message };
     invalidateSiteContentCache();
     return { success: true, item: data };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// PHASE 2: DYNAMIC TELEMEDICINE DOCTORS
+// ---------------------------------------------------------------------------
+
+let cachedDoctorsList = null;
+let doctorsCacheTimestamp = 0;
+
+export function invalidateDoctorsCache() {
+  cachedDoctorsList = null;
+  doctorsCacheTimestamp = 0;
+}
+
+export function normalizeDoctorRecord(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    initials: row.initials || 'DR',
+    image: row.image || '',
+    gradient: row.gradient || 'from-purple-100 via-violet-50 to-indigo-100',
+    avatarBg: row.avatar_bg ?? row.avatarBg ?? 'bg-purple-700',
+    designation: row.designation || 'Specialist',
+    degree: row.degree || 'MBBS',
+    startingPrice: Number(row.starting_price ?? row.startingPrice ?? 499),
+    modes: Array.isArray(row.modes) && row.modes.length > 0 ? row.modes : ['Video', 'Audio'],
+    availability: row.availability || 'Appointment Required',
+    verified: row.verified !== false,
+    rating: String(row.rating || '4.9'),
+    experience: row.experience || '5+ Years',
+    languages: Array.isArray(row.languages) && row.languages.length > 0 ? row.languages : ['English', 'Hindi'],
+    bio: row.bio || '',
+    conditionsTreated: Array.isArray(row.conditions_treated)
+      ? row.conditions_treated
+      : Array.isArray(row.conditionsTreated)
+        ? row.conditionsTreated
+        : [],
+    education: Array.isArray(row.education) ? row.education : [],
+    consultationIncludes: Array.isArray(row.consultation_includes)
+      ? row.consultation_includes
+      : Array.isArray(row.consultationIncludes)
+        ? row.consultationIncludes
+        : [],
+    faqs: Array.isArray(row.faqs) ? row.faqs : [],
+    displayOrder: Number(row.display_order ?? row.displayOrder ?? 100),
+    isActive: row.is_active !== false
+  };
+}
+
+export async function fetchDoctorsList(forceRefresh = false) {
+  if (!forceRefresh && cachedDoctorsList && Date.now() - doctorsCacheTimestamp < CACHE_TTL_MS) {
+    return cachedDoctorsList;
+  }
+  if (!isSupabaseConfigured || !supabase) {
+    return DOCTORS;
+  }
+  try {
+    const { data, error } = await supabase
+      .from('doctors')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error || !Array.isArray(data) || data.length === 0) {
+      return DOCTORS;
+    }
+    const normalized = data.map(normalizeDoctorRecord).filter(Boolean);
+    cachedDoctorsList = normalized;
+    doctorsCacheTimestamp = Date.now();
+    return normalized;
+  } catch {
+    return DOCTORS;
+  }
+}
+
+export async function fetchDoctorBySlug(slug) {
+  const cleanSlug = String(slug || '').trim();
+  if (!cleanSlug) return null;
+  if (!isSupabaseConfigured || !supabase) {
+    return findDoctorBySlug(cleanSlug);
+  }
+  try {
+    const { data, error } = await supabase
+      .from('doctors')
+      .select('*')
+      .eq('slug', cleanSlug)
+      .eq('is_active', true)
+      .maybeSingle();
+
+    if (error || !data) {
+      return findDoctorBySlug(cleanSlug);
+    }
+    return normalizeDoctorRecord(data);
+  } catch {
+    return findDoctorBySlug(cleanSlug);
+  }
+}
+
+export async function fetchAdminDoctors() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.', doctors: [] };
+  }
+  try {
+    const { data, error } = await supabase
+      .from('doctors')
+      .select('*')
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      const msg = error.message || '';
+      const migrationPending = error.code === '42P01' || msg.includes('doctors');
+      return {
+        success: false,
+        migrationPending,
+        error: migrationPending
+          ? 'Dynamic Doctors migration (20261226_dynamic_doctors.sql) has not been executed yet.'
+          : msg,
+        doctors: []
+      };
+    }
+    return { success: true, doctors: (data || []).map(normalizeDoctorRecord) };
+  } catch (err) {
+    return { success: false, error: err.message, doctors: [] };
+  }
+}
+
+function slugifyDoctorName(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+}
+
+export async function upsertAdminDoctor(payload) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+  const name = String(payload?.name || '').trim();
+  if (!name) return { success: false, error: 'Doctor name is required.' };
+  const slug = String(payload?.slug || '').trim() || slugifyDoctorName(name);
+  if (!slug) return { success: false, error: 'Valid slug is required.' };
+
+  const toArray = (v) =>
+    Array.isArray(v)
+      ? v.map((s) => String(s).trim()).filter(Boolean)
+      : String(v || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+  const row = {
+    slug,
+    name,
+    initials: String(payload.initials || name.replace(/^Dr\.?\s+/i, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || 'DR'),
+    image: String(payload.image || '').trim() || null,
+    gradient: String(payload.gradient || 'from-purple-100 via-violet-50 to-indigo-100').trim(),
+    avatar_bg: String(payload.avatarBg || payload.avatar_bg || 'bg-purple-700').trim(),
+    designation: String(payload.designation || 'General Physician').trim(),
+    degree: String(payload.degree || 'MBBS').trim(),
+    starting_price: Number(payload.startingPrice ?? payload.starting_price ?? 499) || 499,
+    modes: toArray(payload.modes?.length ? payload.modes : 'Video, Audio'),
+    availability: String(payload.availability || 'Appointment Required').trim(),
+    verified: payload.verified !== false,
+    rating: String(payload.rating || '4.9').trim(),
+    experience: String(payload.experience || '5+ Years').trim(),
+    languages: toArray(payload.languages?.length ? payload.languages : 'English, Hindi'),
+    bio: String(payload.bio || '').trim(),
+    conditions_treated: toArray(payload.conditionsTreated ?? payload.conditions_treated),
+    education: Array.isArray(payload.education)
+      ? payload.education.map((s) => String(s).trim()).filter(Boolean)
+      : String(payload.education || '').split('\n').map((s) => s.trim()).filter(Boolean),
+    consultation_includes: Array.isArray(payload.consultationIncludes ?? payload.consultation_includes)
+      ? (payload.consultationIncludes ?? payload.consultation_includes).map((s) => String(s).trim()).filter(Boolean)
+      : String(payload.consultationIncludes || '').split('\n').map((s) => s.trim()).filter(Boolean),
+    faqs: Array.isArray(payload.faqs) ? payload.faqs : [],
+    display_order: Number(payload.displayOrder ?? payload.display_order ?? 100) || 100,
+    is_active: payload.isActive !== false && payload.is_active !== false,
+    updated_at: new Date().toISOString()
+  };
+
+  try {
+    const query = payload.id
+      ? supabase.from('doctors').update(row).eq('id', payload.id).select().single()
+      : supabase.from('doctors').insert([row]).select().single();
+
+    const { data, error } = await query;
+    if (error) return { success: false, error: error.message };
+    invalidateDoctorsCache();
+    return { success: true, doctor: normalizeDoctorRecord(data) };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function deleteAdminDoctor(id) {
+  if (!id) return { success: false, error: 'Missing doctor ID.' };
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+  try {
+    const { error } = await supabase.from('doctors').delete().eq('id', id);
+    if (error) return { success: false, error: error.message };
+    invalidateDoctorsCache();
+    return { success: true };
   } catch (err) {
     return { success: false, error: err.message };
   }

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Stethoscope, Video, MessageSquare, Clock, ShieldCheck, Sparkles, ArrowRight, Phone, Award, Star, Search, Upload } from 'lucide-react';
 import { openWhatsApp } from '../../utils/whatsapp';
 import { DOCTORS } from '../../data/doctors';
+import { fetchDoctorsList } from '../../services/cmsService';
 import {
   HdVideoConsultIcon,
   LabIntegrationIcon,
@@ -26,7 +27,17 @@ export default function TelemedicinePage({ onOpenUploadModal }) {
     setSubmitted(true);
   };
 
-  const doctors = DOCTORS;
+  const [doctors, setDoctors] = useState(DOCTORS);
+
+  useEffect(() => {
+    let active = true;
+    fetchDoctorsList().then((list) => {
+      if (active && Array.isArray(list) && list.length > 0) {
+        setDoctors(list);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const filteredDoctors = specialtySearch.trim()
     ? doctors.filter((doc) => {

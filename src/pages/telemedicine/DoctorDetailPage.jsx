@@ -1,19 +1,45 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ChevronRight, ChevronDown, ShieldCheck, Star, Award, Clock, Globe,
   Video, Phone, MessageSquare, Upload, ArrowRight, CheckCircle2, Stethoscope, ArrowLeft
 } from 'lucide-react';
 import { findDoctorBySlug } from '../../data/doctors';
+import { fetchDoctorBySlug } from '../../services/cmsService';
 import { DoctorSpecialtyIcon } from '../../components/common/TelemedicineIcons';
 import { openWhatsApp } from '../../utils/whatsapp';
 import { HEALTH_MANAGER_PHONE } from '../../config/constants';
 
 export default function DoctorDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();
-  const doctor = findDoctorBySlug(slug);
+  const [doctor, setDoctor] = useState(() => findDoctorBySlug(slug));
+  const [loadingDoctor, setLoadingDoctor] = useState(() => !findDoctorBySlug(slug));
   const [selectedMode, setSelectedMode] = useState(doctor?.modes?.[0] || 'Video');
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    const localMatch = findDoctorBySlug(slug);
+    setDoctor(localMatch);
+    setLoadingDoctor(!localMatch);
+    fetchDoctorBySlug(slug).then((liveDoc) => {
+      if (!active) return;
+      if (liveDoc) {
+        setDoctor(liveDoc);
+        setSelectedMode((prev) => (liveDoc.modes?.includes(prev) ? prev : liveDoc.modes?.[0] || 'Video'));
+      }
+      setLoadingDoctor(false);
+    });
+    return () => { active = false; };
+  }, [slug]);
+
+  if (loadingDoctor) {
+    return (
+      <div className="min-h-screen bg-[#FFFFFF] py-16 px-4 text-center text-xs text-slate-500">
+        Loading specialist profile...
+      </div>
+    );
+  }
 
   if (!doctor) {
     return (

@@ -5,7 +5,10 @@ import {
   DEFAULT_HERO_PACKAGE_BANNERS,
   mergeSiteContentRows,
   normalizeHeroPackageBanners,
-  fetchSiteContentMap
+  fetchSiteContentMap,
+  normalizeDoctorRecord,
+  fetchDoctorsList,
+  fetchDoctorBySlug
 } from '../src/services/cmsService.js';
 
 test('mergeSiteContentRows overrides defaults with DB rows and preserves missing keys', () => {
@@ -48,4 +51,32 @@ test('fetchSiteContentMap returns defaults cleanly when Supabase is not configur
   const map = await fetchSiteContentMap(true);
   assert.equal(map.hero_config.headline_highlight, 'Health Manager,');
   assert.equal(map.hero_package_banners.items.length, 5);
+});
+
+test('normalizeDoctorRecord maps DB snake_case fields to UI shape cleanly', () => {
+  const doc = normalizeDoctorRecord({
+    id: 'doc-1',
+    slug: 'dr-test',
+    name: 'Dr. Test Kumar',
+    designation: 'Cardiologist',
+    degree: 'MBBS, DM',
+    starting_price: 799,
+    avatar_bg: 'bg-rose-600',
+    conditions_treated: ['Hypertension', 'Arrhythmia'],
+    consultation_includes: ['Video consult'],
+    is_active: true
+  });
+
+  assert.equal(doc.startingPrice, 799);
+  assert.equal(doc.avatarBg, 'bg-rose-600');
+  assert.deepEqual(doc.conditionsTreated, ['Hypertension', 'Arrhythmia']);
+  assert.deepEqual(doc.consultationIncludes, ['Video consult']);
+  assert.equal(doc.isActive, true);
+});
+
+test('fetchDoctorsList and fetchDoctorBySlug fall back to static doctors when offline', async () => {
+  const list = await fetchDoctorsList(true);
+  assert.ok(list.length >= 8);
+  const doc = await fetchDoctorBySlug('dr-ananya-sharma');
+  assert.equal(doc.name, 'Dr. Ananya Sharma');
 });
