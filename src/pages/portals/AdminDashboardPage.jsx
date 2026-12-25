@@ -28,6 +28,7 @@ import AdminSiteContentPanel from '../../components/admin/AdminSiteContentPanel'
 import AdminDoctorsPanel from '../../components/admin/AdminDoctorsPanel';
 import AdminSurgeriesPanel from '../../components/admin/AdminSurgeriesPanel';
 import AdminArticlesPanel from '../../components/admin/AdminArticlesPanel';
+import BulkImportModal from '../../components/admin/BulkImportModal';
 import { useAuth } from '../../context/AuthContext';
 import AdminOrderItemAddBox from '../../components/admin/AdminOrderItemAddBox';
 import { removeOrderItem } from '../../services/orderAdjustmentService';
@@ -665,6 +666,7 @@ function AdminDashboardPage() {
     navigate(tabId === 'overview' ? '/admin' : `/admin/${tabId}`);
   };
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [showServiceBulkImport, setShowServiceBulkImport] = useState(false);
   const [sidebarSearch, setSidebarSearch] = useState('');
   const [openNavGroups, setOpenNavGroups] = useState({
     operations: true,
@@ -2788,6 +2790,14 @@ function AdminDashboardPage() {
                 </button>
 
                 <button
+                  onClick={() => setShowServiceBulkImport(true)}
+                  className="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-purple-200 border border-slate-700 font-bold text-xs flex items-center gap-2 cursor-pointer transition-all"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Bulk CSV</span>
+                </button>
+
+                <button
                   onClick={handleOpenAddServiceModal}
                   className="px-5 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer"
                 >
@@ -4262,6 +4272,14 @@ function AdminDashboardPage() {
         {activeNav === 'articles' && (
           <AdminArticlesPanel onToast={(type, msg) => showToast(msg, type)} />
         )}
+
+        <BulkImportModal
+          open={showServiceBulkImport}
+          entityType="services"
+          onClose={() => setShowServiceBulkImport(false)}
+          onSuccess={loadCatalogServices}
+          onToast={(type, msg) => showToast(msg, type)}
+        />
 
         {activeNav === 'site-content' && (
           <AdminSiteContentPanel onToast={(type, msg) => showToast(msg, type)} />

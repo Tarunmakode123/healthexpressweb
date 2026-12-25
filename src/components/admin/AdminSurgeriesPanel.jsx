@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Activity, Plus, Pencil, Trash2, RefreshCw, AlertTriangle,
-  Search, X, Save, Power
+  Search, X, Save, Power, Upload
 } from 'lucide-react';
 import {
   fetchAdminSurgeries,
@@ -10,6 +10,8 @@ import {
 } from '../../services/cmsService';
 import { POPULAR_SURGERIES_CATEGORIES } from '../../data/surgeries';
 import { ConfirmDialog } from './AdminUiKit';
+import BulkImportModal from './BulkImportModal';
+import CustomFieldsEditor from './CustomFieldsEditor';
 
 const EMPTY_SURGERY_FORM = {
   id: null,
@@ -36,6 +38,7 @@ export default function AdminSurgeriesPanel({ onToast }) {
   const [saving, setSaving] = useState(false);
   const [confirmDeleteSurgery, setConfirmDeleteSurgery] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   const notify = useCallback((type, msg) => {
     if (onToast) onToast(type, msg);
@@ -84,6 +87,7 @@ export default function AdminSurgeriesPanel({ onToast }) {
       description: s.description || '',
       whyDone: s.whyDone || '',
       preparation: s.preparation || '',
+      customFields: s.customFields || {},
       displayOrder: s.displayOrder ?? 100,
       isActive: s.isActive !== false
     });
@@ -159,6 +163,14 @@ export default function AdminSurgeriesPanel({ onToast }) {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBulkImport(true)}
+            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 border border-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Bulk CSV</span>
           </button>
           <button
             type="button"
@@ -377,6 +389,12 @@ export default function AdminSurgeriesPanel({ onToast }) {
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
                 />
               </div>
+
+              <CustomFieldsEditor
+                entityType="surgeries"
+                value={form.customFields || {}}
+                onChange={(cf) => setForm({ ...form, customFields: cf })}
+              />
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-slate-800">
@@ -420,6 +438,14 @@ export default function AdminSurgeriesPanel({ onToast }) {
         loading={deleting}
         onConfirm={handleDelete}
         onCancel={() => setConfirmDeleteSurgery(null)}
+      />
+
+      <BulkImportModal
+        open={showBulkImport}
+        entityType="surgeries"
+        onClose={() => setShowBulkImport(false)}
+        onSuccess={loadSurgeries}
+        onToast={notify}
       />
     </div>
   );

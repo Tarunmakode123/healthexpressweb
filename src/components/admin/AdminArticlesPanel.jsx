@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   BookOpen, Plus, Pencil, Trash2, RefreshCw, AlertTriangle,
-  Search, X, Save, Power
+  Search, X, Save, Power, Upload
 } from 'lucide-react';
 import {
   fetchAdminArticles,
@@ -10,6 +10,8 @@ import {
 } from '../../services/cmsService';
 import { ARTICLE_CATEGORIES } from '../../data/articles';
 import { ConfirmDialog, MediaUploadInput, RichTextToolbarEditor } from './AdminUiKit';
+import BulkImportModal from './BulkImportModal';
+import CustomFieldsEditor from './CustomFieldsEditor';
 
 const EMPTY_ARTICLE_FORM = {
   dbId: null,
@@ -42,6 +44,7 @@ export default function AdminArticlesPanel({ onToast }) {
   const [saving, setSaving] = useState(false);
   const [confirmDeleteArticle, setConfirmDeleteArticle] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   const notify = useCallback((type, msg) => {
     if (onToast) onToast(type, msg);
@@ -96,6 +99,7 @@ export default function AdminArticlesPanel({ onToast }) {
       summary: a.summary || '',
       keyTakeaways: Array.isArray(a.keyTakeaways) ? a.keyTakeaways.join('\n') : '',
       content: a.content || '',
+      customFields: a.customFields || {},
       isFeatured: Boolean(a.isFeatured),
       isActive: a.isActive !== false
     });
@@ -177,6 +181,14 @@ export default function AdminArticlesPanel({ onToast }) {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBulkImport(true)}
+            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 border border-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Bulk CSV</span>
           </button>
           <button
             type="button"
@@ -442,6 +454,13 @@ export default function AdminArticlesPanel({ onToast }) {
                   onChange={(html) => setForm({ ...form, content: html })}
                 />
               </div>
+              <div className="sm:col-span-2">
+                <CustomFieldsEditor
+                  entityType="articles"
+                  value={form.customFields || {}}
+                  onChange={(cf) => setForm({ ...form, customFields: cf })}
+                />
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
@@ -496,6 +515,14 @@ export default function AdminArticlesPanel({ onToast }) {
         loading={deleting}
         onConfirm={handleDeleteDb}
         onCancel={() => setConfirmDeleteArticle(null)}
+      />
+
+      <BulkImportModal
+        open={showBulkImport}
+        entityType="articles"
+        onClose={() => setShowBulkImport(false)}
+        onSuccess={loadArticles}
+        onToast={notify}
       />
     </div>
   );

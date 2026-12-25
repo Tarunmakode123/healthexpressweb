@@ -545,6 +545,7 @@ export function normalizeDoctorRecord(row) {
         ? row.consultationIncludes
         : [],
     faqs: Array.isArray(row.faqs) ? row.faqs : [],
+    customFields: row.custom_fields && typeof row.custom_fields === 'object' ? row.custom_fields : {},
     displayOrder: Number(row.display_order ?? row.displayOrder ?? 100),
     isActive: row.is_active !== false
   };
@@ -678,6 +679,7 @@ export async function upsertAdminDoctor(payload) {
       ? (payload.consultationIncludes ?? payload.consultation_includes).map((s) => String(s).trim()).filter(Boolean)
       : String(payload.consultationIncludes || '').split('\n').map((s) => s.trim()).filter(Boolean),
     faqs: Array.isArray(payload.faqs) ? payload.faqs : [],
+    custom_fields: payload.customFields && typeof payload.customFields === 'object' ? payload.customFields : (payload.custom_fields || {}),
     display_order: Number(payload.displayOrder ?? payload.display_order ?? 100) || 100,
     is_active: payload.isActive !== false && payload.is_active !== false,
     updated_at: new Date().toISOString()
@@ -756,6 +758,7 @@ export function normalizeSurgeryRecord(row) {
     description: row.description || '',
     whyDone: row.why_done ?? row.whyDone ?? '',
     preparation: row.preparation || '',
+    customFields: row.custom_fields && typeof row.custom_fields === 'object' ? row.custom_fields : {},
     displayOrder: Number(row.display_order ?? row.displayOrder ?? 100),
     isActive: row.is_active !== false
   };
@@ -857,6 +860,7 @@ export async function upsertAdminSurgery(payload) {
     description: String(payload.description || '').trim(),
     why_done: String(payload.whyDone ?? payload.why_done ?? '').trim(),
     preparation: String(payload.preparation || '').trim(),
+    custom_fields: payload.customFields && typeof payload.customFields === 'object' ? payload.customFields : (payload.custom_fields || {}),
     display_order: Number(payload.displayOrder ?? payload.display_order ?? 100) || 100,
     is_active: payload.isActive !== false && payload.is_active !== false,
     updated_at: new Date().toISOString()
@@ -926,6 +930,7 @@ export function normalizeArticleRecord(row) {
         : [],
     faqs: Array.isArray(row.faqs) ? row.faqs : [],
     content: row.content || '',
+    customFields: row.custom_fields && typeof row.custom_fields === 'object' ? row.custom_fields : {},
     isActive: row.is_active !== false && row.isActive !== false,
     inDatabase: Boolean(row.id && !row.isStaticFallback)
   };
@@ -1061,6 +1066,7 @@ export async function upsertAdminArticle(payload) {
     key_takeaways: takeaways,
     faqs: Array.isArray(payload.faqs) ? payload.faqs : [],
     content: String(payload.content || '').trim(),
+    custom_fields: payload.customFields && typeof payload.customFields === 'object' ? payload.customFields : (payload.custom_fields || {}),
     is_active: payload.isActive !== false && payload.is_active !== false,
     updated_at: new Date().toISOString()
   };

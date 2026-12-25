@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Stethoscope, Plus, Pencil, Trash2, RefreshCw, AlertTriangle,
-  Search, X, Save, Power
+  Search, X, Save, Power, Upload
 } from 'lucide-react';
 import {
   fetchAdminDoctors,
@@ -9,6 +9,8 @@ import {
   deleteAdminDoctor
 } from '../../services/cmsService';
 import { ConfirmDialog, MediaUploadInput } from './AdminUiKit';
+import BulkImportModal from './BulkImportModal';
+import CustomFieldsEditor from './CustomFieldsEditor';
 
 const EMPTY_DOCTOR_FORM = {
   id: null,
@@ -43,6 +45,7 @@ export default function AdminDoctorsPanel({ onToast }) {
   const [saving, setSaving] = useState(false);
   const [confirmDeleteDoc, setConfirmDeleteDoc] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [showBulkImport, setShowBulkImport] = useState(false);
 
   const notify = useCallback((type, msg) => {
     if (onToast) onToast(type, msg);
@@ -92,6 +95,7 @@ export default function AdminDoctorsPanel({ onToast }) {
       conditionsTreated: Array.isArray(doc.conditionsTreated) ? doc.conditionsTreated.join(', ') : '',
       education: Array.isArray(doc.education) ? doc.education.join('\n') : '',
       consultationIncludes: Array.isArray(doc.consultationIncludes) ? doc.consultationIncludes.join('\n') : '',
+      customFields: doc.customFields || {},
       displayOrder: doc.displayOrder ?? 100,
       isActive: doc.isActive !== false
     });
@@ -166,6 +170,14 @@ export default function AdminDoctorsPanel({ onToast }) {
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowBulkImport(true)}
+            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-purple-200 border border-slate-700 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Bulk CSV</span>
           </button>
           <button
             type="button"
@@ -431,6 +443,13 @@ export default function AdminDoctorsPanel({ onToast }) {
                   className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
                 />
               </div>
+              <div className="sm:col-span-2">
+                <CustomFieldsEditor
+                  entityType="doctors"
+                  value={form.customFields || {}}
+                  onChange={(cf) => setForm({ ...form, customFields: cf })}
+                />
+              </div>
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-slate-800">
@@ -474,6 +493,14 @@ export default function AdminDoctorsPanel({ onToast }) {
         loading={deleting}
         onConfirm={handleDelete}
         onCancel={() => setConfirmDeleteDoc(null)}
+      />
+
+      <BulkImportModal
+        open={showBulkImport}
+        entityType="doctors"
+        onClose={() => setShowBulkImport(false)}
+        onSuccess={loadDoctors}
+        onToast={notify}
       />
     </div>
   );
