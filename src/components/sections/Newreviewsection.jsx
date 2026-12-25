@@ -1,5 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Star, ChevronLeft, ChevronRight, Quote, CheckCircle2, Sparkles } from 'lucide-react';
+import { DEFAULT_HOMEPAGE_REVIEWS, fetchSiteContentMap } from '../../services/cmsService';
 
 const INDIAN_REVIEWS = [
   {
@@ -76,6 +77,18 @@ const INDIAN_REVIEWS = [
 
 export default function TestimonialsSection() {
   const scrollRef = useRef(null);
+  const [reviews, setReviews] = useState(DEFAULT_HOMEPAGE_REVIEWS.length ? DEFAULT_HOMEPAGE_REVIEWS : INDIAN_REVIEWS);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (!active) return;
+      if (Array.isArray(map?.homepage_reviews?.items) && map.homepage_reviews.items.length > 0) {
+        setReviews(map.homepage_reviews.items);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const scroll = (direction) => {
     if (scrollRef.current) {
@@ -153,7 +166,7 @@ export default function TestimonialsSection() {
           className="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth pb-4 pt-2 -mx-4 px-4 sm:mx-0 sm:px-0"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {INDIAN_REVIEWS.map((item, idx) => (
+          {reviews.map((item, idx) => (
             <div 
               key={idx}
               className="w-[300px] sm:w-[340px] shrink-0 review-card-box rounded-2xl p-6 flex flex-col justify-between group relative text-left"

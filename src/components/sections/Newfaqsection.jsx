@@ -1,35 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ChevronDown, HelpCircle, ShieldCheck, Sparkles } from 'lucide-react';
+import { DEFAULT_HOMEPAGE_FAQS, fetchSiteContentMap } from '../../services/cmsService';
 
 export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState(null); // No FAQ active/open by default
+  const [faqs, setFaqs] = useState(DEFAULT_HOMEPAGE_FAQS);
 
-  const faqs = [
-    {
-      question: "What is Health Express?",
-      answer: "Health Express is a healthcare platform that helps people discover, compare and arrange healthcare services through participating providers. Services include diagnostics, imaging, home healthcare nursing, genetic testing, and preventive healthcare, depending on location and availability."
-    },
-    {
-      question: "How does Health Express work?",
-      answer: "Start by uploading your prescription or medical order, or tell us what healthcare service you need. Health Express helps identify relevant services and participating providers, after which you can review the available option and proceed with booking."
-    },
-    {
-      question: "Can I upload a prescription or medical order?",
-      answer: "Yes. You can upload a prescription or medical order through Health Express where the service is supported. Our team or platform can use the information provided to help identify relevant healthcare services."
-    },
-    {
-      question: "Can I book healthcare services at home?",
-      answer: "Depending on your location and service availability, Health Express may provide access to home sample collection, nursing and other home healthcare services through participating providers."
-    },
-    {
-      question: "Does Health Express provide medical advice?",
-      answer: "Health Express is primarily a healthcare marketplace and coordination platform. Medical diagnosis and treatment decisions should be made with an appropriately qualified healthcare professional. Information provided through the Health Library is intended for education and should not replace professional medical advice."
-    },
-    {
-      question: "Where is Health Express available?",
-      answer: "Availability depends on the healthcare service and location. Explore your city or start by telling us what you need, and we can help identify available options."
-    }
-  ];
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (!active) return;
+      if (Array.isArray(map?.homepage_faqs?.items) && map.homepage_faqs.items.length > 0) {
+        setFaqs(map.homepage_faqs.items);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const toggleFaq = (index) => {
     setOpenIndex(openIndex === index ? null : index);

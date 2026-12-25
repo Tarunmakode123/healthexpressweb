@@ -70,10 +70,105 @@ export const DEFAULT_HERO_PACKAGE_BANNERS = [
   }
 ];
 
+export const DEFAULT_MARQUEE_ITEMS = [
+  'Longevity',
+  'Optimization',
+  'Metabolic Health',
+  "Men's Hormones",
+  "Women's Hormones",
+  'Obesity',
+  'Athletic Performance',
+  'Diet Optimization',
+  'Supplement Protocols',
+  'Weight Loss',
+  'Injury Prevention',
+  'Advanced Diagnostics',
+  'DEXA Scans',
+  'Disease Prevention',
+  'Blood Biomarkers',
+  'Care Coordination',
+  'Holistic Approach'
+];
+
+export const DEFAULT_HOMEPAGE_FAQS = [
+  {
+    question: 'What is Health Express?',
+    answer: 'Health Express is a healthcare platform that helps people discover, compare and arrange healthcare services through participating providers. Services include diagnostics, imaging, home healthcare nursing, genetic testing, and preventive healthcare, depending on location and availability.'
+  },
+  {
+    question: 'How does Health Express work?',
+    answer: 'Start by uploading your prescription or medical order, or tell us what healthcare service you need. Health Express helps identify relevant services and participating providers, after which you can review the available option and proceed with booking.'
+  },
+  {
+    question: 'Can I upload a prescription or medical order?',
+    answer: 'Yes. You can upload a prescription or medical order through Health Express where the service is supported. Our team or platform can use the information provided to help identify relevant healthcare services.'
+  },
+  {
+    question: 'Can I book healthcare services at home?',
+    answer: 'Depending on your location and service availability, Health Express may provide access to home sample collection, nursing and other home healthcare services through participating providers.'
+  },
+  {
+    question: 'Does Health Express provide medical advice?',
+    answer: 'Health Express is primarily a healthcare marketplace and coordination platform. Medical diagnosis and treatment decisions should be made with an appropriately qualified healthcare professional. Information provided through the Health Library is intended for education and should not replace professional medical advice.'
+  },
+  {
+    question: 'Where is Health Express available?',
+    answer: 'Availability depends on the healthcare service and location. Explore your city or start by telling us what you need, and we can help identify available options.'
+  }
+];
+
+export const DEFAULT_HOMEPAGE_REVIEWS = [
+  {
+    name: 'Rajesh Sharma',
+    location: 'Indiranagar, Bangalore',
+    rating: 5,
+    date: '2 days ago',
+    review: "Health Express made my father's diabetes and lipid profile testing extremely hassle-free. The phlebotomist came right on time for home collection, and we received 100% accurate NABL verified reports within 6 hours!"
+  },
+  {
+    name: 'Priya Verma',
+    location: 'Koramangala, Bangalore',
+    rating: 5,
+    date: '1 week ago',
+    review: 'Outstanding service! Transparent pricing with huge discounts compared to local labs. Their dedicated health manager coordinated everything seamlessly on WhatsApp.'
+  },
+  {
+    name: 'Amitabh Banerjee',
+    location: 'Jayanagar, Bangalore',
+    rating: 5,
+    date: '3 days ago',
+    review: 'Very professional team. Booking a CBC test took literally one click, and the digital reports were secure and easy to download. Highly recommended for families.'
+  },
+  {
+    name: 'Sneha Patel',
+    location: 'Whitefield, Bangalore',
+    rating: 5,
+    date: '2 weeks ago',
+    review: 'I was struggling to schedule a thyroid profile and X-ray coordination for my mother. Health Express solved it all in one place. Amazing support and fast service!'
+  },
+  {
+    name: 'Vikram Singh',
+    location: 'HSR Layout, Bangalore',
+    rating: 5,
+    date: '5 days ago',
+    review: 'Clean, fast, and reliable. The free home collection executive was extremely courteous and followed all safety protocols. 5 stars for accuracy and speed.'
+  },
+  {
+    name: 'Ananya Deshmukh',
+    location: 'JP Nagar, Bangalore',
+    rating: 5,
+    date: 'Yesterday',
+    review: 'Super fast report delivery! I got my HbA1c test results in just a few hours. The digital dashboard is very clean and easy to access anytime.'
+  }
+];
+
 export const DEFAULT_SITE_CONTENT_MAP = {
   hero_config: DEFAULT_HERO_CONFIG,
   hero_package_banners: { items: DEFAULT_HERO_PACKAGE_BANNERS },
-  contact_info: { ...VERIFIED_CONTACT_INFO }
+  contact_info: { ...VERIFIED_CONTACT_INFO },
+  marquee_strip: { items: DEFAULT_MARQUEE_ITEMS },
+  homepage_faqs: { items: DEFAULT_HOMEPAGE_FAQS },
+  homepage_reviews: { items: DEFAULT_HOMEPAGE_REVIEWS }
 };
 
 let cachedContentMap = null;

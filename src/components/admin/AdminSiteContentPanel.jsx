@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   Globe, Save, RefreshCw, AlertTriangle, Plus, Trash2,
-  Sparkles, Phone, Scale, Layout
+  Sparkles, Phone, Scale, Layout, HelpCircle, Star, Tag
 } from 'lucide-react';
 import {
   DEFAULT_HERO_CONFIG,
   DEFAULT_HERO_PACKAGE_BANNERS,
+  DEFAULT_MARQUEE_ITEMS,
+  DEFAULT_HOMEPAGE_FAQS,
+  DEFAULT_HOMEPAGE_REVIEWS,
   fetchAdminSiteContent,
   upsertAdminSiteContent
 } from '../../services/cmsService';
@@ -38,6 +41,9 @@ export default function AdminSiteContentPanel({ onToast }) {
   const [heroForm, setHeroForm] = useState(DEFAULT_HERO_CONFIG);
   const [banners, setBanners] = useState(DEFAULT_HERO_PACKAGE_BANNERS);
   const [contactForm, setContactForm] = useState(VERIFIED_CONTACT_INFO);
+  const [marqueeText, setMarqueeText] = useState(DEFAULT_MARQUEE_ITEMS.join('\n'));
+  const [reviews, setReviews] = useState(DEFAULT_HOMEPAGE_REVIEWS);
+  const [faqs, setFaqs] = useState(DEFAULT_HOMEPAGE_FAQS);
 
   const [legalPoliciesMap, setLegalPoliciesMap] = useState(LEGAL_POLICIES);
   const [selectedPolicyKey, setSelectedPolicyKey] = useState('privacy');
@@ -63,6 +69,15 @@ export default function AdminSiteContentPanel({ onToast }) {
       }
       if (map.contact_info) {
         setContactForm({ ...VERIFIED_CONTACT_INFO, ...map.contact_info });
+      }
+      if (Array.isArray(map.marquee_strip?.items) && map.marquee_strip.items.length > 0) {
+        setMarqueeText(map.marquee_strip.items.join('\n'));
+      }
+      if (Array.isArray(map.homepage_reviews?.items) && map.homepage_reviews.items.length > 0) {
+        setReviews(map.homepage_reviews.items);
+      }
+      if (Array.isArray(map.homepage_faqs?.items) && map.homepage_faqs.items.length > 0) {
+        setFaqs(map.homepage_faqs.items);
       }
       if (map.legal_policies) {
         setLegalPoliciesMap({ ...LEGAL_POLICIES, ...map.legal_policies });
@@ -128,6 +143,53 @@ export default function AdminSiteContentPanel({ onToast }) {
     setSaving(false);
     if (res.success) notify('success', 'Contact & support details updated live.');
     else notify('error', res.error || 'Failed to save contact details.');
+  };
+
+  const handleSaveMarquee = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    const items = marqueeText.split('\n').map((s) => s.trim()).filter(Boolean);
+    const res = await upsertAdminSiteContent({
+      key: 'marquee_strip',
+      label: 'Homepage Running Marquee Tags',
+      category: 'homepage',
+      content: { items }
+    });
+    setSaving(false);
+    if (res.success) notify('success', 'Marquee strip updated live.');
+    else notify('error', res.error || 'Failed to save marquee strip.');
+  };
+
+  const handleSaveReviews = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    const cleanReviews = reviews
+      .filter((r) => String(r.name || '').trim() && String(r.review || '').trim())
+      .map((r) => ({ ...r, rating: Number(r.rating || 5) }));
+    const res = await upsertAdminSiteContent({
+      key: 'homepage_reviews',
+      label: 'Homepage Customer Reviews',
+      category: 'homepage',
+      content: { items: cleanReviews }
+    });
+    setSaving(false);
+    if (res.success) notify('success', 'Customer reviews updated live.');
+    else notify('error', res.error || 'Failed to save reviews.');
+  };
+
+  const handleSaveFaqs = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    const cleanFaqs = faqs.filter((f) => String(f.question || '').trim() && String(f.answer || '').trim());
+    const res = await upsertAdminSiteContent({
+      key: 'homepage_faqs',
+      label: 'Homepage Frequently Asked Questions',
+      category: 'homepage',
+      content: { items: cleanFaqs }
+    });
+    setSaving(false);
+    if (res.success) notify('success', 'Homepage FAQs updated live.');
+    else notify('error', res.error || 'Failed to save FAQs.');
   };
 
   const handleSaveLegal = async (e) => {
@@ -228,6 +290,9 @@ export default function AdminSiteContentPanel({ onToast }) {
         {[
           { id: 'hero', label: 'Homepage Hero', icon: Layout },
           { id: 'banners', label: `Package Banners (${banners.length})`, icon: Sparkles },
+          { id: 'marquee', label: 'Marquee Strip', icon: Tag },
+          { id: 'reviews', label: `Reviews (${reviews.length})`, icon: Star },
+          { id: 'faqs', label: `FAQs (${faqs.length})`, icon: HelpCircle },
           { id: 'contact', label: 'Contact & Support', icon: Phone },
           { id: 'legal', label: 'Legal Policies', icon: Scale }
         ].map((tab) => {
@@ -597,6 +662,161 @@ export default function AdminSiteContentPanel({ onToast }) {
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? 'Saving...' : 'Save Legal Policies'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* SECTION 5: MARQUEE STRIP */}
+      {activeSection === 'marquee' && (
+        <form onSubmit={handleSaveMarquee} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs">
+          <div>
+            <label className="block text-slate-400 mb-1 font-semibold">Running Marquee Focus Tags (one per line)</label>
+            <textarea
+              rows={10}
+              value={marqueeText}
+              onChange={(e) => setMarqueeText(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+            />
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? 'Saving...' : 'Save Marquee Strip'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* SECTION 6: CUSTOMER REVIEWS */}
+      {activeSection === 'reviews' && (
+        <form onSubmit={handleSaveReviews} className="space-y-4 text-xs">
+          <div className="flex items-center justify-between">
+            <p className="text-slate-400">Manage customer testimonials displayed on the Homepage.</p>
+            <button
+              type="button"
+              onClick={() => setReviews((prev) => [...prev, { name: '', location: 'Bengaluru', rating: 5, date: 'Recently', review: '' }])}
+              className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Review</span>
+            </button>
+          </div>
+          <div className="space-y-3">
+            {reviews.map((r, idx) => (
+              <div key={idx} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-purple-300">Review #{idx + 1}</span>
+                  <button
+                    type="button"
+                    onClick={() => setReviews((prev) => prev.filter((_, i) => i !== idx))}
+                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    type="text"
+                    placeholder="Customer Name"
+                    value={r.name}
+                    onChange={(e) => { const next = [...reviews]; next[idx] = { ...r, name: e.target.value }; setReviews(next); }}
+                    className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Area / City"
+                    value={r.location}
+                    onChange={(e) => { const next = [...reviews]; next[idx] = { ...r, location: e.target.value }; setReviews(next); }}
+                    className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Date label (e.g. 2 days ago)"
+                    value={r.date}
+                    onChange={(e) => { const next = [...reviews]; next[idx] = { ...r, date: e.target.value }; setReviews(next); }}
+                    className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                  />
+                </div>
+                <textarea
+                  rows={2}
+                  placeholder="Review text..."
+                  value={r.review}
+                  onChange={(e) => { const next = [...reviews]; next[idx] = { ...r, review: e.target.value }; setReviews(next); }}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                />
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? 'Saving...' : 'Save Reviews'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* SECTION 7: HOMEPAGE FAQS */}
+      {activeSection === 'faqs' && (
+        <form onSubmit={handleSaveFaqs} className="space-y-4 text-xs">
+          <div className="flex items-center justify-between">
+            <p className="text-slate-400">Add, edit, or reorder Frequently Asked Questions shown on the Homepage.</p>
+            <button
+              type="button"
+              onClick={() => setFaqs((prev) => [...prev, { question: '', answer: '' }])}
+              className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add FAQ</span>
+            </button>
+          </div>
+          <div className="space-y-3">
+            {faqs.map((f, idx) => (
+              <div key={idx} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-purple-300">FAQ #{idx + 1}</span>
+                  <button
+                    type="button"
+                    onClick={() => setFaqs((prev) => prev.filter((_, i) => i !== idx))}
+                    className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Question"
+                  value={f.question}
+                  onChange={(e) => { const next = [...faqs]; next[idx] = { ...f, question: e.target.value }; setFaqs(next); }}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-semibold"
+                />
+                <textarea
+                  rows={2}
+                  placeholder="Answer"
+                  value={f.answer}
+                  onChange={(e) => { const next = [...faqs]; next[idx] = { ...f, answer: e.target.value }; setFaqs(next); }}
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200"
+                />
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? 'Saving...' : 'Save FAQs'}</span>
             </button>
           </div>
         </form>
