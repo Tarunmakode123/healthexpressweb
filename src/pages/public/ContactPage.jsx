@@ -1,10 +1,23 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MessageSquare, Phone, Mail, MapPin, CheckCircle, Send } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
+import { VERIFIED_CONTACT_INFO } from '../../data/siteContent';
+import { fetchSiteContentMap } from '../../services/cmsService';
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', phone: '', service: 'Diagnostics', message: '' });
+  const [contactInfo, setContactInfo] = useState(VERIFIED_CONTACT_INFO);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (active && map?.contact_info) {
+        setContactInfo({ ...VERIFIED_CONTACT_INFO, ...map.contact_info });
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -47,7 +60,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-slate-900">WhatsApp & Direct Call</div>
-                  <div className="text-xs font-extrabold text-emerald-700 mt-0.5">+91 76765 58809</div>
+                  <div className="text-xs font-extrabold text-emerald-700 mt-0.5">{contactInfo.phone || '+91 76765 58809'}</div>
                   <button 
                     onClick={() => openWhatsApp(DEFAULT_MESSAGES.general)}
                     className="text-xs font-bold text-emerald-600 hover:text-emerald-800 mt-1 inline-block"
@@ -63,7 +76,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-slate-900">Email Inquiry</div>
-                  <div className="text-xs text-slate-600 mt-0.5">support@healthexpress.in</div>
+                  <div className="text-xs text-slate-600 mt-0.5">{contactInfo.email || 'hello@healthexpress.care'}</div>
                 </div>
               </div>
 
@@ -73,7 +86,7 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <div className="text-xs font-bold text-slate-900">Coverage Cities</div>
-                  <div className="text-xs text-slate-600 mt-0.5">Bengaluru (Active Live) — Other cities expansion soon</div>
+                  <div className="text-xs text-slate-600 mt-0.5">{contactInfo.pilot_city || 'Bengaluru'} (Active Live) — {contactInfo.hours || '7:00 AM - 9:00 PM'}</div>
                 </div>
               </div>
             </div>

@@ -275,6 +275,57 @@ export const DEFAULT_SUBPAGES_CONTENT = {
   }
 };
 
+export const DEFAULT_HOMEPAGE_SERVICE_ROWS = [
+  {
+    categoryName: 'Lab Test',
+    badgeLabel: 'Pathology & Diagnostics',
+    subtitle: 'Accurate blood screening and comprehensive health packages delivered at home.',
+    reverse: false,
+    items: [
+      { name: 'Complete Blood Count (CBC)', desc: 'Essential screening test detecting anemia, infections, and blood disorders.', brand: 'Health Express Diagnostics', image: '/images/service-icons/service_cbc.svg', iconStyle: 'bg-rose-50 border-rose-200' },
+      { name: 'Thyroid Profile (T3 T4 TSH)', desc: 'Hormone level evaluation to monitor thyroid function and metabolism.', brand: 'Health Express Labs', image: '/images/service-icons/service_thyroid.svg', iconStyle: 'bg-purple-50 border-purple-200' },
+      { name: 'HbA1c Diabetes Test', desc: 'Reliable 3-month average blood sugar monitoring report for diabetes control.', brand: 'Health Express Care', image: '/images/service-icons/service_diabetes.svg', iconStyle: 'bg-amber-50 border-amber-200' },
+      { name: 'Lipid Profile Test', desc: 'Advanced heart health and cholesterol screening for HDL, LDL, and triglycerides.', brand: 'Health Express Wellness', image: '/images/service-icons/service_heart.svg', iconStyle: 'bg-red-50 border-red-200' }
+    ]
+  },
+  {
+    categoryName: 'Home Care',
+    badgeLabel: 'At-Home Medical Care',
+    subtitle: 'Professional nursing, elder care, and medical assistance right at the comfort of your home.',
+    reverse: true,
+    items: [
+      { name: 'Trained Attendant & Elder Care', desc: 'Compassionate caregivers assisting seniors with daily living and medication.', brand: 'Health Express Home Care', image: '/images/service-icons/service_elder_care.svg', iconStyle: 'bg-emerald-50 border-emerald-200' },
+      { name: 'Professional Nursing Care', desc: 'Certified nurses providing wound dressing, injections, and post-surgical care.', brand: 'Health Express Nursing', image: '/images/service-icons/service_nursing_care.svg', iconStyle: 'bg-purple-50 border-purple-200' },
+      { name: 'Physiotherapy at Home', desc: 'Expert therapists for joint pain relief, stroke rehab, and mobility recovery.', brand: 'Health Express Rehab', image: '/images/service-icons/service_physio.svg', iconStyle: 'bg-blue-50 border-blue-200' },
+      { name: 'Critical & ICU Care at Home', desc: '24/7 dedicated setup with oxygen support, monitors, and medical staff.', brand: 'Health Express Critical', image: '/images/service-icons/service_icu.svg', iconStyle: 'bg-orange-50 border-orange-200' }
+    ]
+  },
+  {
+    categoryName: 'Radiology',
+    badgeLabel: 'Diagnostic Imaging',
+    subtitle: 'High-precision imaging scans powered by cutting-edge technology and expert radiologists.',
+    reverse: false,
+    items: [
+      { name: 'MRI Brain Scan', desc: 'High-resolution neurological imaging for precise diagnosis of brain structures.', brand: 'Health Express Imaging', image: '/images/service-icons/service_mri_brain.svg', iconStyle: 'bg-indigo-50 border-indigo-200' },
+      { name: 'CT Chest Scan', desc: 'Detailed thoracic imaging for clear visualization of lung and pulmonary health.', brand: 'Health Express Scans', image: '/images/service-icons/service_ct_chest.svg', iconStyle: 'bg-cyan-50 border-cyan-200' },
+      { name: 'Ultrasound Whole Abdomen', desc: 'Non-invasive internal organ screening for liver, kidneys, and pancreas.', brand: 'Health Express Diagnostics', image: '/images/service-icons/service_ultrasound.svg', iconStyle: 'bg-teal-50 border-teal-200' },
+      { name: 'Digital Xray', desc: 'Instant low-radiation skeletal and chest imaging for bone and joint injuries.', brand: 'Health Express Radiology', image: '/images/service-icons/service_xray.svg', iconStyle: 'bg-slate-100 border-slate-300' }
+    ]
+  },
+  {
+    categoryName: 'Surgery',
+    badgeLabel: 'Surgical Care',
+    subtitle: 'Advanced minimally invasive procedures performed by expert surgeons with fast recovery.',
+    reverse: true,
+    items: [
+      { name: 'Laser Piles Surgery', desc: 'Advanced pain-free modern procedure ensuring exceptionally fast recovery.', brand: 'Health Express Surgical', image: '/images/service-icons/service_laser_piles.svg', iconStyle: 'bg-amber-50 border-amber-200' },
+      { name: 'Laparoscopic Hernia Repair', desc: 'State-of-the-art mesh surgery performed by leading surgical specialists.', brand: 'Health Express Care', image: '/images/service-icons/service_hernia.svg', iconStyle: 'bg-blue-50 border-blue-200' },
+      { name: 'Gallbladder Removal', desc: 'Safe and effective keyhole laparoscopic procedure ensuring minimal scarring.', brand: 'Health Express Surgery', image: '/images/service-icons/service_gallbladder.svg', iconStyle: 'bg-emerald-50 border-emerald-200' },
+      { name: 'Knee Replacement', desc: 'Advanced orthopedic solutions and rehabilitation to restore full mobility.', brand: 'Health Express Orthopedics', image: '/images/service-icons/service_knee.svg', iconStyle: 'bg-purple-50 border-purple-200' }
+    ]
+  }
+];
+
 export const DEFAULT_SITE_CONTENT_MAP = {
   hero_config: DEFAULT_HERO_CONFIG,
   hero_package_banners: { items: DEFAULT_HERO_PACKAGE_BANNERS },
@@ -287,7 +338,8 @@ export const DEFAULT_SITE_CONTENT_MAP = {
   journey_steps: DEFAULT_JOURNEY_STEPS,
   advantages_section: DEFAULT_ADVANTAGES,
   health_records_section: DEFAULT_HEALTH_RECORDS_SECTION,
-  subpages_content: DEFAULT_SUBPAGES_CONTENT
+  subpages_content: DEFAULT_SUBPAGES_CONTENT,
+  homepage_service_rows: { rows: DEFAULT_HOMEPAGE_SERVICE_ROWS }
 };
 
 let cachedContentMap = null;

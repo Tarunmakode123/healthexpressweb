@@ -2,11 +2,23 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { HEALTH_ARTICLES } from '../../data/articles';
+import { fetchArticlesList } from '../../services/cmsService';
 import { ArticleTopicIcon } from '../common/LibraryIcons';
 
 export default function HealthLibrarySection() {
   const [isHovered, setIsHovered] = useState(false);
+  const [articlesList, setArticlesList] = useState(HEALTH_ARTICLES);
   const scrollContainerRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchArticlesList().then((list) => {
+      if (active && Array.isArray(list) && list.length > 0) {
+        setArticlesList(list);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const topicClusters = [
     'Diagnostics',
@@ -110,7 +122,7 @@ export default function HealthLibrarySection() {
           className="flex items-stretch gap-6 overflow-x-auto snap-x snap-mandatory py-2 px-1 scrollbar-none"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
-          {HEALTH_ARTICLES.map((article) => (
+          {articlesList.map((article) => (
             <Link
               key={article.id}
               to={`/health-library/${article.slug}`}

@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
+import { DEFAULT_HOMEPAGE_SERVICE_ROWS, fetchSiteContentMap } from '../../services/cmsService';
 
 const CATEGORY_ROWS = [
   {
@@ -55,6 +56,17 @@ const CATEGORY_ROWS = [
 
 export default function NewServicesSection() {
   const rowRefs = [useRef(null), useRef(null), useRef(null), useRef(null)];
+  const [serviceRows, setServiceRows] = useState(DEFAULT_HOMEPAGE_SERVICE_ROWS);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (active && Array.isArray(map?.homepage_service_rows?.rows) && map.homepage_service_rows.rows.length > 0) {
+        setServiceRows(map.homepage_service_rows.rows);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const scrollManual = (index, direction) => {
     if (rowRefs[index].current) {
@@ -138,7 +150,7 @@ export default function NewServicesSection() {
 
         {/* Rows Setup */}
         <div className="space-y-8 lg:space-y-10">
-          {CATEGORY_ROWS.map((row, rowIndex) => (
+          {serviceRows.map((row, rowIndex) => (
             <div key={rowIndex} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center border-b border-slate-100 pb-8 last:border-b-0">
               
               {/* LEFT SIDE: Highly Highlighted Category Info Box */}

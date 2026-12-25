@@ -15,6 +15,7 @@ import {
   DEFAULT_ADVANTAGES,
   DEFAULT_HEALTH_RECORDS_SECTION,
   DEFAULT_SUBPAGES_CONTENT,
+  DEFAULT_HOMEPAGE_SERVICE_ROWS,
   fetchAdminSiteContent,
   upsertAdminSiteContent
 } from '../../services/cmsService';
@@ -56,6 +57,7 @@ export default function AdminSiteContentPanel({ onToast }) {
   const [advantagesSection, setAdvantagesSection] = useState(DEFAULT_ADVANTAGES);
   const [recordsSection, setRecordsSection] = useState(DEFAULT_HEALTH_RECORDS_SECTION);
   const [subpagesContent, setSubpagesContent] = useState(DEFAULT_SUBPAGES_CONTENT);
+  const [serviceRows, setServiceRows] = useState(DEFAULT_HOMEPAGE_SERVICE_ROWS);
 
   const [legalPoliciesMap, setLegalPoliciesMap] = useState(LEGAL_POLICIES);
   const [selectedPolicyKey, setSelectedPolicyKey] = useState('privacy');
@@ -97,6 +99,9 @@ export default function AdminSiteContentPanel({ onToast }) {
       if (map.advantages_section) setAdvantagesSection({ ...DEFAULT_ADVANTAGES, ...map.advantages_section });
       if (map.health_records_section) setRecordsSection({ ...DEFAULT_HEALTH_RECORDS_SECTION, ...map.health_records_section });
       if (map.subpages_content) setSubpagesContent({ ...DEFAULT_SUBPAGES_CONTENT, ...map.subpages_content });
+      if (Array.isArray(map.homepage_service_rows?.rows) && map.homepage_service_rows.rows.length > 0) {
+        setServiceRows(map.homepage_service_rows.rows);
+      }
       if (map.legal_policies) {
         setLegalPoliciesMap({ ...LEGAL_POLICIES, ...map.legal_policies });
       }
@@ -218,7 +223,8 @@ export default function AdminSiteContentPanel({ onToast }) {
       upsertAdminSiteContent({ key: 'home_services_intro', label: 'Our Services Intro & Tiles', category: 'homepage', content: servicesIntro }),
       upsertAdminSiteContent({ key: 'journey_steps', label: '4-Step Checkup Journey', category: 'homepage', content: journeySteps }),
       upsertAdminSiteContent({ key: 'advantages_section', label: 'Health Express Advantage', category: 'homepage', content: advantagesSection }),
-      upsertAdminSiteContent({ key: 'health_records_section', label: 'Digital Health Locker', category: 'homepage', content: recordsSection })
+      upsertAdminSiteContent({ key: 'health_records_section', label: 'Digital Health Locker', category: 'homepage', content: recordsSection }),
+      upsertAdminSiteContent({ key: 'homepage_service_rows', label: 'Homepage Service Showcase Rows', category: 'homepage', content: { rows: serviceRows } })
     ]);
     setSaving(false);
     const failed = results.find((r) => !r.success);
@@ -1150,6 +1156,49 @@ export default function AdminSiteContentPanel({ onToast }) {
               onChange={(e) => setRecordsSection({ ...recordsSection, description: e.target.value })}
               className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200"
             />
+          </div>
+
+          {/* Service Showcase Rows */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">6. Service Showcase Rows (Lab Test, Home Care, Radiology, Surgery)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {serviceRows.map((row, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={row.categoryName}
+                      onChange={(e) => {
+                        const next = [...serviceRows];
+                        next[idx] = { ...row, categoryName: e.target.value };
+                        setServiceRows(next);
+                      }}
+                      className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
+                    />
+                    <input
+                      type="text"
+                      value={row.badgeLabel}
+                      onChange={(e) => {
+                        const next = [...serviceRows];
+                        next[idx] = { ...row, badgeLabel: e.target.value };
+                        setServiceRows(next);
+                      }}
+                      className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-purple-300"
+                    />
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={row.subtitle}
+                    onChange={(e) => {
+                      const next = [...serviceRows];
+                      next[idx] = { ...row, subtitle: e.target.value };
+                      setServiceRows(next);
+                    }}
+                    className="w-full px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           <div className="flex justify-end">

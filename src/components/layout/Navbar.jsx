@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import { HEALTH_MANAGER_PHONE, HEALTH_MANAGER_DISPLAY_PHONE } from '../../config/constants';
+import { fetchSiteContentMap } from '../../services/cmsService';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { fetchUserNotifications, subscribeUserNotifications } from '../../services/notificationService';
@@ -51,7 +52,7 @@ export default function Navbar({ onOpenUploadModal }) {
     e.preventDefault();
     setIsMobileMenuOpen(false);
     if (showCustomerAccount) {
-      if (location.pathname === '/admin' && isAdminUser) {
+      if (location.pathname.startsWith('/admin') && isAdminUser) {
         setPendingTarget('/dashboard?tab=orders');
         setShowAdminExitModal(true);
         return;
@@ -61,6 +62,19 @@ export default function Navbar({ onOpenUploadModal }) {
     }
     setIsTrackAuthOpen(true);
   };
+
+  const [supportPhone, setSupportPhone] = useState(HEALTH_MANAGER_PHONE);
+  const [supportDisplayPhone, setSupportDisplayPhone] = useState(HEALTH_MANAGER_DISPLAY_PHONE);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (!active || !map?.contact_info) return;
+      if (map.contact_info.whatsapp) setSupportPhone(map.contact_info.whatsapp);
+      if (map.contact_info.phone) setSupportDisplayPhone(map.contact_info.phone);
+    });
+    return () => { active = false; };
+  }, []);
 
   // Location state (remembered during browsing session; defaults to "City or Zip" when unset)
   const [selectedLocation, setSelectedLocation] = useState(() => {
@@ -123,13 +137,6 @@ export default function Navbar({ onOpenUploadModal }) {
   }, [isLoggedIn, user?.id, isAdminUser]);
 
   const showCustomerAccount = isLoggedIn && !isAdminUser;
-
-  // Auto-logout admin whenever navigating away from /admin
-  useEffect(() => {
-    if (location.pathname !== '/admin' && isAdminUser) {
-      logout();
-    }
-  }, [location.pathname, isAdminUser, logout]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -525,10 +532,10 @@ export default function Navbar({ onOpenUploadModal }) {
 
               {/* Customer Support Phone Display (Healthians Style - Image 3) */}
               <a
-                href={`tel:${HEALTH_MANAGER_PHONE}`}
+                href={`tel:${supportPhone}`}
                 className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-slate-800 border border-purple-200/90 transition-all group notranslate"
                 translate="no"
-                title={`Call Customer Support (${HEALTH_MANAGER_DISPLAY_PHONE})`}
+                title={`Call Customer Support (${supportDisplayPhone})`}
               >
                 <div className="w-7 h-7 rounded-lg bg-purple-700 text-white flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                   <Phone className="w-3.5 h-3.5" />
@@ -538,7 +545,7 @@ export default function Navbar({ onOpenUploadModal }) {
                     Customer Support
                   </span>
                   <span className="text-xs font-black text-slate-900 group-hover:text-purple-900 block font-mono">
-                    {HEALTH_MANAGER_DISPLAY_PHONE}
+                    {supportDisplayPhone}
                   </span>
                 </div>
               </a>
@@ -659,9 +666,9 @@ export default function Navbar({ onOpenUploadModal }) {
             <div className="md:hidden flex items-center gap-1.5 sm:gap-2">
               <LanguageSelector className="scale-90 origin-right" />
               <a
-                href={`tel:${HEALTH_MANAGER_PHONE}`}
+                href={`tel:${supportPhone}`}
                 className="p-2.5 min-w-[40px] min-h-[40px] rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 flex items-center justify-center active:scale-95 transition-transform"
-                title={`Call Customer Support (${HEALTH_MANAGER_DISPLAY_PHONE})`}
+                title={`Call Customer Support (${supportDisplayPhone})`}
                 aria-label="Call Customer Support"
               >
                 <Phone className="w-4 h-4 text-purple-700" />
