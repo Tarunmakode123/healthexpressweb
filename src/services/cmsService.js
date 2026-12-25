@@ -175,6 +175,18 @@ export const DEFAULT_TRUST_STRIP = {
 };
 
 export const DEFAULT_HOME_SERVICES_INTRO = {
+  left_eyebrow: 'The Problem We Solve',
+  left_heading: "Healthcare shouldn't feel like a second job.",
+  left_intro: 'Finding a provider, comparing prices, arranging appointments, coordinating home services and following up on reports can take more effort than it should.',
+  left_subhead: "That's where we come in.",
+  left_subcopy: 'Health Express brings the coordination together, helping you navigate healthcare without having to manage every detail yourself.',
+  left_points: [
+    { title: 'Dedicated Health Manager', desc: 'one point of contact from booking to follow-up' },
+    { title: 'Whole-Family Profiles', desc: 'manage parents, spouse & children in one account' },
+    { title: 'Transparent Comparison', desc: 'compare diagnostic options & pricing upfront' },
+    { title: 'Prescription-to-Booking Help', desc: 'upload any Rx and we arrange the rest' }
+  ],
+  left_cta: 'Coordinate your Family Care',
   right_eyebrow: 'Our Services',
   right_heading: 'Healthcare needs are different. Your starting point should be simple.',
   right_subtitle: 'Explore the services you need, compare available options and let your Health Manager help coordinate the next steps.',

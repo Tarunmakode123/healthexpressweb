@@ -69,43 +69,33 @@ export default function HomeCategoryTiles() {
           <div className="lg:col-span-5 rounded-3xl border border-slate-200/90 bg-slate-50/70 p-6 sm:p-8 shadow-2xs flex flex-col justify-between text-left space-y-6">
             <div className="space-y-4">
               <div className="text-xs font-extrabold uppercase tracking-wider text-purple-700">
-                The Problem We Solve
+                {introData.left_eyebrow || 'The Problem We Solve'}
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight tracking-tight">
-                Healthcare shouldn&apos;t feel like a second job.
+                {introData.left_heading || "Healthcare shouldn't feel like a second job."}
               </h2>
 
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Finding a provider, comparing prices, arranging appointments, coordinating home services and following up on reports can take more effort than it should.
+                {introData.left_intro}
               </p>
 
               <div className="pt-1 space-y-1.5">
                 <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
-                  That&apos;s where we come in.
+                  {introData.left_subhead || "That's where we come in."}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Health Express brings the coordination together, helping you navigate healthcare without having to manage every detail yourself.
+                  {introData.left_subcopy}
                 </p>
               </div>
 
               <ul className="pt-2 space-y-2.5 text-xs sm:text-[13px] text-slate-700">
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
-                  <span><strong className="text-slate-900">Dedicated Health Manager</strong> — one point of contact from booking to follow-up</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
-                  <span><strong className="text-slate-900">Whole-Family Profiles</strong> — manage parents, spouse &amp; children in one account</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
-                  <span><strong className="text-slate-900">Transparent Comparison</strong> — compare diagnostic options &amp; pricing upfront</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
-                  <span><strong className="text-slate-900">Prescription-to-Booking Help</strong> — upload any Rx and we arrange the rest</span>
-                </li>
+                {(introData.left_points || DEFAULT_HOME_SERVICES_INTRO.left_points).map((pt, idx) => (
+                  <li key={idx} className="flex items-start gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-purple-700 shrink-0 mt-0.5" />
+                    <span><strong className="text-slate-900">{pt.title}</strong> — {pt.desc}</span>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -118,7 +108,7 @@ export default function HomeCategoryTiles() {
                 className="w-full sm:w-auto px-5 py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
               >
                 <MessageSquare className="w-4 h-4 shrink-0" />
-                <span>Coordinate your Family Care</span>
+                <span>{introData.left_cta || 'Coordinate your Family Care'}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
 

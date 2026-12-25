@@ -922,9 +922,84 @@ export default function AdminSiteContentPanel({ onToast }) {
             </div>
           </div>
 
-          {/* Our Services Intro */}
+          {/* Our Services Intro & Problem We Solve */}
           <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-            <h3 className="text-sm font-bold text-white">2. Our Services Section &amp; 6 Tiles</h3>
+            <h3 className="text-sm font-bold text-white">2. &ldquo;The Problem We Solve&rdquo; &amp; &ldquo;Our Services&rdquo; Section</h3>
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+              <div className="text-[11px] font-bold text-purple-300 uppercase">Left Column (The Problem We Solve)</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  value={servicesIntro.left_eyebrow || ''}
+                  onChange={(e) => setServicesIntro({ ...servicesIntro, left_eyebrow: e.target.value })}
+                  placeholder="The Problem We Solve"
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white"
+                />
+                <input
+                  type="text"
+                  value={servicesIntro.left_heading || ''}
+                  onChange={(e) => setServicesIntro({ ...servicesIntro, left_heading: e.target.value })}
+                  placeholder="Main heading"
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
+                />
+              </div>
+              <textarea
+                rows={2}
+                value={servicesIntro.left_intro || ''}
+                onChange={(e) => setServicesIntro({ ...servicesIntro, left_intro: e.target.value })}
+                className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  value={servicesIntro.left_subhead || ''}
+                  onChange={(e) => setServicesIntro({ ...servicesIntro, left_subhead: e.target.value })}
+                  placeholder="That's where we come in."
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white font-bold"
+                />
+                <input
+                  type="text"
+                  value={servicesIntro.left_cta || ''}
+                  onChange={(e) => setServicesIntro({ ...servicesIntro, left_cta: e.target.value })}
+                  placeholder="Button label"
+                  className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white"
+                />
+              </div>
+              <textarea
+                rows={2}
+                value={servicesIntro.left_subcopy || ''}
+                onChange={(e) => setServicesIntro({ ...servicesIntro, left_subcopy: e.target.value })}
+                className="w-full px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {(servicesIntro.left_points || []).map((pt, idx) => (
+                  <div key={idx} className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={pt.title}
+                      onChange={(e) => {
+                        const next = [...servicesIntro.left_points];
+                        next[idx] = { ...pt, title: e.target.value };
+                        setServicesIntro({ ...servicesIntro, left_points: next });
+                      }}
+                      className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-white font-semibold"
+                    />
+                    <input
+                      type="text"
+                      value={pt.desc}
+                      onChange={(e) => {
+                        const next = [...servicesIntro.left_points];
+                        next[idx] = { ...pt, desc: e.target.value };
+                        setServicesIntro({ ...servicesIntro, left_points: next });
+                      }}
+                      className="w-1/2 px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="text-[11px] font-bold text-purple-300 uppercase pt-1">Right Column (Our Services &amp; 6 Tiles)</div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
