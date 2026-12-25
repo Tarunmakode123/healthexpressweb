@@ -118,8 +118,7 @@ flowchart LR
 - `supabase/functions/validate-promo/` (1): index.ts
 - `supabase/functions/verify-razorpay-payment/` (1): index.ts
 
-### Database Migrations (`supabase/migrations/` — 66 SQL files, latest 10)
-- `20261216_restrict_anon_services_columns.sql`
+### Database Migrations (`supabase/migrations/` — 67 SQL files, latest 10)
 - `20261217_multi_provider_services.sql`
 - `20261219_phase1_rbac_and_auth.sql`
 - `20261219_phase2_onboarding_and_approvals.sql`
@@ -129,4 +128,5 @@ flowchart LR
 - `20261225_provider_locations_and_branches.sql`
 - `20261225_restrict_order_items_insert_rls.sql`
 - `20261225_revoke_internal_rpc_access.sql`
+- `20261226_dynamic_site_content.sql`
 <!-- AUTO-GENERATED-INVENTORY:END -->

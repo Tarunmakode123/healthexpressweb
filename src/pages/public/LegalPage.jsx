@@ -1,14 +1,25 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck, ArrowLeft, Calendar, FileText, Lock, Cookie, MessageSquare, RefreshCw, Scale, Trash2 } from 'lucide-react';
 import { LEGAL_POLICIES } from '../../data/legalPolicies';
+import { fetchSiteContentMap } from '../../services/cmsService';
 
 export default function LegalPage() {
   const { type = 'cookies' } = useParams();
   const navigate = useNavigate();
+  const [policiesMap, setPoliciesMap] = useState(LEGAL_POLICIES);
 
-  const activePolicyKey = LEGAL_POLICIES[type] ? type : 'cookies';
-  const policy = LEGAL_POLICIES[activePolicyKey];
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (!active || !map?.legal_policies) return;
+      setPoliciesMap({ ...LEGAL_POLICIES, ...map.legal_policies });
+    });
+    return () => { active = false; };
+  }, []);
+
+  const activePolicyKey = policiesMap[type] ? type : 'cookies';
+  const policy = policiesMap[activePolicyKey];
 
   const policyTabs = [
     { key: 'cookies', label: 'Cookie Policy', icon: Cookie, href: '/legal/cookies' },
@@ -61,7 +72,7 @@ export default function LegalPage() {
             {policyTabs.map((tab) => {
               const IconComp = tab.icon;
               const isActive = activePolicyKey === tab.key;
-              const hasData = Boolean(LEGAL_POLICIES[tab.key]);
+              const hasData = Boolean(policiesMap[tab.key]);
 
               return (
                 <button

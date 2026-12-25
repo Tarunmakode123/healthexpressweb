@@ -7,64 +7,12 @@ import {
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import { searchServicesQuery } from '../../services/serviceSearchEngine';
-
-const HERO_PACKAGE_BANNERS = [
-  {
-    name: 'Annual Preventive Health Assessment',
-    slug: 'annual-preventive-health-assessment',
-    params: 76,
-    sellingPrice: 4500,
-    mrp: 13000,
-    discount: '65% OFF',
-    tag: 'BEST VALUE',
-    gradient: 'from-[#f5eeff] via-white to-[#e9d8ff]',
-    accent: 'bg-purple-700',
-  },
-  {
-    name: 'Comprehensive Preventive Assessment',
-    slug: 'comprehensive-preventive-assessment',
-    params: 87,
-    sellingPrice: 12000,
-    mrp: 24000,
-    discount: '50% OFF',
-    tag: 'MOST COMPREHENSIVE',
-    gradient: 'from-[#eef8ff] via-white to-[#e0f2fe]',
-    accent: 'bg-purple-700',
-  },
-  {
-    name: 'Symptom-Led Fever Assessment',
-    slug: 'symptom-led-fever-assessment',
-    params: 37,
-    sellingPrice: 1400,
-    mrp: 2800,
-    discount: '50% OFF',
-    tag: 'FAST SCREENING',
-    gradient: 'from-[#ecfdf5] via-white to-[#d1fae5]',
-    accent: 'bg-emerald-700',
-  },
-  {
-    name: 'Routine Diabetic Checkup',
-    slug: 'routine-diabetic-checkup',
-    params: 70,
-    sellingPrice: 5000,
-    mrp: 9000,
-    discount: '44% OFF',
-    tag: 'DIABETES CARE',
-    gradient: 'from-[#fff7ed] via-white to-[#ffedd5]',
-    accent: 'bg-purple-700',
-  },
-  {
-    name: 'Weight Management & Metabolic Health',
-    slug: 'weight-management-metabolic-health',
-    params: 39,
-    sellingPrice: 5000,
-    mrp: 10500,
-    discount: '52% OFF',
-    tag: 'METABOLIC PANEL',
-    gradient: 'from-[#fdf2f8] via-white to-[#fce7f3]',
-    accent: 'bg-purple-700',
-  },
-];
+import {
+  DEFAULT_HERO_CONFIG,
+  DEFAULT_HERO_PACKAGE_BANNERS,
+  fetchSiteContentMap,
+  normalizeHeroPackageBanners
+} from '../../services/cmsService';
 
 export default function HeroSection({ onOpenUploadModal }) {
   const navigate = useNavigate();
@@ -74,16 +22,28 @@ export default function HeroSection({ onOpenUploadModal }) {
   const [isSearching, setIsSearching] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isSliderPaused, setIsSliderPaused] = useState(false);
+  const [heroConfig, setHeroConfig] = useState(DEFAULT_HERO_CONFIG);
+  const [heroBanners, setHeroBanners] = useState(DEFAULT_HERO_PACKAGE_BANNERS);
   const searchContainerRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (!active || !map) return;
+      if (map.hero_config) setHeroConfig({ ...DEFAULT_HERO_CONFIG, ...map.hero_config });
+      setHeroBanners(normalizeHeroPackageBanners(map.hero_package_banners, DEFAULT_HERO_PACKAGE_BANNERS));
+    });
+    return () => { active = false; };
+  }, []);
 
   // Auto-advance right-hand circular package carousel every 3.5 seconds
   useEffect(() => {
-    if (isSliderPaused) return undefined;
+    if (isSliderPaused || heroBanners.length === 0) return undefined;
     const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_PACKAGE_BANNERS.length);
+      setActiveSlide((prev) => (prev + 1) % heroBanners.length);
     }, 3500);
     return () => clearInterval(timer);
-  }, [isSliderPaused]);
+  }, [isSliderPaused, heroBanners.length]);
 
   // Debounced search query resolution across catalog
   useEffect(() => {
@@ -162,10 +122,10 @@ export default function HeroSection({ onOpenUploadModal }) {
             {/* EDITORIAL HEADLINE & SUBTITLE */}
             <div className="space-y-1.5">
               <h1 className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-black text-[#2e0b4f] tracking-tight leading-[1.1]">
-                Your Personal <span className="text-purple-700">Health Manager,</span> for You and Your Family
+                {heroConfig.headline_prefix} <span className="text-purple-700">{heroConfig.headline_highlight}</span> {heroConfig.headline_suffix}
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 font-medium">
-                Quality care at home. Trusted partners. Transparent pricing.
+                {heroConfig.subtitle}
               </p>
             </div>
 
@@ -187,7 +147,7 @@ export default function HeroSection({ onOpenUploadModal }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setIsSearchFocused(true)}
-                  placeholder="Search tests, services or health packages"
+                  placeholder={heroConfig.search_placeholder}
                   className="w-full py-2.5 pl-3 pr-10 text-xs sm:text-sm font-medium text-slate-900 placeholder:text-slate-500 bg-transparent outline-none"
                 />
 
@@ -330,8 +290,8 @@ export default function HeroSection({ onOpenUploadModal }) {
             {/* CIRCULAR REVOLVING 5-PACKAGE CAROUSEL */}
             <div className="relative" style={{ perspective: '1100px' }}>
               <div className="relative h-[185px] sm:h-[210px] lg:h-[220px] w-full overflow-visible">
-                {HERO_PACKAGE_BANNERS.map((pkg, idx) => {
-                  const total = HERO_PACKAGE_BANNERS.length;
+                {heroBanners.map((pkg, idx) => {
+                  const total = heroBanners.length;
                   let offset = (idx - activeSlide + total) % total;
                   if (offset > Math.floor(total / 2)) offset -= total;
 
@@ -422,7 +382,7 @@ export default function HeroSection({ onOpenUploadModal }) {
                 aria-label="Previous package"
                 onClick={() =>
                   setActiveSlide(
-                    (prev) => (prev - 1 + HERO_PACKAGE_BANNERS.length) % HERO_PACKAGE_BANNERS.length
+                    (prev) => (prev - 1 + heroBanners.length) % heroBanners.length
                   )
                 }
                 className="hidden sm:flex absolute -left-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white hover:bg-purple-50 text-slate-700 shadow-lg border border-purple-100 items-center justify-center transition cursor-pointer z-40"
@@ -433,7 +393,7 @@ export default function HeroSection({ onOpenUploadModal }) {
                 type="button"
                 aria-label="Next package"
                 onClick={() =>
-                  setActiveSlide((prev) => (prev + 1) % HERO_PACKAGE_BANNERS.length)
+                  setActiveSlide((prev) => (prev + 1) % heroBanners.length)
                 }
                 className="hidden sm:flex absolute -right-4 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white hover:bg-purple-50 text-slate-700 shadow-lg border border-purple-100 items-center justify-center transition cursor-pointer z-40"
               >
@@ -443,7 +403,7 @@ export default function HeroSection({ onOpenUploadModal }) {
 
             {/* PAGINATION DOTS */}
             <div className="flex items-center justify-center gap-2 pt-0.5">
-              {HERO_PACKAGE_BANNERS.map((pkg, idx) => (
+              {heroBanners.map((pkg, idx) => (
                 <button
                   key={pkg.slug}
                   type="button"

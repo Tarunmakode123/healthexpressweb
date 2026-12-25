@@ -23,6 +23,7 @@ import AdminServiceProvidersPanel from '../../components/admin/AdminServiceProvi
 import AdminOnboardingReviewPanel from '../../components/admin/AdminOnboardingReviewPanel';
 import AdminEmployeesPanel from '../../components/admin/AdminEmployeesPanel';
 import AdminAiUsagePanel from '../../components/admin/AdminAiUsagePanel';
+import AdminSiteContentPanel from '../../components/admin/AdminSiteContentPanel';
 import { useAuth } from '../../context/AuthContext';
 import AdminOrderItemAddBox from '../../components/admin/AdminOrderItemAddBox';
 import { removeOrderItem } from '../../services/orderAdjustmentService';
@@ -2204,6 +2205,7 @@ function AdminDashboardPage() {
             { id: 'notifications', label: 'Notifications', icon: Bell, perm: 'notifications.manage' },
             { id: 'ai-usage', label: 'AI Usage & Cost', icon: Sparkles, perm: 'analytics.view' },
             { id: 'employees-rbac', label: 'Employees & Roles', icon: ShieldCheck, perm: 'rbac.manage' },
+            { id: 'site-content', label: 'Site Content & CMS', icon: Globe, perm: 'settings.manage' },
             { id: 'settings', label: 'System Settings', icon: Settings, perm: 'settings.manage' },
           ].filter((item) => !item.perm || rbacCanAccess(item.perm)).map((item) => {
             const IconComponent = item.icon;
@@ -2276,6 +2278,7 @@ function AdminDashboardPage() {
                 {activeNav === 'activity' && 'Event Logs'}
                 {activeNav === 'notifications' && 'Notifications & Broadcasts'}
                 {activeNav === 'ai-usage' && 'AI Usage & Cost Monitoring'}
+                {activeNav === 'site-content' && 'Site Content, Banners & Legal CMS'}
                 {activeNav === 'settings' && 'System Configuration'}
               </h1>
               <p className="text-xs text-purple-300/80 font-medium">Real-time Supabase Production Data</p>
@@ -4128,6 +4131,10 @@ function AdminDashboardPage() {
               showToast(`1-click booking quote (₹${res.total_amount}) sent to patient!`, 'success');
             }}
           />
+        )}
+
+        {activeNav === 'site-content' && (
+          <AdminSiteContentPanel onToast={(type, msg) => showToast(msg, type)} />
         )}
 
         {activeNav === 'settings' && (
