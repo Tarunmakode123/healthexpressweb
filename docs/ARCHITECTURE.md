@@ -118,8 +118,7 @@ flowchart LR
 - `supabase/functions/validate-promo/` (1): index.ts
 - `supabase/functions/verify-razorpay-payment/` (1): index.ts
 
-### Database Migrations (`supabase/migrations/` — 68 SQL files, latest 10)
-- `20261219_phase1_rbac_and_auth.sql`
+### Database Migrations (`supabase/migrations/` — 69 SQL files, latest 10)
 - `20261219_phase2_onboarding_and_approvals.sql`
 - `20261222_replace_health_packages_catalog.sql`
 - `20261223_patient_profile_consent_and_fixes.sql`
@@ -129,4 +128,5 @@ flowchart LR
 - `20261225_revoke_internal_rpc_access.sql`
 - `20261226_dynamic_doctors.sql`
 - `20261226_dynamic_site_content.sql`
+- `20261226_dynamic_surgeries.sql`
 <!-- AUTO-GENERATED-INVENTORY:END -->

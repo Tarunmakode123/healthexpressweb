@@ -8,7 +8,10 @@ import {
   fetchSiteContentMap,
   normalizeDoctorRecord,
   fetchDoctorsList,
-  fetchDoctorBySlug
+  fetchDoctorBySlug,
+  normalizeSurgeryRecord,
+  fetchSurgeriesList,
+  fetchSurgeryBySlug
 } from '../src/services/cmsService.js';
 
 test('mergeSiteContentRows overrides defaults with DB rows and preserves missing keys', () => {
@@ -79,4 +82,22 @@ test('fetchDoctorsList and fetchDoctorBySlug fall back to static doctors when of
   assert.ok(list.length >= 8);
   const doc = await fetchDoctorBySlug('dr-ananya-sharma');
   assert.equal(doc.name, 'Dr. Ananya Sharma');
+});
+
+test('normalizeSurgeryRecord and fetchSurgeriesList fall back cleanly when offline', async () => {
+  const s = normalizeSurgeryRecord({
+    id: 'surg-1',
+    slug: 'knee-replacement',
+    name: 'Knee Replacement',
+    category: 'Orthopaedics',
+    price_notice: 'Custom estimate',
+    why_done: 'Pain relief'
+  });
+  assert.equal(s.priceNotice, 'Custom estimate');
+  assert.equal(s.whyDone, 'Pain relief');
+
+  const list = await fetchSurgeriesList(true);
+  assert.ok(list.length >= 40);
+  const item = await fetchSurgeryBySlug('knee-replacement');
+  assert.equal(item.name, 'Knee Replacement');
 });

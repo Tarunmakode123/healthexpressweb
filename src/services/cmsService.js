@@ -1,6 +1,7 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase.js';
 import { VERIFIED_CONTACT_INFO } from '../data/siteContent.js';
 import { DOCTORS, findDoctorBySlug } from '../data/doctors.js';
+import { POPULAR_SURGERIES_CATEGORIES, getSurgeryBySlug } from '../data/surgeries.js';
 
 export const DEFAULT_HERO_CONFIG = {
   headline_prefix: 'Your Personal',
@@ -438,6 +439,185 @@ export async function deleteAdminDoctor(id) {
     const { error } = await supabase.from('doctors').delete().eq('id', id);
     if (error) return { success: false, error: error.message };
     invalidateDoctorsCache();
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// PHASE 3: DYNAMIC SURGERIES & PROCEDURES
+// ---------------------------------------------------------------------------
+
+let cachedSurgeriesList = null;
+let surgeriesCacheTimestamp = 0;
+
+export function invalidateSurgeriesCache() {
+  cachedSurgeriesList = null;
+  surgeriesCacheTimestamp = 0;
+}
+
+export function getStaticSurgeriesList() {
+  const list = [];
+  let order = 1;
+  for (const cat of POPULAR_SURGERIES_CATEGORIES) {
+    for (const item of cat.items || []) {
+      list.push({
+        slug: item.slug,
+        name: item.name,
+        category: cat.category,
+        priceNotice: 'Custom package estimate based on hospital & insurance',
+        description: `Comprehensive evaluation, specialist selection, and hospital coordination for ${item.name} in India.`,
+        whyDone: 'Recommended by surgical specialists for clinical management and restoration of function or aesthetic outcome.',
+        preparation: 'Pre-operative investigations, blood work, anaesthesia assessment, and specialist consultation.',
+        displayOrder: order++,
+        isActive: true
+      });
+    }
+  }
+  return list;
+}
+
+export function normalizeSurgeryRecord(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    category: row.category || 'Specialist Surgical Care',
+    priceNotice: row.price_notice ?? row.priceNotice ?? 'Custom package estimate based on hospital & insurance',
+    description: row.description || '',
+    whyDone: row.why_done ?? row.whyDone ?? '',
+    preparation: row.preparation || '',
+    displayOrder: Number(row.display_order ?? row.displayOrder ?? 100),
+    isActive: row.is_active !== false
+  };
+}
+
+export async function fetchSurgeriesList(forceRefresh = false) {
+  if (!forceRefresh && cachedSurgeriesList && Date.now() - surgeriesCacheTimestamp < CACHE_TTL_MS) {
+    return cachedSurgeriesList;
+  }
+  if (!isSupabaseConfigured || !supabase) {
+    return getStaticSurgeriesList();
+  }
+  try {
+    const { data, error } = await supabase
+      .from('surgeries')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error || !Array.isArray(data) || data.length === 0) {
+      return getStaticSurgeriesList();
+    }
+    const normalized = data.map(normalizeSurgeryRecord).filter(Boolean);
+    cachedSurgeriesList = normalized;
+    surgeriesCacheTimestamp = Date.now();
+    return normalized;
+  } catch {
+    return getStaticSurgeriesList();
+  }
+}
+
+export async function fetchSurgeryBySlug(slug) {
+  const cleanSlug = String(slug || '').trim();
+  if (!cleanSlug) return getSurgeryBySlug(cleanSlug);
+  if (!isSupabaseConfigured || !supabase) {
+    return getSurgeryBySlug(cleanSlug);
+  }
+  try {
+    const { data, error } = await supabase
+      .from('surgeries')
+      .select('*')
+      .eq('slug', cleanSlug)
+      .eq('is_active', true)
+      .maybeSingle();
+
+    if (error || !data) {
+      return getSurgeryBySlug(cleanSlug);
+    }
+    return normalizeSurgeryRecord(data);
+  } catch {
+    return getSurgeryBySlug(cleanSlug);
+  }
+}
+
+export async function fetchAdminSurgeries() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.', surgeries: [] };
+  }
+  try {
+    const { data, error } = await supabase
+      .from('surgeries')
+      .select('*')
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      const msg = error.message || '';
+      const migrationPending = error.code === '42P01' || msg.includes('surgeries');
+      return {
+        success: false,
+        migrationPending,
+        error: migrationPending
+          ? 'Dynamic Surgeries migration (20261226_dynamic_surgeries.sql) has not been executed yet.'
+          : msg,
+        surgeries: []
+      };
+    }
+    return { success: true, surgeries: (data || []).map(normalizeSurgeryRecord) };
+  } catch (err) {
+    return { success: false, error: err.message, surgeries: [] };
+  }
+}
+
+export async function upsertAdminSurgery(payload) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+  const name = String(payload?.name || '').trim();
+  if (!name) return { success: false, error: 'Surgery name is required.' };
+  const slug = String(payload?.slug || '').trim() || slugifyDoctorName(name);
+  if (!slug) return { success: false, error: 'Valid slug is required.' };
+
+  const row = {
+    slug,
+    name,
+    category: String(payload.category || 'General Surgery').trim(),
+    price_notice: String(payload.priceNotice ?? payload.price_notice ?? 'Custom package estimate based on hospital & insurance').trim(),
+    description: String(payload.description || '').trim(),
+    why_done: String(payload.whyDone ?? payload.why_done ?? '').trim(),
+    preparation: String(payload.preparation || '').trim(),
+    display_order: Number(payload.displayOrder ?? payload.display_order ?? 100) || 100,
+    is_active: payload.isActive !== false && payload.is_active !== false,
+    updated_at: new Date().toISOString()
+  };
+
+  try {
+    const query = payload.id
+      ? supabase.from('surgeries').update(row).eq('id', payload.id).select().single()
+      : supabase.from('surgeries').insert([row]).select().single();
+
+    const { data, error } = await query;
+    if (error) return { success: false, error: error.message };
+    invalidateSurgeriesCache();
+    return { success: true, surgery: normalizeSurgeryRecord(data) };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function deleteAdminSurgery(id) {
+  if (!id) return { success: false, error: 'Missing surgery ID.' };
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Supabase connection is not configured.' };
+  }
+  try {
+    const { error } = await supabase.from('surgeries').delete().eq('id', id);
+    if (error) return { success: false, error: error.message };
+    invalidateSurgeriesCache();
     return { success: true };
   } catch (err) {
     return { success: false, error: err.message };

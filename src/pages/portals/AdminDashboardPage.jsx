@@ -25,6 +25,7 @@ import AdminEmployeesPanel from '../../components/admin/AdminEmployeesPanel';
 import AdminAiUsagePanel from '../../components/admin/AdminAiUsagePanel';
 import AdminSiteContentPanel from '../../components/admin/AdminSiteContentPanel';
 import AdminDoctorsPanel from '../../components/admin/AdminDoctorsPanel';
+import AdminSurgeriesPanel from '../../components/admin/AdminSurgeriesPanel';
 import { useAuth } from '../../context/AuthContext';
 import AdminOrderItemAddBox from '../../components/admin/AdminOrderItemAddBox';
 import { removeOrderItem } from '../../services/orderAdjustmentService';
@@ -2193,6 +2194,7 @@ function AdminDashboardPage() {
             { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell, perm: 'orders.support' },
             { id: 'service-providers', label: 'Service Providers', icon: Building2, perm: 'catalog.manage' },
             { id: 'doctors', label: 'Doctors / Telemedicine', icon: Stethoscope, perm: 'catalog.manage' },
+            { id: 'surgeries', label: 'Surgeries Manager', icon: Activity, perm: 'catalog.manage' },
             { id: 'onboarding-review', label: 'Onboarding Review', icon: UserCheck, perm: 'onboarding.review' },
             { id: 'provider-applications', label: 'Provider Applications', icon: Building2, perm: 'onboarding.review' },
             { id: 'dispatch', label: 'Dispatch', icon: Truck, perm: 'dispatch.manage' },
@@ -2281,6 +2283,7 @@ function AdminDashboardPage() {
                 {activeNav === 'notifications' && 'Notifications & Broadcasts'}
                 {activeNav === 'ai-usage' && 'AI Usage & Cost Monitoring'}
                 {activeNav === 'doctors' && 'Telemedicine Doctors Manager'}
+                {activeNav === 'surgeries' && 'Surgeries & Procedures Manager'}
                 {activeNav === 'site-content' && 'Site Content, Banners & Legal CMS'}
                 {activeNav === 'settings' && 'System Configuration'}
               </h1>
@@ -4138,6 +4141,10 @@ function AdminDashboardPage() {
 
         {activeNav === 'doctors' && (
           <AdminDoctorsPanel onToast={(type, msg) => showToast(msg, type)} />
+        )}
+
+        {activeNav === 'surgeries' && (
+          <AdminSurgeriesPanel onToast={(type, msg) => showToast(msg, type)} />
         )}
 
         {activeNav === 'site-content' && (

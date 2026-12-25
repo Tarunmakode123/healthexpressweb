@@ -1,8 +1,9 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  SURGERY_SPECIALITIES, POPULAR_SURGERIES_CATEGORIES, SURGERIES_FAQ 
+  SURGERY_SPECIALITIES, SURGERIES_FAQ 
 } from '../../data/surgeries';
+import { fetchSurgeriesList, getStaticSurgeriesList } from '../../services/cmsService';
 import { 
   Stethoscope, Upload, MessageSquare, ArrowRight, ShieldCheck, ChevronLeft, ChevronRight, 
   ChevronDown, Search
@@ -80,7 +81,18 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
   const { isLoggedIn } = useAuth();
   const [surgerySearch, setSurgerySearch] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
+  const [liveSurgeries, setLiveSurgeries] = useState(() => getStaticSurgeriesList());
   const sliderRefs = useRef({});
+
+  useEffect(() => {
+    let active = true;
+    fetchSurgeriesList().then((list) => {
+      if (active && Array.isArray(list) && list.length > 0) {
+        setLiveSurgeries(list);
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const toggleFaq = (idx) => {
     setOpenFaqIndex(openFaqIndex === idx ? null : idx);
@@ -97,9 +109,8 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
     const seen = new Set();
 
     for (const popCatName of group.popCategories) {
-      const popGroup = POPULAR_SURGERIES_CATEGORIES.find((c) => c.category === popCatName);
-      if (!popGroup) continue;
-      for (const item of popGroup.items || []) {
+      const catItems = liveSurgeries.filter((s) => s.category === popCatName);
+      for (const item of catItems) {
         const key = item.name.toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
@@ -109,7 +120,7 @@ export default function SurgeriesPage({ onOpenUploadModal }) {
           slug: item.slug,
           specId: matchedSpec?.id || group.specIds[0],
           specialityLabel: popCatName,
-          desc: matchedSpec?.description || 'Partner hospital surgical coordination & personalized estimate.',
+          desc: item.description || matchedSpec?.description || 'Partner hospital surgical coordination & personalized estimate.',
         });
       }
     }

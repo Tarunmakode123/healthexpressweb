@@ -1,17 +1,29 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { 
   Stethoscope, Upload, MessageSquare, ArrowRight, ShieldCheck, ChevronRight, 
   CheckCircle2, Building2, UserCheck, Clock, FileText, AlertCircle, Phone
 } from 'lucide-react';
 import { getSurgeryBySlug } from '../../data/surgeries';
+import { fetchSurgeryBySlug } from '../../services/cmsService';
 import { openWhatsApp } from '../../utils/whatsapp';
 import DiscountHeroBanner from '../../components/common/DiscountHeroBanner';
 import { SurgeryCategoryIcon } from '../../components/common/SurgeryIcons';
 
 export default function SurgeryDetailPage({ onOpenUploadModal }) {
   const { slug } = useParams();
-  const surgery = getSurgeryBySlug(slug);
+  const [surgery, setSurgery] = useState(() => getSurgeryBySlug(slug));
+
+  useEffect(() => {
+    let active = true;
+    setSurgery(getSurgeryBySlug(slug));
+    fetchSurgeryBySlug(slug).then((liveItem) => {
+      if (active && liveItem) {
+        setSurgery(liveItem);
+      }
+    });
+    return () => { active = false; };
+  }, [slug]);
 
   const handleWhatsAppInquiry = () => {
     openWhatsApp(`Hello Health Express!\n\nI am seeking information & specialist consultation for:\nProcedure: ${surgery.name}\nCategory: ${surgery.category}\n\nPlease help me connect with top surgeons and get an estimated cost for this procedure.`);
