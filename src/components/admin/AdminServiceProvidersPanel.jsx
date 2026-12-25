@@ -80,7 +80,9 @@ export default function AdminServiceProvidersPanel({ onToast }) {
   const [offeringViewMode, setOfferingViewMode] = useState('linked'); // 'linked' | 'catalog'
   const [offeringModeFilter, setOfferingModeFilter] = useState('all'); // 'all' | 'home' | 'centre' | 'both'
   const [catalogServices, setCatalogServices] = useState([]);
+  const [catalogHasMore, setCatalogHasMore] = useState(false);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [loadingMoreCatalog, setLoadingMoreCatalog] = useState(false);
   const [updatingOfferingKey, setUpdatingOfferingKey] = useState(null);
 
   // Branch Locations
@@ -339,10 +341,23 @@ export default function AdminServiceProvidersPanel({ onToast }) {
 
   const loadCatalogForLinking = useCallback(async (term = '') => {
     setLoadingCatalog(true);
-    const res = await searchMasterServicesForAdmin(term);
+    const res = await searchMasterServicesForAdmin(term, { limit: 100, offset: 0 });
     setCatalogServices(res.services || []);
+    setCatalogHasMore(Boolean(res.hasMore));
     setLoadingCatalog(false);
   }, []);
+
+  const handleLoadMoreCatalog = async () => {
+    if (loadingMoreCatalog || !catalogHasMore) return;
+    setLoadingMoreCatalog(true);
+    const res = await searchMasterServicesForAdmin(offeringSearch, {
+      limit: 100,
+      offset: catalogServices.length
+    });
+    setCatalogServices((prev) => [...prev, ...(res.services || [])]);
+    setCatalogHasMore(Boolean(res.hasMore));
+    setLoadingMoreCatalog(false);
+  };
 
   useEffect(() => {
     if (selectedProvider && offeringViewMode === 'catalog') {
@@ -863,7 +878,7 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   }`}
                 >
-                  Linked Only ({offerings.length})
+                  Linked Tests ({offerings.length})
                 </button>
                 <button
                   type="button"
@@ -874,7 +889,7 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                       : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   }`}
                 >
-                  Check / Uncheck All Tests
+                  + Link / Unlink from Master Catalog
                 </button>
               </div>
 
@@ -918,6 +933,14 @@ export default function AdminServiceProvidersPanel({ onToast }) {
               />
             </div>
 
+            {offeringViewMode === 'catalog' && (
+              <div className="px-3 py-2 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-200 flex items-center justify-between gap-2">
+                <span>
+                  Search any test in your Master Catalog below. Click <strong>+ Link</strong> to offer it under <strong>{selectedProvider.name}</strong>, or click <strong>✓ Linked</strong> to unlink it.
+                </span>
+              </div>
+            )}
+
             {offeringViewMode === 'catalog' ? (
               loadingCatalog ? (
                 <div className="py-10 text-center text-xs text-slate-400">Searching master catalog...</div>
@@ -930,7 +953,7 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                   <table className="w-full text-left text-xs">
                     <thead className="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-900">
                       <tr>
-                        <th className="py-2.5 pr-2 w-10">Link</th>
+                        <th className="py-2.5 pr-2 w-24">Status</th>
                         <th className="py-2.5 px-2">Catalog Test / Service</th>
                         <th className="py-2.5 px-2">Price</th>
                         <th className="py-2.5 px-2">Fulfillment Mode</th>
@@ -945,14 +968,19 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                         return (
                           <tr key={svc.id} className={`hover:bg-slate-800/30 ${isLinked ? 'bg-emerald-950/10' : ''}`}>
                             <td className="py-2.5 pr-2">
-                              <input
-                                type="checkbox"
-                                checked={isLinked}
+                              <button
+                                type="button"
                                 disabled={isBusy}
-                                onChange={() => handleToggleCatalogLink(svc, existing)}
-                                title={isLinked ? 'Uncheck to unlink from provider' : 'Check to link to provider'}
-                                className="w-4 h-4 accent-emerald-500 cursor-pointer"
-                              />
+                                onClick={() => handleToggleCatalogLink(svc, existing)}
+                                title={isLinked ? `Click to unlink from ${selectedProvider.name}` : `Click to link to ${selectedProvider.name}`}
+                                className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer whitespace-nowrap disabled:opacity-50 ${
+                                  isLinked
+                                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40'
+                                    : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-purple-600/30 hover:border-purple-500/40'
+                                }`}
+                              >
+                                {isBusy ? 'Saving...' : isLinked ? '✓ Linked' : '+ Link'}
+                              </button>
                             </td>
                             <td className="py-2.5 px-2">
                               <div className="font-semibold text-white">{svc.service_name}</div>
@@ -1024,6 +1052,18 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                       })}
                     </tbody>
                   </table>
+                  {catalogHasMore && (
+                    <div className="pt-3 pb-1 text-center">
+                      <button
+                        type="button"
+                        disabled={loadingMoreCatalog}
+                        onClick={handleLoadMoreCatalog}
+                        className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        {loadingMoreCatalog ? 'Loading more tests...' : `Load More Tests (Showing ${catalogServices.length})`}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )
             ) : loadingOfferings ? (
@@ -1037,7 +1077,7 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                 <table className="w-full text-left text-xs">
                   <thead className="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-900">
                     <tr>
-                      <th className="py-2.5 pr-2 w-10">On</th>
+                      <th className="py-2.5 pr-2 w-12">Active</th>
                       <th className="py-2.5 pr-3">Test / Service</th>
                       <th className="py-2.5 px-2">Selling / MRP</th>
                       <th className="py-2.5 px-2">B2B</th>

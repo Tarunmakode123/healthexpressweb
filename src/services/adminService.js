@@ -1528,26 +1528,31 @@ export async function deleteAdminProviderLocation(id) {
   }
 }
 
-export async function searchMasterServicesForAdmin(searchTerm = '') {
-  if (!isSupabaseConfigured || !supabase) return { success: false, services: [] };
+export async function searchMasterServicesForAdmin(searchTerm = '', { limit = 100, offset = 0 } = {}) {
+  if (!isSupabaseConfigured || !supabase) return { success: false, services: [], hasMore: false };
   const clean = String(searchTerm || '').trim();
+  const safeLimit = Math.max(1, Math.min(500, Number(limit) || 100));
+  const safeOffset = Math.max(0, Number(offset) || 0);
   try {
     let query = supabase
       .from('services')
       .select('id, service_name, slug, category_name, service_code, mrp, selling_price, turnaround_time, home_collection_available, centre_visit_required')
       .eq('active', true)
       .order('service_name', { ascending: true })
-      .limit(25);
+      .order('id', { ascending: true })
+      .range(safeOffset, safeOffset + safeLimit);
 
     if (clean) {
       query = query.or(`service_name.ilike.%${clean}%,service_code.ilike.%${clean}%,category_name.ilike.%${clean}%`);
     }
 
     const { data, error } = await query;
-    if (error) return { success: false, services: [], error: error.message };
-    return { success: true, services: data || [] };
+    if (error) return { success: false, services: [], hasMore: false, error: error.message };
+    const rows = data || [];
+    const hasMore = rows.length > safeLimit;
+    return { success: true, services: hasMore ? rows.slice(0, safeLimit) : rows, hasMore };
   } catch (err) {
-    return { success: false, services: [], error: err.message };
+    return { success: false, services: [], hasMore: false, error: err.message };
   }
 }
 
