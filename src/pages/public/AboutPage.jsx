@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { DEFAULT_SUBPAGES_CONTENT, fetchSiteContentMap } from '../../services/cmsService';
 import { 
   Heart, Shield, Sparkles, Users, ArrowRight, CheckCircle2, MessageSquare, 
   Upload, Activity, Zap, Compass, Award, ShieldCheck, Clock, Layers, Mail,
@@ -18,6 +19,17 @@ import {
 export default function AboutPage({ onOpenUploadModal }) {
   const [activeTab, setActiveTab] = useState('health-express');
   const [activeMilestone, setActiveMilestone] = useState(1);
+  const [aboutCopy, setAboutCopy] = useState(DEFAULT_SUBPAGES_CONTENT.about);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (active && map?.subpages_content?.about) {
+        setAboutCopy({ ...DEFAULT_SUBPAGES_CONTENT.about, ...map.subpages_content.about });
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const milestones = [
     {
@@ -75,18 +87,18 @@ export default function AboutPage({ onOpenUploadModal }) {
 
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/60 border border-purple-200/60 text-xs font-extrabold text-slate-800 shadow-2xs backdrop-blur-sm">
                 <Heart className="w-3.5 h-3.5 text-purple-600 fill-purple-600/20" />
-                <span className="text-purple-900 uppercase tracking-wider text-[10px] font-extrabold">OUR MISSION & STORY</span>
+                <span className="text-purple-900 uppercase tracking-wider text-[10px] font-extrabold">{aboutCopy.eyebrow || 'OUR MISSION & STORY'}</span>
                 <span className="text-slate-300">|</span>
-                <span className="text-emerald-700 font-bold">Healthcare Made Personal</span>
+                <span className="text-emerald-700 font-bold">{aboutCopy.badge || 'Healthcare Made Personal'}</span>
               </div>
 
               <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-slate-950 tracking-tight leading-tight max-w-2xl">
-                Healthcare is personal.<br />
-                <span className="text-purple-700">So are we.</span>
+                {aboutCopy.headline || 'Healthcare is personal.'}<br />
+                <span className="text-purple-700">{aboutCopy.highlight || 'So are we.'}</span>
               </h1>
 
               <p className="text-xs sm:text-sm lg:text-base text-slate-800 leading-relaxed font-semibold max-w-xl">
-                Behind every diagnostic test, prescription, or home nursing visit is a person — and a family that cares deeply about them. We are building a simpler way to manage healthcare with total peace of mind.
+                {aboutCopy.subtitle || 'Behind every diagnostic test, prescription, or home nursing visit is a person — and a family that cares deeply about them. We are building a simpler way to manage healthcare with total peace of mind.'}
               </p>
 
             </div>

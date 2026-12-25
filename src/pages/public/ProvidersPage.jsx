@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { DEFAULT_SUBPAGES_CONTENT, fetchSiteContentMap } from '../../services/cmsService';
 import { 
   Building2, ShieldCheck, TrendingUp, Handshake, Send, Mail, CheckCircle2, 
   MessageSquare, Sparkles, Zap, ArrowRight, Activity, Clock
@@ -17,6 +18,17 @@ import {
 
 export default function ProvidersPage() {
   const { session } = useAuth();
+  const [providersCopy, setProvidersCopy] = useState(DEFAULT_SUBPAGES_CONTENT.providers);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (active && map?.subpages_content?.providers) {
+        setProvidersCopy({ ...DEFAULT_SUBPAGES_CONTENT.providers, ...map.subpages_content.providers });
+      }
+    });
+    return () => { active = false; };
+  }, []);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -188,17 +200,17 @@ export default function ProvidersPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
               </span>
-              <span className="text-purple-900 uppercase tracking-wider text-[11px] font-bold">B2B Healthcare Network</span>
+              <span className="text-purple-900 uppercase tracking-wider text-[11px] font-bold">{providersCopy.eyebrow || 'B2B Healthcare Network'}</span>
               <span className="text-slate-300">|</span>
-              <span className="text-emerald-700 font-semibold">Partner Onboarding Active</span>
+              <span className="text-emerald-700 font-semibold">{providersCopy.badge || 'Partner Onboarding Active'}</span>
             </div>
 
             <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
-              Scale Your Healthcare Reach, <span className="text-purple-700">Powered by Health Express.</span>
+              {providersCopy.headline || 'Scale Your Healthcare Reach,'} <span className="text-purple-700">{providersCopy.highlight || 'Powered by Health Express.'}</span>
             </h1>
 
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Join Bengaluru’s fastest-growing connected healthcare network. We connect verified diagnostic labs, imaging centers, home nursing agencies, pharmacies, and specialty clinics with patients seamlessly.
+              {providersCopy.subtitle}
             </p>
           </div>
 

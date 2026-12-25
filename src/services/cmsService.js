@@ -217,6 +217,52 @@ export const DEFAULT_HEALTH_RECORDS_SECTION = {
   description: 'Keep family reports, prescriptions, and medical history organized. Access your records from anywhere in the world—just a quick signup away!'
 };
 
+export const DEFAULT_SUBPAGES_CONTENT = {
+  about: {
+    eyebrow: 'OUR MISSION & STORY',
+    badge: 'Healthcare Made Personal',
+    headline: 'Healthcare is personal.',
+    highlight: 'So are we.',
+    subtitle: 'Behind every diagnostic test, prescription, or home nursing visit is a person — and a family that cares deeply about them. We are building a simpler way to manage healthcare with total peace of mind.',
+    milestones: [
+      {
+        id: 0,
+        year: '2025 • Genesis',
+        title: 'The Soft Launch in Bengaluru',
+        desc: 'Launched with a core mission: simplify diagnostic blood testing & home nursing through NABL-accredited labs and certified care managers.'
+      },
+      {
+        id: 1,
+        year: '2026 • Scale & Quality',
+        title: 'Smart Cold Chain & 30-Min Logistics',
+        desc: 'Expanded to 100+ partner labs, barcoded specimen tracking, and automated digital health record storage.'
+      },
+      {
+        id: 2,
+        year: 'Future • Vision',
+        title: 'Unified Family Health Manager',
+        desc: 'Building a single connected platform for multi-generational healthcare management across diagnostics, nursing, and specialty care.'
+      }
+    ]
+  },
+  how_it_works: {
+    eyebrow: 'Simple, supported healthcare',
+    headline: 'How Health Express Works',
+    subtitle: 'From booking and doorstep collection to verified digital reports, our team helps coordinate each step. Trust and quality are built into the journey with trained professionals, accredited lab partners, and transparent care.'
+  },
+  home_nursing: {
+    eyebrow: 'Small / On-Demand Home Health Needs',
+    headline: 'Need something done at home? Just ask.'
+  },
+  providers: {
+    eyebrow: 'B2B Healthcare Network',
+    badge: 'Partner Onboarding Active',
+    headline: 'Scale Your Healthcare Reach,',
+    highlight: 'Powered by Health Express.',
+    subtitle: 'Join Bengaluru’s fastest-growing connected healthcare network. We connect verified diagnostic labs, imaging centers, home nursing agencies, pharmacies, and specialty clinics with patients seamlessly.'
+  }
+};
+
 export const DEFAULT_SITE_CONTENT_MAP = {
   hero_config: DEFAULT_HERO_CONFIG,
   hero_package_banners: { items: DEFAULT_HERO_PACKAGE_BANNERS },
@@ -228,7 +274,8 @@ export const DEFAULT_SITE_CONTENT_MAP = {
   home_services_intro: DEFAULT_HOME_SERVICES_INTRO,
   journey_steps: DEFAULT_JOURNEY_STEPS,
   advantages_section: DEFAULT_ADVANTAGES,
-  health_records_section: DEFAULT_HEALTH_RECORDS_SECTION
+  health_records_section: DEFAULT_HEALTH_RECORDS_SECTION,
+  subpages_content: DEFAULT_SUBPAGES_CONTENT
 };
 
 let cachedContentMap = null;

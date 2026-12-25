@@ -7,6 +7,7 @@ import {
   Droplet, Syringe, Pill, TestTube
 } from 'lucide-react';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
+import { DEFAULT_SUBPAGES_CONTENT, fetchSiteContentMap } from '../../services/cmsService';
 import {
   InjectionNursingIcon,
   IvDripNursingIcon,
@@ -144,7 +145,18 @@ const FAQS = [
 export default function HomeNursingCarePage() {
   const [openFaqIndex, setOpenFaqIndex] = useState(null);
   const [isCarouselPaused, setIsCarouselPaused] = useState(false);
+  const [nursingCopy, setNursingCopy] = useState(DEFAULT_SUBPAGES_CONTENT.home_nursing);
   const carouselRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteContentMap().then((map) => {
+      if (active && map?.subpages_content?.home_nursing) {
+        setNursingCopy({ ...DEFAULT_SUBPAGES_CONTENT.home_nursing, ...map.subpages_content.home_nursing });
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   const handleWhatsAppAction = (customText) => {
     const text = customText || "Hi HealthExpress, I would like to request Home Nursing & Caregiving support in Bengaluru.";
@@ -196,10 +208,10 @@ export default function HomeNursingCarePage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-widest px-2.5 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-200">
-                Small / On-Demand Home Health Needs
+                {nursingCopy.eyebrow || 'Small / On-Demand Home Health Needs'}
               </span>
               <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 tracking-tight mt-2">
-                Need something done at home? Just ask.
+                {nursingCopy.headline || 'Need something done at home? Just ask.'}
               </h2>
             </div>
 

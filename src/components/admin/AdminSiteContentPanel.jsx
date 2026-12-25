@@ -14,6 +14,7 @@ import {
   DEFAULT_JOURNEY_STEPS,
   DEFAULT_ADVANTAGES,
   DEFAULT_HEALTH_RECORDS_SECTION,
+  DEFAULT_SUBPAGES_CONTENT,
   fetchAdminSiteContent,
   upsertAdminSiteContent
 } from '../../services/cmsService';
@@ -54,6 +55,7 @@ export default function AdminSiteContentPanel({ onToast }) {
   const [journeySteps, setJourneySteps] = useState(DEFAULT_JOURNEY_STEPS);
   const [advantagesSection, setAdvantagesSection] = useState(DEFAULT_ADVANTAGES);
   const [recordsSection, setRecordsSection] = useState(DEFAULT_HEALTH_RECORDS_SECTION);
+  const [subpagesContent, setSubpagesContent] = useState(DEFAULT_SUBPAGES_CONTENT);
 
   const [legalPoliciesMap, setLegalPoliciesMap] = useState(LEGAL_POLICIES);
   const [selectedPolicyKey, setSelectedPolicyKey] = useState('privacy');
@@ -94,6 +96,7 @@ export default function AdminSiteContentPanel({ onToast }) {
       if (map.journey_steps) setJourneySteps({ ...DEFAULT_JOURNEY_STEPS, ...map.journey_steps });
       if (map.advantages_section) setAdvantagesSection({ ...DEFAULT_ADVANTAGES, ...map.advantages_section });
       if (map.health_records_section) setRecordsSection({ ...DEFAULT_HEALTH_RECORDS_SECTION, ...map.health_records_section });
+      if (map.subpages_content) setSubpagesContent({ ...DEFAULT_SUBPAGES_CONTENT, ...map.subpages_content });
       if (map.legal_policies) {
         setLegalPoliciesMap({ ...LEGAL_POLICIES, ...map.legal_policies });
       }
@@ -223,6 +226,20 @@ export default function AdminSiteContentPanel({ onToast }) {
     else notify('error', failed.error || 'Failed to save marketing sections.');
   };
 
+  const handleSaveSubpages = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    const res = await upsertAdminSiteContent({
+      key: 'subpages_content',
+      label: 'Sub-Pages Copy (About, How It Works, Nursing, Providers)',
+      category: 'pages',
+      content: subpagesContent
+    });
+    setSaving(false);
+    if (res.success) notify('success', 'Sub-pages content updated live.');
+    else notify('error', res.error || 'Failed to save sub-pages content.');
+  };
+
   const handleSaveLegal = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -322,6 +339,7 @@ export default function AdminSiteContentPanel({ onToast }) {
           { id: 'hero', label: 'Homepage Hero', icon: Layout },
           { id: 'banners', label: `Package Banners (${banners.length})`, icon: Sparkles },
           { id: 'sections', label: 'Homepage Sections', icon: Globe },
+          { id: 'subpages', label: 'Sub-Pages', icon: Layout },
           { id: 'marquee', label: 'Marquee Strip', icon: Tag },
           { id: 'reviews', label: `Reviews (${reviews.length})`, icon: Star },
           { id: 'faqs', label: `FAQs (${faqs.length})`, icon: HelpCircle },
@@ -1067,6 +1085,144 @@ export default function AdminSiteContentPanel({ onToast }) {
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? 'Saving...' : 'Save All Homepage Sections'}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* SECTION 9: SUB-PAGES COPY */}
+      {activeSection === 'subpages' && (
+        <form onSubmit={handleSaveSubpages} className="space-y-5 text-xs">
+          {/* About Us */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">1. About Us Page (/about)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={subpagesContent.about?.eyebrow || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, about: { ...subpagesContent.about, eyebrow: e.target.value } })}
+                placeholder="OUR MISSION & STORY"
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={subpagesContent.about?.badge || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, about: { ...subpagesContent.about, badge: e.target.value } })}
+                placeholder="Healthcare Made Personal"
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={subpagesContent.about?.headline || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, about: { ...subpagesContent.about, headline: e.target.value } })}
+                placeholder="Healthcare is personal."
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={subpagesContent.about?.highlight || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, about: { ...subpagesContent.about, highlight: e.target.value } })}
+                placeholder="So are we."
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+            </div>
+            <textarea
+              rows={2}
+              value={subpagesContent.about?.subtitle || ''}
+              onChange={(e) => setSubpagesContent({ ...subpagesContent, about: { ...subpagesContent.about, subtitle: e.target.value } })}
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200"
+            />
+          </div>
+
+          {/* How It Works */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">2. How It Works Page (/how-it-works)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={subpagesContent.how_it_works?.eyebrow || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, how_it_works: { ...subpagesContent.how_it_works, eyebrow: e.target.value } })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={subpagesContent.how_it_works?.headline || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, how_it_works: { ...subpagesContent.how_it_works, headline: e.target.value } })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+            </div>
+            <textarea
+              rows={2}
+              value={subpagesContent.how_it_works?.subtitle || ''}
+              onChange={(e) => setSubpagesContent({ ...subpagesContent, how_it_works: { ...subpagesContent.how_it_works, subtitle: e.target.value } })}
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200"
+            />
+          </div>
+
+          {/* Home Nursing Care */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">3. Home Nursing Care Page (/home-nursing-care)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={subpagesContent.home_nursing?.eyebrow || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, home_nursing: { ...subpagesContent.home_nursing, eyebrow: e.target.value } })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={subpagesContent.home_nursing?.headline || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, home_nursing: { ...subpagesContent.home_nursing, headline: e.target.value } })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+            </div>
+          </div>
+
+          {/* For Providers */}
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">4. For Providers Page (/providers)</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                value={subpagesContent.providers?.eyebrow || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, providers: { ...subpagesContent.providers, eyebrow: e.target.value } })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={subpagesContent.providers?.badge || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, providers: { ...subpagesContent.providers, badge: e.target.value } })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={subpagesContent.providers?.headline || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, providers: { ...subpagesContent.providers, headline: e.target.value } })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+              <input
+                type="text"
+                value={subpagesContent.providers?.highlight || ''}
+                onChange={(e) => setSubpagesContent({ ...subpagesContent, providers: { ...subpagesContent.providers, highlight: e.target.value } })}
+                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+              />
+            </div>
+            <textarea
+              rows={2}
+              value={subpagesContent.providers?.subtitle || ''}
+              onChange={(e) => setSubpagesContent({ ...subpagesContent, providers: { ...subpagesContent.providers, subtitle: e.target.value } })}
+              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200"
+            />
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? 'Saving...' : 'Save All Sub-Pages'}</span>
             </button>
           </div>
         </form>
