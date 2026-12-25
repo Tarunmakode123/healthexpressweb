@@ -658,6 +658,14 @@ function AdminDashboardPage() {
   // NAVIGATION & SIDEBAR: 'overview' | 'orders' | 'customers' | 'prescriptions' | 'promotions' | 'payments' | 'analytics' | 'activity' | 'settings'
   const [activeNav, setActiveNav] = useState('overview');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [sidebarSearch, setSidebarSearch] = useState('');
+  const [openNavGroups, setOpenNavGroups] = useState({
+    operations: true,
+    catalog: true,
+    cms: true,
+    finance: false,
+    system: false
+  });
   const mainContentRef = useRef(null);
 
   useEffect(() => {
@@ -2183,63 +2191,134 @@ function AdminDashboardPage() {
           </button>
         </div>
 
-        <nav className="p-4 space-y-1 flex-1">
+        <div className="px-4 pt-3 pb-1">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={sidebarSearch}
+              onChange={(e) => setSidebarSearch(e.target.value)}
+              placeholder="Quick jump menu..."
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-purple-500"
+            />
+          </div>
+        </div>
+
+        <nav className="p-3 space-y-3 flex-1">
           {[
-            { id: 'overview', label: 'Overview', icon: Activity },
-            { id: 'catalog', label: 'Service Catalog', icon: Layers3, perm: 'catalog.manage', badge: catalogTotalMatches > 0 ? catalogTotalMatches.toLocaleString('en-IN') : '2,207' },
-            { id: 'categories', label: 'Category Manager', icon: FolderTree, perm: 'catalog.manage', badge: categoriesTotalMatches > 0 ? categoriesTotalMatches : (adminCategories.length || 5) },
-            { id: 'orders', label: 'Orders', icon: ShoppingBag, perm: 'orders.support', badge: (orders || []).length },
-            { id: 'refunds', label: 'Refunds & Cancels', icon: RefreshCw, perm: 'finance.payouts' },
-            { id: 'cod-reconciliation', label: 'COD Cash Ledger', icon: IndianRupee, perm: 'finance.payouts' },
-            { id: 'serviceability', label: 'Pincodes & Slots', icon: MapPin, perm: 'catalog.manage' },
-            { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell, perm: 'orders.support' },
-            { id: 'service-providers', label: 'Service Providers', icon: Building2, perm: 'catalog.manage' },
-            { id: 'doctors', label: 'Doctors / Telemedicine', icon: Stethoscope, perm: 'catalog.manage' },
-            { id: 'surgeries', label: 'Surgeries Manager', icon: Activity, perm: 'catalog.manage' },
-            { id: 'articles', label: 'Health Library / Blogs', icon: BookOpen, perm: 'catalog.manage' },
-            { id: 'onboarding-review', label: 'Onboarding Review', icon: UserCheck, perm: 'onboarding.review' },
-            { id: 'provider-applications', label: 'Provider Applications', icon: Building2, perm: 'onboarding.review' },
-            { id: 'dispatch', label: 'Dispatch', icon: Truck, perm: 'dispatch.manage' },
-            { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck, perm: 'dispatch.manage' },
-            { id: 'customers', label: 'Customers', icon: Users, perm: 'orders.support', badge: (patients || []).length },
-            { id: 'prescriptions', label: 'Prescriptions', icon: FileText, perm: 'orders.support', badge: pendingReviewsCount > 0 ? pendingReviewsCount : null },
-            { id: 'promotions', label: 'Offers & Promotions', icon: Tag, perm: 'finance.payouts', badge: (promoCodes || []).length },
-            { id: 'coins', label: 'Health Coins & Rewards', icon: Coins, perm: 'finance.payouts', badge: (walletAccounts || []).length },
-            { id: 'payments', label: 'Payments', icon: PaymentIcon, perm: 'finance.payouts' },
-            { id: 'analytics', label: 'Revenue Analytics', icon: BarChart2, perm: 'analytics.view' },
-            { id: 'activity', label: 'Activity Logs', icon: Layers, perm: 'analytics.view' },
-            { id: 'notifications', label: 'Notifications', icon: Bell, perm: 'notifications.manage' },
-            { id: 'ai-usage', label: 'AI Usage & Cost', icon: Sparkles, perm: 'analytics.view' },
-            { id: 'employees-rbac', label: 'Employees & Roles', icon: ShieldCheck, perm: 'rbac.manage' },
-            { id: 'site-content', label: 'Site Content & CMS', icon: Globe, perm: 'settings.manage' },
-            { id: 'settings', label: 'System Settings', icon: Settings, perm: 'settings.manage' },
-          ].filter((item) => !item.perm || rbacCanAccess(item.perm)).map((item) => {
-            const IconComponent = item.icon;
-            const isActive = activeNav === item.id;
+            {
+              key: 'operations',
+              title: 'Operations',
+              items: [
+                { id: 'overview', label: 'Overview', icon: Activity },
+                { id: 'orders', label: 'Orders', icon: ShoppingBag, perm: 'orders.support', badge: (orders || []).length },
+                { id: 'prescriptions', label: 'Prescriptions', icon: FileText, perm: 'orders.support', badge: pendingReviewsCount > 0 ? pendingReviewsCount : null },
+                { id: 'dispatch', label: 'Dispatch', icon: Truck, perm: 'dispatch.manage' },
+                { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck, perm: 'dispatch.manage' },
+                { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell, perm: 'orders.support' }
+              ]
+            },
+            {
+              key: 'catalog',
+              title: 'Catalog & Labs',
+              items: [
+                { id: 'catalog', label: 'Service Catalog', icon: Layers3, perm: 'catalog.manage', badge: catalogTotalMatches > 0 ? catalogTotalMatches.toLocaleString('en-IN') : '2,207' },
+                { id: 'categories', label: 'Category Manager', icon: FolderTree, perm: 'catalog.manage', badge: categoriesTotalMatches > 0 ? categoriesTotalMatches : (adminCategories.length || 5) },
+                { id: 'service-providers', label: 'Service Providers', icon: Building2, perm: 'catalog.manage' },
+                { id: 'serviceability', label: 'Pincodes & Slots', icon: MapPin, perm: 'catalog.manage' }
+              ]
+            },
+            {
+              key: 'cms',
+              title: 'Website Content (CMS)',
+              items: [
+                { id: 'site-content', label: 'Site Content & Banners', icon: Globe, perm: 'settings.manage' },
+                { id: 'doctors', label: 'Doctors / Telemedicine', icon: Stethoscope, perm: 'catalog.manage' },
+                { id: 'surgeries', label: 'Surgeries Manager', icon: Activity, perm: 'catalog.manage' },
+                { id: 'articles', label: 'Health Library / Blogs', icon: BookOpen, perm: 'catalog.manage' }
+              ]
+            },
+            {
+              key: 'finance',
+              title: 'Finance & Growth',
+              items: [
+                { id: 'payments', label: 'Payments', icon: PaymentIcon, perm: 'finance.payouts' },
+                { id: 'cod-reconciliation', label: 'COD Cash Ledger', icon: IndianRupee, perm: 'finance.payouts' },
+                { id: 'refunds', label: 'Refunds & Cancels', icon: RefreshCw, perm: 'finance.payouts' },
+                { id: 'promotions', label: 'Offers & Promotions', icon: Tag, perm: 'finance.payouts', badge: (promoCodes || []).length },
+                { id: 'coins', label: 'Health Coins & Rewards', icon: Coins, perm: 'finance.payouts', badge: (walletAccounts || []).length },
+                { id: 'analytics', label: 'Revenue Analytics', icon: BarChart2, perm: 'analytics.view' }
+              ]
+            },
+            {
+              key: 'system',
+              title: 'Users, Partners & System',
+              items: [
+                { id: 'customers', label: 'Customers', icon: Users, perm: 'orders.support', badge: (patients || []).length },
+                { id: 'onboarding-review', label: 'Onboarding Review', icon: UserCheck, perm: 'onboarding.review' },
+                { id: 'provider-applications', label: 'Provider Applications', icon: Building2, perm: 'onboarding.review' },
+                { id: 'employees-rbac', label: 'Employees & Roles', icon: ShieldCheck, perm: 'rbac.manage' },
+                { id: 'notifications', label: 'Notifications', icon: Bell, perm: 'notifications.manage' },
+                { id: 'activity', label: 'Activity Logs', icon: Layers, perm: 'analytics.view' },
+                { id: 'ai-usage', label: 'AI Usage & Cost', icon: Sparkles, perm: 'analytics.view' },
+                { id: 'settings', label: 'System Settings', icon: Settings, perm: 'settings.manage' }
+              ]
+            }
+          ].map((group) => {
+            const q = sidebarSearch.trim().toLowerCase();
+            const visibleItems = group.items
+              .filter((item) => !item.perm || rbacCanAccess(item.perm))
+              .filter((item) => !q || item.label.toLowerCase().includes(q));
+
+            if (visibleItems.length === 0) return null;
+            const hasActive = visibleItems.some((item) => item.id === activeNav);
+            const isOpen = Boolean(q) || hasActive || openNavGroups[group.key];
+
             return (
-              <button
-                key={item.id}
-                onClick={() => { setActiveNav(item.id); setCurrentPage(1); }}
-                className={`w-full px-3.5 py-3 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                  isActive 
-                    ? 'bg-purple-900/60 text-white border border-purple-700/60 shadow-md font-black' 
-                    : 'text-slate-400 hover:text-white hover:bg-slate-900'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <IconComponent className={`w-4 h-4 ${isActive ? 'text-purple-400' : 'text-slate-400'}`} />
-                  <span>{item.label}</span>
-                </div>
-                {item.badge !== undefined && item.badge !== null && (
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
-                    item.id === 'prescriptions' && pendingReviewsCount > 0 
-                      ? 'bg-amber-500 text-slate-950 font-black animate-pulse' 
-                      : 'bg-slate-800 text-purple-300 border border-slate-700'
-                  }`}>
-                    {item.badge}
-                  </span>
+              <div key={group.key} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => setOpenNavGroups((prev) => ({ ...prev, [group.key]: !isOpen }))}
+                  className="w-full px-2 py-1.5 flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-400 hover:text-purple-300 cursor-pointer"
+                >
+                  <span>{group.title}</span>
+                  <ChevronRight className={`w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-90 text-purple-400' : ''}`} />
+                </button>
+
+                {isOpen && (
+                  <div className="space-y-1">
+                    {visibleItems.map((item) => {
+                      const IconComponent = item.icon;
+                      const isActive = activeNav === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => { setActiveNav(item.id); setCurrentPage(1); }}
+                          className={`w-full px-3 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                            isActive
+                              ? 'bg-purple-900/60 text-white border border-purple-700/60 shadow-md font-black'
+                              : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <IconComponent className={`w-4 h-4 shrink-0 ${isActive ? 'text-purple-400' : 'text-slate-400'}`} />
+                            <span className="truncate">{item.label}</span>
+                          </div>
+                          {item.badge !== undefined && item.badge !== null && (
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+                              item.id === 'prescriptions' && pendingReviewsCount > 0
+                                ? 'bg-amber-500 text-slate-950 font-black animate-pulse'
+                                : 'bg-slate-800 text-purple-300 border border-slate-700'
+                            }`}>
+                              {item.badge}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
-              </button>
+              </div>
             );
           })}
         </nav>
@@ -2274,6 +2353,15 @@ function AdminDashboardPage() {
                 {activeNav === 'catalog' && 'Service Catalog Manager'}
                 {activeNav === 'categories' && 'Category Manager'}
                 {activeNav === 'orders' && 'Orders & Transactions'}
+                {activeNav === 'refunds' && 'Refunds & Cancellations'}
+                {activeNav === 'cod-reconciliation' && 'COD Cash Ledger'}
+                {activeNav === 'serviceability' && 'Pincodes & Slot Capacity'}
+                {activeNav === 'pin-enquiries' && 'PIN Code Enquiries'}
+                {activeNav === 'service-providers' && 'Service Providers & Branches'}
+                {activeNav === 'onboarding-review' && 'Onboarding Review Queue'}
+                {activeNav === 'provider-applications' && 'Provider Partnership Applications'}
+                {activeNav === 'coins' && 'Health Coins & Rewards'}
+                {activeNav === 'employees-rbac' && 'Employees & Access Roles'}
                 {activeNav === 'dispatch' && 'Dispatch & Job Assignment'}
                 {activeNav === 'phlebotomists' && 'Phlebotomist Directory & Fleet'}
                 {activeNav === 'customers' && 'Customer Directory (360°)'}
@@ -2349,8 +2437,10 @@ function AdminDashboardPage() {
           </div>
         )}
 
-        {/* CONTEXT-AWARE DYNAMIC KPI GRID FOR ALL MODULES */}
-        <ContextAwareKPIGrid activeNav={activeNav} metrics={kpiMetrics} setActiveNav={setActiveNav} />
+        {/* CONTEXT-AWARE KPI GRID ON OVERVIEW ONLY */}
+        {activeNav === 'overview' && (
+          <ContextAwareKPIGrid activeNav={activeNav} metrics={kpiMetrics} setActiveNav={setActiveNav} />
+        )}
 
         {/* NAV SECTION 1: COMPACT OPERATIONAL COMMAND CENTER OVERVIEW */}
         {activeNav === 'overview' && (
