@@ -1119,9 +1119,14 @@ export default function ServicesPage({ onOpenUploadModal }) {
                           </div>
                         ) : null}
 
-                        {/* 4. Conditional high-value attribute badges */}
-                        {attributeBadges.length > 0 && (
+                        {/* 4. Conditional high-value attribute badges & multi-lab badge */}
+                        {(attributeBadges.length > 0 || Number(service.provider_count) > 1) && (
                           <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                            {Number(service.provider_count) > 1 && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-800 border-purple-200 inline-flex items-center gap-1">
+                                <span>Compare {service.provider_count} Labs</span>
+                              </span>
+                            )}
                             {attributeBadges.map((badge) => (
                               <span
                                 key={badge.key}

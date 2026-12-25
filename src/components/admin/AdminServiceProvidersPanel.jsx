@@ -12,8 +12,23 @@ import {
   fetchAdminProviderOfferings,
   upsertAdminProviderOffering,
   deleteAdminProviderOffering,
+  fetchAdminProviderLocations,
+  upsertAdminProviderLocation,
+  deleteAdminProviderLocation,
   searchMasterServicesForAdmin
 } from '../../services/adminService';
+
+const EMPTY_LOCATION_FORM = {
+  id: null,
+  branch_name: '',
+  address: '',
+  city: 'Bengaluru',
+  pincode: '',
+  latitude: '',
+  longitude: '',
+  is_primary: false,
+  active: true
+};
 
 const EMPTY_PROVIDER_FORM = {
   id: null,
@@ -51,11 +66,19 @@ export default function AdminServiceProvidersPanel({ onToast }) {
   const [providerForm, setProviderForm] = useState(EMPTY_PROVIDER_FORM);
   const [savingProvider, setSavingProvider] = useState(false);
 
-  // Offerings Manager for Selected Provider
+  // Offerings & Branch Locations Manager for Selected Provider
   const [selectedProvider, setSelectedProvider] = useState(null);
+  const [providerDetailTab, setProviderDetailTab] = useState('offerings'); // 'offerings' | 'locations'
   const [offerings, setOfferings] = useState([]);
   const [loadingOfferings, setLoadingOfferings] = useState(false);
   const [offeringSearch, setOfferingSearch] = useState('');
+
+  // Branch Locations
+  const [locations, setLocations] = useState([]);
+  const [loadingLocations, setLoadingLocations] = useState(false);
+  const [showLocationModal, setShowLocationModal] = useState(false);
+  const [locationForm, setLocationForm] = useState(EMPTY_LOCATION_FORM);
+  const [savingLocation, setSavingLocation] = useState(false);
 
   // Assign / Edit Offering Form
   const [showOfferingModal, setShowOfferingModal] = useState(false);
@@ -88,19 +111,34 @@ export default function AdminServiceProvidersPanel({ onToast }) {
     loadProviders();
   }, [loadProviders]);
 
+  const loadLocations = useCallback(async (provider) => {
+    if (!provider?.id) return;
+    setLoadingLocations(true);
+    const res = await fetchAdminProviderLocations(provider.id);
+    if (res.success) {
+      setLocations(res.locations || []);
+    } else {
+      setLocations([]);
+    }
+    setLoadingLocations(false);
+  }, []);
+
   const loadOfferings = useCallback(async (provider) => {
     if (!provider?.id) return;
     setSelectedProvider(provider);
     setLoadingOfferings(true);
-    const res = await fetchAdminProviderOfferings(provider.id);
-    if (res.success) {
-      setOfferings(res.offerings || []);
+    const [offRes] = await Promise.all([
+      fetchAdminProviderOfferings(provider.id),
+      loadLocations(provider)
+    ]);
+    if (offRes.success) {
+      setOfferings(offRes.offerings || []);
     } else {
-      notify('error', res.error || 'Failed to load provider tests.');
+      notify('error', offRes.error || 'Failed to load provider tests.');
       setOfferings([]);
     }
     setLoadingOfferings(false);
-  }, [notify]);
+  }, [notify, loadLocations]);
 
   const handleOpenCreateProvider = () => {
     setProviderForm(EMPTY_PROVIDER_FORM);
@@ -251,6 +289,58 @@ export default function AdminServiceProvidersPanel({ onToast }) {
       await Promise.all([loadOfferings(selectedProvider), loadProviders()]);
     } else {
       notify('error', res.error || 'Could not remove test.');
+    }
+  };
+
+  const handleOpenAddLocation = () => {
+    setLocationForm({
+      ...EMPTY_LOCATION_FORM,
+      is_primary: locations.length === 0
+    });
+    setShowLocationModal(true);
+  };
+
+  const handleOpenEditLocation = (loc) => {
+    setLocationForm({
+      id: loc.id,
+      branch_name: loc.branch_name || '',
+      address: loc.address || '',
+      city: loc.city || 'Bengaluru',
+      pincode: loc.pincode || '',
+      latitude: loc.latitude ?? '',
+      longitude: loc.longitude ?? '',
+      is_primary: Boolean(loc.is_primary),
+      active: loc.active !== false
+    });
+    setShowLocationModal(true);
+  };
+
+  const handleSaveLocation = async (e) => {
+    e.preventDefault();
+    if (!selectedProvider?.id) return;
+    setSavingLocation(true);
+    const res = await upsertAdminProviderLocation({
+      ...locationForm,
+      provider_id: selectedProvider.id
+    });
+    setSavingLocation(false);
+    if (res.success) {
+      notify('success', locationForm.id ? 'Branch location updated.' : 'Branch location added.');
+      setShowLocationModal(false);
+      await loadLocations(selectedProvider);
+    } else {
+      notify('error', res.error || 'Could not save branch location.');
+    }
+  };
+
+  const handleDeleteLocation = async (loc) => {
+    if (!window.confirm(`Delete branch "${loc.branch_name || loc.address}"?`)) return;
+    const res = await deleteAdminProviderLocation(loc.id);
+    if (res.success) {
+      notify('success', 'Branch location deleted.');
+      await loadLocations(selectedProvider);
+    } else {
+      notify('error', res.error || 'Could not delete branch.');
     }
   };
 
@@ -419,30 +509,41 @@ export default function AdminServiceProvidersPanel({ onToast }) {
           )}
         </div>
 
-        {/* Right: Selected Provider's Assigned Tests & Pricing */}
+        {/* Right: Selected Provider's Assigned Tests & Branch Locations */}
         {selectedProvider && (
           <div className="xl:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-bold text-white">{selectedProvider.name} — Offerings</h3>
+                  <h3 className="text-base font-bold text-white">{selectedProvider.name}</h3>
                   <span className="text-[11px] bg-purple-500/20 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30 font-semibold">
-                    {offerings.length} Assigned
+                    {offerings.length} Tests • {locations.length} Branches
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400 mt-0.5">
-                  Tests added here appear as selectable options on the Service Detail Page.
+                  Manage assigned tests/prices and branch addresses for distance calculation.
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleOpenAddOffering}
-                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Assign Test / Price</span>
-                </button>
+                {providerDetailTab === 'offerings' ? (
+                  <button
+                    type="button"
+                    onClick={handleOpenAddOffering}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Assign Test / Price</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleOpenAddLocation}
+                    className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Branch Address</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setSelectedProvider(null)}
@@ -454,6 +555,94 @@ export default function AdminServiceProvidersPanel({ onToast }) {
               </div>
             </div>
 
+            {/* Sub-tabs: Offerings vs Branch Locations */}
+            <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+              <button
+                type="button"
+                onClick={() => setProviderDetailTab('offerings')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                  providerDetailTab === 'offerings'
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                Assigned Tests ({offerings.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setProviderDetailTab('locations')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  providerDetailTab === 'locations'
+                    ? 'bg-sky-600 text-white'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Branch Locations ({locations.length})</span>
+              </button>
+            </div>
+
+            {providerDetailTab === 'locations' ? (
+              loadingLocations ? (
+                <div className="py-10 text-center text-xs text-slate-400">Loading branch locations...</div>
+              ) : locations.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">
+                  No branches added for {selectedProvider.name} yet. Click &ldquo;Add Branch Address&rdquo; to enable distance calculation.
+                </div>
+              ) : (
+                <div className="space-y-2.5 max-h-[540px] overflow-y-auto">
+                  {locations.map((loc) => (
+                    <div
+                      key={loc.id}
+                      className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-start justify-between gap-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-bold text-white">{loc.branch_name || 'Main Branch'}</span>
+                          {loc.is_primary && (
+                            <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-semibold border border-purple-500/30">
+                              Primary
+                            </span>
+                          )}
+                          {!loc.active && (
+                            <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-semibold">
+                              Inactive
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-slate-300">{loc.address}</p>
+                        <div className="text-[10px] text-slate-400 flex flex-wrap gap-3">
+                          <span>City: {loc.city || 'Bengaluru'}</span>
+                          {loc.pincode && <span>PIN: {loc.pincode}</span>}
+                          {loc.latitude != null && loc.longitude != null && (
+                            <span>GPS: {loc.latitude}, {loc.longitude}</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditLocation(loc)}
+                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                          title="Edit branch"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteLocation(loc)}
+                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 cursor-pointer"
+                          title="Delete branch"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : (
+              <>
             <div className="relative">
               <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -535,6 +724,8 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                   </tbody>
                 </table>
               </div>
+            )}
+              </>
             )}
           </div>
         )}
@@ -851,6 +1042,143 @@ export default function AdminServiceProvidersPanel({ onToast }) {
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{savingOffering ? 'Saving...' : 'Save Pricing'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal: Add / Edit Provider Branch Location */}
+      {showLocationModal && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSaveLocation}
+            className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-6 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="text-base font-bold text-white">
+                {locationForm.id ? 'Edit Branch Location' : `Add Branch for ${selectedProvider?.name}`}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowLocationModal(false)}
+                className="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="block text-slate-400 mb-1 font-semibold">Branch Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={locationForm.branch_name}
+                  onChange={(e) => setLocationForm({ ...locationForm, branch_name: e.target.value })}
+                  placeholder="e.g., TC Palya Main Rd Branch"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-400 mb-1 font-semibold">Full Branch Address *</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={locationForm.address}
+                  onChange={(e) => setLocationForm({ ...locationForm, address: e.target.value })}
+                  placeholder="Full street address with landmark, city, state, PIN..."
+                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-400 mb-1 font-semibold">City</label>
+                  <input
+                    type="text"
+                    value={locationForm.city}
+                    onChange={(e) => setLocationForm({ ...locationForm, city: e.target.value })}
+                    placeholder="Bengaluru"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1 font-semibold">PIN Code</label>
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={locationForm.pincode}
+                    onChange={(e) => setLocationForm({ ...locationForm, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
+                    placeholder="560016"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-400 mb-1 font-semibold">Latitude (optional)</label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={locationForm.latitude}
+                    onChange={(e) => setLocationForm({ ...locationForm, latitude: e.target.value })}
+                    placeholder="13.0285"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 mb-1 font-semibold">Longitude (optional)</label>
+                  <input
+                    type="number"
+                    step="any"
+                    value={locationForm.longitude}
+                    onChange={(e) => setLocationForm({ ...locationForm, longitude: e.target.value })}
+                    placeholder="77.6765"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-sky-500"
+                  />
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-4 pt-1">
+                <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={locationForm.is_primary}
+                    onChange={(e) => setLocationForm({ ...locationForm, is_primary: e.target.checked })}
+                    className="rounded accent-sky-500"
+                  />
+                  <span>Primary Branch</span>
+                </label>
+                <label className="inline-flex items-center gap-2 text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={locationForm.active}
+                    onChange={(e) => setLocationForm({ ...locationForm, active: e.target.checked })}
+                    className="rounded accent-sky-500"
+                  />
+                  <span>Active Branch</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => setShowLocationModal(false)}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingLocation}
+                className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{savingLocation ? 'Saving...' : 'Save Branch'}</span>
               </button>
             </div>
           </form>

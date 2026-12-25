@@ -1,5 +1,10 @@
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { ALL_SERVICES, CATEGORIES, PROVIDERS } from '../data/services';
+import {
+  deduplicateServicesForCatalog,
+  normalizeServiceGroupKey,
+  DEFAULT_PROVIDER_LOCATIONS,
+} from '../utils/multiProviderHelpers';
 import { fetchCategories } from './categoryService';
 import { buildExpandedSearchTerms, formatServiceDisplayName, scoreServiceSearchRelevance } from '../utils/searchHelpers';
 
@@ -154,8 +159,9 @@ export async function fetchServices({
         query = query.order('id', { ascending: true });
       }
 
-      // Pagination range
-      query = query.range(offset, offset + pageSize - 1);
+      // Pagination range (fetch wider window when deduplicating across providers)
+      const fetchLimit = provider === 'all' ? pageSize * 3 : pageSize;
+      query = query.range(offset, offset + fetchLimit - 1);
 
       const now = Date.now();
       const cacheValid =
@@ -248,11 +254,19 @@ export async function fetchServices({
             (a, b) => scoreServiceSearchRelevance(b, search) - scoreServiceSearchRelevance(a, search)
           );
         }
+        let adjustedTotal = count || 0;
+        if (provider === 'all') {
+          const deduped = deduplicateServicesForCatalog(mappedServices);
+          if ((count || 0) <= fetchLimit) {
+            adjustedTotal = deduped.length;
+          }
+          mappedServices = deduped.slice(0, pageSize);
+        }
         return {
           services: mappedServices,
-          totalMatches: count || 0,
+          totalMatches: adjustedTotal,
           totalActiveServices: totalActiveRes?.count ?? 2207,
-          totalPages: Math.ceil((count || 0) / pageSize) || 1,
+          totalPages: Math.ceil(adjustedTotal / pageSize) || 1,
           page: validPage,
           pageSize,
           categories: enrichedCategories,
@@ -340,6 +354,10 @@ export async function fetchServices({
     result.sort((a, b) => b.name.localeCompare(a.name));
   } else if (sortBy === 'popularity') {
     result.sort((a, b) => (b.parameters_count || 0) - (a.parameters_count || 0));
+  }
+
+  if (provider === 'all') {
+    result = deduplicateServicesForCatalog(result);
   }
 
   const totalMatches = result.length;
@@ -467,6 +485,104 @@ export async function fetchServiceBySlug(slug) {
           providerOfferings = buildFallbackOfferings(data);
         }
 
+        // Also merge any sibling duplicate service rows (e.g. same test listed under another lab provider)
+        try {
+          const cleanName = formatServiceDisplayName(data.service_name || data.name);
+          const { data: siblingRows } = await supabase
+            .from('services')
+            .select(PUBLIC_SERVICE_COLUMNS)
+            .eq('active', true)
+            .eq('category_id', data.category_id)
+            .ilike('service_name', cleanName);
+
+          const seenProviders = new Set(
+            providerOfferings.map((o) => String(o.provider_name || '').trim().toLowerCase())
+          );
+
+          if (Array.isArray(siblingRows)) {
+            for (const sib of siblingRows) {
+              const sibProvider = String(sib.provider || 'Health Express').trim();
+              const sibKey = sibProvider.toLowerCase();
+              if (seenProviders.has(sibKey)) continue;
+              seenProviders.add(sibKey);
+              providerOfferings.push({
+                id: `${sib.id}-sibling`,
+                service_id: sib.id,
+                provider_id: null,
+                provider_name: sibProvider,
+                provider_slug: sibProvider.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                accreditation: 'NABL Accredited',
+                description: null,
+                mrp: Number(sib.mrp || sib.price || sib.selling_price || 299),
+                selling_price: Number(sib.selling_price || sib.discount_price || sib.mrp || 299),
+                discount_percentage: sib.discount_percentage || null,
+                turnaround_time: sib.turnaround_time || data.turnaround_time || 'Contact for TAT',
+                home_collection_available: Boolean(sib.home_collection_available ?? sib.category_id === 'lab-tests'),
+                centre_visit_required: Boolean(sib.centre_visit_required),
+                notes: null,
+                is_lowest: false,
+              });
+            }
+          }
+        } catch {
+          // Ignore sibling lookup failure
+        }
+
+        // Attach provider branch locations (provider_locations + fallback defaults)
+        try {
+          const providerIds = providerOfferings.map((o) => o.provider_id).filter(Boolean);
+          let branchRows = [];
+          if (providerIds.length > 0) {
+            const { data: locData } = await supabase
+              .from('provider_locations')
+              .select('id, provider_id, branch_name, address, city, pincode, latitude, longitude, is_primary, active')
+              .in('provider_id', providerIds)
+              .eq('active', true);
+            if (Array.isArray(locData)) branchRows = locData;
+          } else {
+            const providerNames = providerOfferings.map((o) => o.provider_name).filter(Boolean);
+            if (providerNames.length > 0) {
+              const { data: spRows } = await supabase
+                .from('service_providers')
+                .select('id, name')
+                .in('name', providerNames);
+              const spIds = (spRows || []).map((r) => r.id);
+              if (spIds.length > 0) {
+                const { data: locData } = await supabase
+                  .from('provider_locations')
+                  .select('id, provider_id, branch_name, address, city, pincode, latitude, longitude, is_primary, active')
+                  .in('provider_id', spIds)
+                  .eq('active', true);
+                if (Array.isArray(locData)) {
+                  const idToName = Object.fromEntries((spRows || []).map((r) => [r.id, r.name.toLowerCase()]));
+                  branchRows = locData.map((l) => ({ ...l, _providerNameLower: idToName[l.provider_id] }));
+                }
+              }
+            }
+          }
+
+          providerOfferings = providerOfferings
+            .sort((a, b) => Number(a.selling_price || 0) - Number(b.selling_price || 0))
+            .map((off, idx) => {
+              const pNameLower = String(off.provider_name || '').trim().toLowerCase();
+              const matchedBranches = branchRows.filter(
+                (b) => (off.provider_id && b.provider_id === off.provider_id) || b._providerNameLower === pNameLower
+              );
+              const fallbackBranches = DEFAULT_PROVIDER_LOCATIONS[pNameLower] || [];
+              return {
+                ...off,
+                is_lowest: idx === 0,
+                branches: matchedBranches.length > 0 ? matchedBranches : fallbackBranches,
+              };
+            });
+        } catch {
+          providerOfferings = providerOfferings.map((off, idx) => ({
+            ...off,
+            is_lowest: idx === 0,
+            branches: DEFAULT_PROVIDER_LOCATIONS[String(off.provider_name || '').trim().toLowerCase()] || [],
+          }));
+        }
+
         const lowestOffering = providerOfferings[0];
 
         return {
@@ -488,8 +604,28 @@ export async function fetchServiceBySlug(slug) {
   }
 
   const localMatch = ALL_SERVICES.find(s => s.slug === slug) || ALL_SERVICES[0];
+  const groupKey = normalizeServiceGroupKey(localMatch);
+  const localSiblings = ALL_SERVICES.filter((s) => normalizeServiceGroupKey(s) === groupKey);
+  const seenLocalProviders = new Set();
+  const localOfferings = localSiblings
+    .filter((s) => {
+      const k = String(s.provider || 'Health Express').trim().toLowerCase();
+      if (seenLocalProviders.has(k)) return false;
+      seenLocalProviders.add(k);
+      return true;
+    })
+    .sort((a, b) => Number(a.selling_price || a.discount_price || 0) - Number(b.selling_price || b.discount_price || 0))
+    .map((s, idx) => {
+      const pName = String(s.provider || 'Health Express').trim();
+      return {
+        ...buildFallbackOfferings(s)[0],
+        is_lowest: idx === 0,
+        branches: DEFAULT_PROVIDER_LOCATIONS[pName.toLowerCase()] || [],
+      };
+    });
+
   return {
     ...localMatch,
-    provider_offerings: buildFallbackOfferings(localMatch)
+    provider_offerings: localOfferings.length > 0 ? localOfferings : buildFallbackOfferings(localMatch)
   };
 }

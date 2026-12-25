@@ -1441,6 +1441,80 @@ export async function deleteAdminProviderOffering(id) {
   }
 }
 
+/**
+ * Fetch all branch locations for a specific provider
+ */
+export async function fetchAdminProviderLocations(providerId) {
+  if (!providerId) return { success: false, error: 'Missing provider ID.', locations: [] };
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.', locations: [] };
+
+  try {
+    const { data, error } = await supabase
+      .from('provider_locations')
+      .select('*')
+      .eq('provider_id', providerId)
+      .order('is_primary', { ascending: false })
+      .order('created_at', { ascending: true });
+
+    if (error) return { success: false, error: error.message, locations: [] };
+    return { success: true, locations: data || [] };
+  } catch (err) {
+    return { success: false, error: err.message, locations: [] };
+  }
+}
+
+export async function upsertAdminProviderLocation(payload) {
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
+  if (!payload?.provider_id) return { success: false, error: 'Provider ID is required.' };
+  const address = String(payload.address || '').trim();
+  if (!address) return { success: false, error: 'Branch address is required.' };
+
+  const lat = payload.latitude !== '' && payload.latitude != null ? Number(payload.latitude) : null;
+  const lng = payload.longitude !== '' && payload.longitude != null ? Number(payload.longitude) : null;
+
+  const row = {
+    provider_id: payload.provider_id,
+    branch_name: String(payload.branch_name || '').trim() || 'Main Branch',
+    address,
+    city: String(payload.city || 'Bengaluru').trim(),
+    pincode: String(payload.pincode || '').trim() || null,
+    latitude: Number.isFinite(lat) ? lat : null,
+    longitude: Number.isFinite(lng) ? lng : null,
+    is_primary: Boolean(payload.is_primary),
+    active: payload.active !== false,
+    updated_at: new Date().toISOString()
+  };
+
+  try {
+    const query = payload.id
+      ? supabase.from('provider_locations').update(row).eq('id', payload.id).select().single()
+      : supabase.from('provider_locations').insert([row]).select().single();
+
+    const { data, error } = await query;
+    if (error) return { success: false, error: error.message };
+    return { success: true, location: data };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
+export async function deleteAdminProviderLocation(id) {
+  if (!id) return { success: false, error: 'Missing location ID.' };
+  if (!isSupabaseConfigured || !supabase) return { success: false, error: 'Supabase connection is not configured.' };
+
+  try {
+    const { error } = await supabase
+      .from('provider_locations')
+      .delete()
+      .eq('id', id);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err) {
+    return { success: false, error: err.message };
+  }
+}
+
 export async function searchMasterServicesForAdmin(searchTerm = '') {
   if (!isSupabaseConfigured || !supabase) return { success: false, services: [] };
   const clean = String(searchTerm || '').trim();
