@@ -783,17 +783,20 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                               </td>
 
                               <td className="py-3.5 px-4 align-top text-slate-700 font-medium whitespace-nowrap">
-                                {isHome ? (
-                                  <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
-                                    <Home className="w-3.5 h-3.5 shrink-0" />
-                                    Home collection
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 text-sky-700 font-semibold">
-                                    <Building2 className="w-3.5 h-3.5 shrink-0" />
-                                    Centre visit
-                                  </span>
-                                )}
+                                <div className="flex flex-col gap-1">
+                                  {isHome && (
+                                    <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                                      <Home className="w-3.5 h-3.5 shrink-0" />
+                                      Home collection
+                                    </span>
+                                  )}
+                                  {offering.centre_visit_required && (
+                                    <span className="inline-flex items-center gap-1 text-sky-700 font-semibold">
+                                      <Building2 className="w-3.5 h-3.5 shrink-0" />
+                                      Centre visit
+                                    </span>
+                                  )}
+                                </div>
                               </td>
 
                               <td className="py-3.5 px-4 align-top whitespace-nowrap">
@@ -904,14 +907,18 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                                 <Clock className="w-3.5 h-3.5 text-slate-400" />
                                 {offering.turnaround_time || 'Contact for TAT'}
                               </span>
-                              <span className="inline-flex items-center gap-1">
-                                {isHome ? (
+                              {isHome && (
+                                <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
                                   <Home className="w-3.5 h-3.5 text-emerald-600" />
-                                ) : (
+                                  Home
+                                </span>
+                              )}
+                              {offering.centre_visit_required && (
+                                <span className="inline-flex items-center gap-1 text-sky-700 font-semibold">
                                   <Building2 className="w-3.5 h-3.5 text-sky-600" />
-                                )}
-                                {isHome ? 'Home' : 'Centre'}
-                              </span>
+                                  Centre
+                                </span>
+                              )}
                             </div>
                             <button
                               type="button"

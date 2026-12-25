@@ -68,10 +68,16 @@ export default function AdminServiceProvidersPanel({ onToast }) {
 
   // Offerings & Branch Locations Manager for Selected Provider
   const [selectedProvider, setSelectedProvider] = useState(null);
+  const [providerModeFilter, setProviderModeFilter] = useState('all'); // 'all' | 'home' | 'centre'
   const [providerDetailTab, setProviderDetailTab] = useState('offerings'); // 'offerings' | 'locations'
   const [offerings, setOfferings] = useState([]);
   const [loadingOfferings, setLoadingOfferings] = useState(false);
   const [offeringSearch, setOfferingSearch] = useState('');
+  const [offeringViewMode, setOfferingViewMode] = useState('linked'); // 'linked' | 'catalog'
+  const [offeringModeFilter, setOfferingModeFilter] = useState('all'); // 'all' | 'home' | 'centre' | 'both'
+  const [catalogServices, setCatalogServices] = useState([]);
+  const [loadingCatalog, setLoadingCatalog] = useState(false);
+  const [updatingOfferingKey, setUpdatingOfferingKey] = useState(null);
 
   // Branch Locations
   const [locations, setLocations] = useState([]);
@@ -292,6 +298,103 @@ export default function AdminServiceProvidersPanel({ onToast }) {
     }
   };
 
+  const handleToggleProviderCapability = async (prov, field) => {
+    const nextVal = !(prov[field] !== false);
+    const res = await updateAdminProvider(prov.id, { ...prov, [field]: nextVal });
+    if (res.success) {
+      notify(
+        'success',
+        `${prov.name}: ${field === 'home_collection_supported' ? 'Home Collection' : 'Centre Visit'} ${nextVal ? 'enabled' : 'disabled'}.`
+      );
+      await loadProviders();
+      if (selectedProvider?.id === prov.id && res.provider) {
+        setSelectedProvider(res.provider);
+      }
+    } else {
+      notify('error', res.error || 'Could not update provider capability.');
+    }
+  };
+
+  const loadCatalogForLinking = useCallback(async (term = '') => {
+    setLoadingCatalog(true);
+    const res = await searchMasterServicesForAdmin(term);
+    setCatalogServices(res.services || []);
+    setLoadingCatalog(false);
+  }, []);
+
+  useEffect(() => {
+    if (selectedProvider && offeringViewMode === 'catalog') {
+      const t = setTimeout(() => {
+        loadCatalogForLinking(offeringSearch);
+      }, 220);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [selectedProvider, offeringViewMode, offeringSearch, loadCatalogForLinking]);
+
+  const handleQuickUpdateOffering = async (off, patch, successMsg) => {
+    if (!selectedProvider?.id) return;
+    setUpdatingOfferingKey(off.service_id);
+    const res = await upsertAdminProviderOffering({
+      provider_id: selectedProvider.id,
+      service_id: off.service_id,
+      provider_test_code: off.provider_test_code,
+      mrp: off.mrp,
+      selling_price: off.selling_price,
+      b2b_price: off.b2b_price,
+      turnaround_time: off.turnaround_time,
+      home_collection_available: patch.home_collection_available ?? off.home_collection_available,
+      centre_visit_required: patch.centre_visit_required ?? off.centre_visit_required,
+      notes: off.notes,
+      active: patch.active ?? off.active !== false
+    });
+    setUpdatingOfferingKey(null);
+
+    if (res.success && res.offering) {
+      setOfferings((prev) => prev.map((item) => (item.id === off.id ? res.offering : item)));
+      notify('success', successMsg || 'Updated.');
+    } else {
+      notify('error', res.error || 'Update failed.');
+    }
+  };
+
+  const handleToggleCatalogLink = async (svc, existingOffering) => {
+    if (!selectedProvider?.id) return;
+    setUpdatingOfferingKey(svc.id);
+    if (existingOffering) {
+      const res = await deleteAdminProviderOffering(existingOffering.id);
+      setUpdatingOfferingKey(null);
+      if (res.success) {
+        setOfferings((prev) => prev.filter((item) => item.id !== existingOffering.id));
+        notify('success', `Unlinked "${svc.service_name}" from ${selectedProvider.name}.`);
+        loadProviders();
+      } else {
+        notify('error', res.error || 'Could not unlink service.');
+      }
+    } else {
+      const defaultHome = selectedProvider.home_collection_supported !== false && Boolean(svc.home_collection_available ?? true);
+      const defaultCentre = selectedProvider.centre_visit_supported !== false && Boolean(svc.centre_visit_required);
+      const res = await upsertAdminProviderOffering({
+        provider_id: selectedProvider.id,
+        service_id: svc.id,
+        mrp: svc.mrp ?? svc.selling_price ?? 0,
+        selling_price: svc.selling_price ?? svc.mrp ?? 0,
+        turnaround_time: svc.turnaround_time || '24 Hours',
+        home_collection_available: defaultHome || !defaultCentre,
+        centre_visit_required: defaultCentre,
+        active: true
+      });
+      setUpdatingOfferingKey(null);
+      if (res.success && res.offering) {
+        setOfferings((prev) => [res.offering, ...prev]);
+        notify('success', `Linked "${svc.service_name}" to ${selectedProvider.name}.`);
+        loadProviders();
+      } else {
+        notify('error', res.error || 'Could not link service.');
+      }
+    }
+  };
+
   const handleOpenAddLocation = () => {
     setLocationForm({
       ...EMPTY_LOCATION_FORM,
@@ -344,7 +447,19 @@ export default function AdminServiceProvidersPanel({ onToast }) {
     }
   };
 
+  const filteredProviders = providers.filter((prov) => {
+    if (providerModeFilter === 'home') return prov.home_collection_supported !== false;
+    if (providerModeFilter === 'centre') return prov.centre_visit_supported !== false;
+    return true;
+  });
+
   const filteredOfferings = offerings.filter((off) => {
+    const isHome = Boolean(off.home_collection_available);
+    const isCentre = Boolean(off.centre_visit_required);
+    if (offeringModeFilter === 'home' && !isHome) return false;
+    if (offeringModeFilter === 'centre' && !isCentre) return false;
+    if (offeringModeFilter === 'both' && !(isHome && isCentre)) return false;
+
     const q = offeringSearch.trim().toLowerCase();
     if (!q) return true;
     return (
@@ -353,6 +468,8 @@ export default function AdminServiceProvidersPanel({ onToast }) {
       (off.provider_test_code || '').toLowerCase().includes(q)
     );
   });
+
+  const offeringsByServiceId = new Map(offerings.map((off) => [off.service_id, off]));
 
   return (
     <div className="space-y-6">
@@ -400,6 +517,35 @@ export default function AdminServiceProvidersPanel({ onToast }) {
       )}
 
       {/* Providers Grid + Selected Provider Offerings */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="text-slate-400 font-semibold mr-1">Filter Providers by Mode:</span>
+            {[
+              { id: 'all', label: `All (${providers.length})` },
+              { id: 'home', label: 'Home Collection' },
+              { id: 'centre', label: 'Centre Visit' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setProviderModeFilter(tab.id)}
+                className={`px-3 py-1 rounded-lg font-bold transition-colors cursor-pointer ${
+                  providerModeFilter === tab.id
+                    ? 'bg-purple-600 text-white'
+                    : 'bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <span className="text-[11px] text-slate-400">
+            Click any provider card to view, check/uncheck linked tests &amp; set Home Collection / Centre Visit.
+          </span>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left: Providers List */}
         <div className={`${selectedProvider ? 'xl:col-span-5' : 'xl:col-span-12'} space-y-3`}>
@@ -407,22 +553,31 @@ export default function AdminServiceProvidersPanel({ onToast }) {
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400">
               Loading service providers...
             </div>
-          ) : providers.length === 0 && !errorMsg ? (
+          ) : filteredProviders.length === 0 && !errorMsg ? (
             <div className="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-xs text-slate-400 space-y-3">
               <Building2 className="w-8 h-8 text-slate-600 mx-auto" />
-              <p>No service providers found yet. Click &ldquo;Add Service Provider&rdquo; to create your first partner.</p>
+              <p>No service providers match this filter. Click &ldquo;Add Service Provider&rdquo; to create your first partner.</p>
             </div>
           ) : (
             <div className={`grid gap-3 ${selectedProvider ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'}`}>
-              {providers.map((prov) => {
+              {filteredProviders.map((prov) => {
                 const isSelected = selectedProvider?.id === prov.id;
                 return (
                   <div
                     key={prov.id}
-                    className={`rounded-2xl border p-4 transition-all ${
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => loadOfferings(prov)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        loadOfferings(prov);
+                      }
+                    }}
+                    className={`rounded-2xl border p-4 transition-all cursor-pointer text-left ${
                       isSelected
                         ? 'bg-purple-950/30 border-purple-500 shadow-lg shadow-purple-950/40'
-                        : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                        : 'bg-slate-900 border-slate-800 hover:border-purple-500/50 hover:bg-slate-900/90'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -449,16 +604,36 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                     )}
 
                     <div className="flex flex-wrap items-center gap-2 mt-3 text-[10px] text-slate-400">
-                      {prov.home_collection_supported && (
-                        <span className="inline-flex items-center gap-1 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700">
-                          <Home className="w-3 h-3 text-emerald-400" /> Home Collection
-                        </span>
-                      )}
-                      {prov.centre_visit_supported && (
-                        <span className="inline-flex items-center gap-1 bg-slate-800/80 px-2 py-0.5 rounded-md border border-slate-700">
-                          <MapPin className="w-3 h-3 text-sky-400" /> Centre Visit
-                        </span>
-                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleProviderCapability(prov, 'home_collection_supported');
+                        }}
+                        title="Click to toggle Home Collection support"
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
+                          prov.home_collection_supported !== false
+                            ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                            : 'bg-slate-800/60 text-slate-500 border-slate-700 line-through'
+                        }`}
+                      >
+                        <Home className="w-3 h-3" /> Home Collection
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleProviderCapability(prov, 'centre_visit_supported');
+                        }}
+                        title="Click to toggle Centre Visit support"
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border transition-colors cursor-pointer ${
+                          prov.centre_visit_supported !== false
+                            ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+                            : 'bg-slate-800/60 text-slate-500 border-slate-700 line-through'
+                        }`}
+                      >
+                        <MapPin className="w-3 h-3" /> Centre Visit
+                      </button>
                       {Array.isArray(prov.cities) && prov.cities.length > 0 && (
                         <span className="text-slate-400 truncate max-w-[180px]">
                           Cities: {prov.cities.join(', ')}
@@ -469,16 +644,22 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                     <div className="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-800">
                       <button
                         type="button"
-                        onClick={() => loadOfferings(prov)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          loadOfferings(prov);
+                        }}
                         className="px-3 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
                       >
                         <Layers3 className="w-3.5 h-3.5" />
-                        <span>Manage Tests & Pricing</span>
+                        <span>{isSelected ? 'Viewing Linked Tests' : 'Manage Tests & Pricing'}</span>
                       </button>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => handleToggleProvider(prov)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleToggleProvider(prov);
+                          }}
                           title={prov.active ? 'Deactivate' : 'Activate'}
                           className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                         >
@@ -486,7 +667,10 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleOpenEditProvider(prov)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenEditProvider(prov);
+                          }}
                           title="Edit provider"
                           className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
                         >
@@ -494,7 +678,10 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteProvider(prov)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteProvider(prov);
+                          }}
                           title="Delete provider"
                           className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 cursor-pointer"
                         >
@@ -643,44 +830,227 @@ export default function AdminServiceProvidersPanel({ onToast }) {
               )
             ) : (
               <>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setOfferingViewMode('linked')}
+                  className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-colors ${
+                    offeringViewMode === 'linked'
+                      ? 'bg-purple-600 text-white'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  Linked Only ({offerings.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOfferingViewMode('catalog')}
+                  className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer transition-colors ${
+                    offeringViewMode === 'catalog'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  Check / Uncheck All Tests
+                </button>
+              </div>
+
+              {offeringViewMode === 'linked' && (
+                <div className="flex flex-wrap items-center gap-1 text-[10px]">
+                  {[
+                    { id: 'all', label: 'All Modes' },
+                    { id: 'home', label: 'Home Collection' },
+                    { id: 'centre', label: 'Centre Visit' },
+                    { id: 'both', label: 'Both' }
+                  ].map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setOfferingModeFilter(mode.id)}
+                      className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer transition-colors ${
+                        offeringModeFilter === mode.id
+                          ? 'bg-sky-600 text-white'
+                          : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-slate-200'
+                      }`}
+                    >
+                      {mode.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="relative">
               <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={offeringSearch}
                 onChange={(e) => setOfferingSearch(e.target.value)}
-                placeholder="Filter assigned tests by name, category, or provider code..."
+                placeholder={
+                  offeringViewMode === 'catalog'
+                    ? 'Search any test in master catalog to check/uncheck for this provider...'
+                    : 'Filter linked tests by name, category, or provider code...'
+                }
                 className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-purple-500"
               />
             </div>
 
-            {loadingOfferings ? (
+            {offeringViewMode === 'catalog' ? (
+              loadingCatalog ? (
+                <div className="py-10 text-center text-xs text-slate-400">Searching master catalog...</div>
+              ) : catalogServices.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">
+                  No matching catalog tests found. Try another search term.
+                </div>
+              ) : (
+                <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-900">
+                      <tr>
+                        <th className="py-2.5 pr-2 w-10">Link</th>
+                        <th className="py-2.5 px-2">Catalog Test / Service</th>
+                        <th className="py-2.5 px-2">Price</th>
+                        <th className="py-2.5 px-2">Fulfillment Mode</th>
+                        <th className="py-2.5 pl-2 text-right">Edit</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/70">
+                      {catalogServices.map((svc) => {
+                        const existing = offeringsByServiceId.get(svc.id);
+                        const isLinked = Boolean(existing);
+                        const isBusy = updatingOfferingKey === svc.id;
+                        return (
+                          <tr key={svc.id} className={`hover:bg-slate-800/30 ${isLinked ? 'bg-emerald-950/10' : ''}`}>
+                            <td className="py-2.5 pr-2">
+                              <input
+                                type="checkbox"
+                                checked={isLinked}
+                                disabled={isBusy}
+                                onChange={() => handleToggleCatalogLink(svc, existing)}
+                                title={isLinked ? 'Uncheck to unlink from provider' : 'Check to link to provider'}
+                                className="w-4 h-4 accent-emerald-500 cursor-pointer"
+                              />
+                            </td>
+                            <td className="py-2.5 px-2">
+                              <div className="font-semibold text-white">{svc.service_name}</div>
+                              <div className="text-[10px] text-slate-400">
+                                {svc.category_name} {svc.service_code ? `• ${svc.service_code}` : ''}
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-2 whitespace-nowrap font-bold text-emerald-400">
+                              ₹{Number(existing?.selling_price ?? svc.selling_price ?? 0).toLocaleString('en-IN')}
+                            </td>
+                            <td className="py-2.5 px-2">
+                              {existing ? (
+                                <div className="flex flex-wrap items-center gap-1">
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      handleQuickUpdateOffering(
+                                        existing,
+                                        { home_collection_available: !existing.home_collection_available },
+                                        'Home Collection updated.'
+                                      )
+                                    }
+                                    className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                                      existing.home_collection_available
+                                        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                        : 'bg-slate-900 text-slate-500 border-slate-700'
+                                    }`}
+                                  >
+                                    {existing.home_collection_available ? '✓ Home' : 'Home'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() =>
+                                      handleQuickUpdateOffering(
+                                        existing,
+                                        { centre_visit_required: !existing.centre_visit_required },
+                                        'Centre Visit updated.'
+                                      )
+                                    }
+                                    className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                                      existing.centre_visit_required
+                                        ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                                        : 'bg-slate-900 text-slate-500 border-slate-700'
+                                    }`}
+                                  >
+                                    {existing.centre_visit_required ? '✓ Centre' : 'Centre'}
+                                  </button>
+                                </div>
+                              ) : (
+                                <span className="text-[10px] text-slate-500">Check box to link</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 pl-2 text-right">
+                              {existing && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditOffering(existing)}
+                                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+                                  title="Edit pricing"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )
+            ) : loadingOfferings ? (
               <div className="py-10 text-center text-xs text-slate-400">Loading assigned tests...</div>
             ) : filteredOfferings.length === 0 ? (
               <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">
-                No tests assigned to {selectedProvider.name} yet. Click &ldquo;Assign Test / Price&rdquo; to link tests.
+                No linked tests match this filter for {selectedProvider.name}. Switch to &ldquo;Check / Uncheck All Tests&rdquo; or click &ldquo;Assign Test / Price&rdquo;.
               </div>
             ) : (
               <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800 sticky top-0 bg-slate-900">
                     <tr>
+                      <th className="py-2.5 pr-2 w-10">On</th>
                       <th className="py-2.5 pr-3">Test / Service</th>
                       <th className="py-2.5 px-2">Selling / MRP</th>
                       <th className="py-2.5 px-2">B2B</th>
-                      <th className="py-2.5 px-2">TAT & Mode</th>
+                      <th className="py-2.5 px-2">TAT &amp; Mode (Click to Toggle)</th>
                       <th className="py-2.5 pl-2 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70">
-                    {filteredOfferings.map((off) => (
-                      <tr key={off.id} className="hover:bg-slate-800/30">
+                    {filteredOfferings.map((off) => {
+                      const isBusy = updatingOfferingKey === off.service_id;
+                      const isActive = off.active !== false;
+                      return (
+                      <tr key={off.id} className={`hover:bg-slate-800/30 ${!isActive ? 'opacity-60' : ''}`}>
+                        <td className="py-2.5 pr-2">
+                          <input
+                            type="checkbox"
+                            checked={isActive}
+                            disabled={isBusy}
+                            onChange={() =>
+                              handleQuickUpdateOffering(
+                                off,
+                                { active: !isActive },
+                                `${off.services?.service_name || 'Test'} ${!isActive ? 'enabled' : 'paused'} for ${selectedProvider.name}.`
+                              )
+                            }
+                            title={isActive ? 'Uncheck to pause for this provider' : 'Check to activate for this provider'}
+                            className="w-4 h-4 accent-purple-500 cursor-pointer"
+                          />
+                        </td>
                         <td className="py-2.5 pr-3">
                           <div className="font-semibold text-white">{off.services?.service_name || 'Unknown Service'}</div>
                           <div className="text-[10px] text-slate-400">
                             {off.services?.category_name}
                             {off.provider_test_code ? ` • Code: ${off.provider_test_code}` : ''}
-                            {!off.active ? ' • Inactive' : ''}
+                            {!isActive ? ' • Paused' : ''}
                           </div>
                         </td>
                         <td className="py-2.5 px-2 whitespace-nowrap">
@@ -693,12 +1063,47 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                           {off.b2b_price != null ? `₹${Number(off.b2b_price).toLocaleString('en-IN')}` : '—'}
                         </td>
                         <td className="py-2.5 px-2 text-[11px] text-slate-300">
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 mb-1">
                             <Clock className="w-3 h-3 text-slate-500" />
                             <span>{off.turnaround_time || 'Contact for TAT'}</span>
                           </div>
-                          <div className="text-[10px] text-slate-400">
-                            {off.home_collection_available ? 'Home Collection' : off.centre_visit_required ? 'Centre Visit' : 'Standard'}
+                          <div className="flex flex-wrap items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleQuickUpdateOffering(
+                                  off,
+                                  { home_collection_available: !off.home_collection_available },
+                                  'Home Collection updated.'
+                                )
+                              }
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                                off.home_collection_available
+                                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                                  : 'bg-slate-900 text-slate-500 border-slate-700'
+                              }`}
+                            >
+                              {off.home_collection_available ? '✓ Home' : 'Home'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isBusy}
+                              onClick={() =>
+                                handleQuickUpdateOffering(
+                                  off,
+                                  { centre_visit_required: !off.centre_visit_required },
+                                  'Centre Visit updated.'
+                                )
+                              }
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer ${
+                                off.centre_visit_required
+                                  ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+                                  : 'bg-slate-900 text-slate-500 border-slate-700'
+                              }`}
+                            >
+                              {off.centre_visit_required ? '✓ Centre' : 'Centre'}
+                            </button>
                           </div>
                         </td>
                         <td className="py-2.5 pl-2 text-right whitespace-nowrap">
@@ -720,7 +1125,8 @@ export default function AdminServiceProvidersPanel({ onToast }) {
                           </button>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
