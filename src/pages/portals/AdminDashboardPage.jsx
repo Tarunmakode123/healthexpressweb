@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   ShieldCheck, Lock, DollarSign, ShoppingBag, FileText, Users, User,
   RefreshCw, CheckCircle2, AlertCircle, Clock, Search, Filter, 
@@ -656,7 +657,13 @@ function AdminDashboardPage() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   // NAVIGATION & SIDEBAR: 'overview' | 'orders' | 'customers' | 'prescriptions' | 'promotions' | 'payments' | 'analytics' | 'activity' | 'settings'
-  const [activeNav, setActiveNav] = useState('overview');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const pathTab = location.pathname.replace(/^\/admin\/?/, '').split('/')[0] || 'overview';
+  const activeNav = pathTab || 'overview';
+  const setActiveNav = (tabId) => {
+    navigate(tabId === 'overview' ? '/admin' : `/admin/${tabId}`);
+  };
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [sidebarSearch, setSidebarSearch] = useState('');
   const [openNavGroups, setOpenNavGroups] = useState({
@@ -2378,7 +2385,7 @@ function AdminDashboardPage() {
                 {activeNav === 'site-content' && 'Site Content, Banners & Legal CMS'}
                 {activeNav === 'settings' && 'System Configuration'}
               </h1>
-              <p className="text-xs text-purple-300/80 font-medium">Real-time Supabase Production Data</p>
+              <p className="text-xs text-purple-300/80 font-medium">Health Express Operations &amp; Content Control</p>
             </div>
           </div>
 
@@ -2758,7 +2765,7 @@ function AdminDashboardPage() {
                   <span>Production Service Catalog Manager</span>
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Single source of truth: <code className="bg-slate-900 px-1.5 py-0.5 rounded text-purple-300 font-mono">public.services</code> ({catalogTotalMatches.toLocaleString('en-IN')} total records)
+                  Live catalog inventory ({catalogTotalMatches.toLocaleString('en-IN')} total records)
                 </p>
               </div>
 
@@ -3062,7 +3069,7 @@ function AdminDashboardPage() {
                   <span>Production Category Manager</span>
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Single source of truth: <code className="bg-slate-900 px-1.5 py-0.5 rounded text-purple-300 font-mono">public.categories</code> ({categoriesTotalMatches.toLocaleString('en-IN')} total categories)
+                  Live category directory ({categoriesTotalMatches.toLocaleString('en-IN')} total categories)
                 </p>
               </div>
 

@@ -9,6 +9,7 @@ import {
   deleteAdminSurgery
 } from '../../services/cmsService';
 import { POPULAR_SURGERIES_CATEGORIES } from '../../data/surgeries';
+import { ConfirmDialog } from './AdminUiKit';
 
 const EMPTY_SURGERY_FORM = {
   id: null,
@@ -33,6 +34,8 @@ export default function AdminSurgeriesPanel({ onToast }) {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(EMPTY_SURGERY_FORM);
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteSurgery, setConfirmDeleteSurgery] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const notify = useCallback((type, msg) => {
     if (onToast) onToast(type, msg);
@@ -111,11 +114,14 @@ export default function AdminSurgeriesPanel({ onToast }) {
     }
   };
 
-  const handleDelete = async (s) => {
-    if (!window.confirm(`Delete "${s.name}" from Surgeries?`)) return;
-    const res = await deleteAdminSurgery(s.id);
+  const handleDelete = async () => {
+    if (!confirmDeleteSurgery) return;
+    setDeleting(true);
+    const res = await deleteAdminSurgery(confirmDeleteSurgery.id);
+    setDeleting(false);
     if (res.success) {
-      notify('success', `Deleted ${s.name}.`);
+      notify('success', `Deleted ${confirmDeleteSurgery.name}.`);
+      setConfirmDeleteSurgery(null);
       await loadSurgeries();
     } else {
       notify('error', res.error || 'Delete failed.');
@@ -258,7 +264,7 @@ export default function AdminSurgeriesPanel({ onToast }) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(s)}
+                        onClick={() => setConfirmDeleteSurgery(s)}
                         className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 cursor-pointer"
                         title="Delete procedure"
                       >
@@ -405,6 +411,16 @@ export default function AdminSurgeriesPanel({ onToast }) {
           </form>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteSurgery)}
+        title="Remove Surgical Procedure"
+        message={`Are you sure you want to delete "${confirmDeleteSurgery?.name}" from Surgeries?`}
+        confirmLabel="Delete Surgery"
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDeleteSurgery(null)}
+      />
     </div>
   );
 }

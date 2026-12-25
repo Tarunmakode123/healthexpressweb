@@ -8,6 +8,7 @@ import {
   upsertAdminDoctor,
   deleteAdminDoctor
 } from '../../services/cmsService';
+import { ConfirmDialog, MediaUploadInput } from './AdminUiKit';
 
 const EMPTY_DOCTOR_FORM = {
   id: null,
@@ -40,6 +41,8 @@ export default function AdminDoctorsPanel({ onToast }) {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(EMPTY_DOCTOR_FORM);
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteDoc, setConfirmDeleteDoc] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const notify = useCallback((type, msg) => {
     if (onToast) onToast(type, msg);
@@ -119,11 +122,14 @@ export default function AdminDoctorsPanel({ onToast }) {
     }
   };
 
-  const handleDelete = async (doc) => {
-    if (!window.confirm(`Delete "${doc.name}" from Telemedicine?`)) return;
-    const res = await deleteAdminDoctor(doc.id);
+  const handleDelete = async () => {
+    if (!confirmDeleteDoc) return;
+    setDeleting(true);
+    const res = await deleteAdminDoctor(confirmDeleteDoc.id);
+    setDeleting(false);
     if (res.success) {
-      notify('success', `Deleted ${doc.name}.`);
+      notify('success', `Deleted ${confirmDeleteDoc.name}.`);
+      setConfirmDeleteDoc(null);
       await loadDoctors();
     } else {
       notify('error', res.error || 'Delete failed.');
@@ -260,7 +266,7 @@ export default function AdminDoctorsPanel({ onToast }) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(doc)}
+                    onClick={() => setConfirmDeleteDoc(doc)}
                     className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/60 text-rose-400 cursor-pointer"
                     title="Delete doctor"
                   >
@@ -379,13 +385,13 @@ export default function AdminDoctorsPanel({ onToast }) {
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block text-slate-400 mb-1 font-semibold">Portrait Image URL</label>
-                <input
-                  type="text"
+                <MediaUploadInput
+                  label="Doctor Portrait Image"
                   value={form.image}
-                  onChange={(e) => setForm({ ...form, image: e.target.value })}
-                  placeholder="/images/doctors/dr-ananya-sharma.jpg"
-                  className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white"
+                  onChange={(url) => setForm({ ...form, image: url })}
+                  folder="doctors"
+                  placeholder="Upload portrait or paste URL..."
+                  onToast={notify}
                 />
               </div>
               <div className="sm:col-span-2">
@@ -459,6 +465,16 @@ export default function AdminDoctorsPanel({ onToast }) {
           </form>
         </div>
       )}
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteDoc)}
+        title="Remove Doctor Profile"
+        message={`Are you sure you want to delete "${confirmDeleteDoc?.name}" from Telemedicine?`}
+        confirmLabel="Delete Doctor"
+        loading={deleting}
+        onConfirm={handleDelete}
+        onCancel={() => setConfirmDeleteDoc(null)}
+      />
     </div>
   );
 }
