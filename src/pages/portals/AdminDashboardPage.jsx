@@ -83,7 +83,7 @@ function RevenueTrendSvgChart({ trendData }) {
 
   if (!trendData || trendData.length === 0) {
     return (
-      <div className="h-52 flex flex-col items-center justify-center bg-slate-950/60 rounded-2xl border border-slate-800 p-6 text-center text-slate-400 text-xs">
+      <div className="h-56 flex flex-col items-center justify-center bg-slate-950/60 rounded-2xl border border-slate-800 p-6 text-center text-slate-400 text-xs">
         <BarChart2 className="w-8 h-8 text-slate-600 mb-2 animate-bounce" />
         <p className="font-bold text-slate-300">No Revenue Data in Range</p>
         <p className="text-[11px] text-slate-500 mt-1">There are no completed or paid order transactions for the selected date filter.</p>
@@ -92,64 +92,166 @@ function RevenueTrendSvgChart({ trendData }) {
   }
 
   const maxRevenue = Math.max(...trendData.map((d) => d.revenue), 100);
-  const chartHeight = 160;
-  const chartWidth = 500;
-  const padding = 30;
+  const maxOrders = Math.max(...trendData.map((d) => d.orders), 1);
+  const chartHeight = 190;
+  const chartWidth = 560;
+  const padLeft = 52;
+  const padRight = 24;
+  const padTop = 20;
+  const padBottom = 34;
+  const plotWidth = chartWidth - padLeft - padRight;
+  const plotHeight = chartHeight - padTop - padBottom;
+  const baseY = chartHeight - padBottom;
 
   const points = trendData.map((d, index) => {
-    const x = padding + (index / Math.max(trendData.length - 1, 1)) * (chartWidth - padding * 2);
-    const y = chartHeight - padding - (d.revenue / maxRevenue) * (chartHeight - padding * 2);
-    return { ...d, x, y };
+    const x =
+      trendData.length === 1
+        ? padLeft + plotWidth / 2
+        : padLeft + (index / (trendData.length - 1)) * plotWidth;
+    const y = baseY - (d.revenue / maxRevenue) * plotHeight;
+    const barHeight = (d.orders / maxOrders) * (plotHeight * 0.72);
+    return { ...d, x, y, barHeight };
   });
 
-  const pathD = points.length === 1 
-    ? `M ${points[0].x - 20} ${points[0].y} L ${points[0].x + 20} ${points[0].y}`
-    : points.reduce((acc, p, idx) => (idx === 0 ? `M ${p.x} ${p.y}` : `${acc} L ${p.x} ${p.y}`), '');
+  const barWidth = Math.max(10, Math.min(28, plotWidth / Math.max(points.length * 2.2, 4)));
 
-  const areaD = points.length > 0 
-    ? `${pathD} L ${points[points.length - 1].x} ${chartHeight - padding} L ${points[0].x} ${chartHeight - padding} Z`
-    : '';
+  const pathD =
+    points.length === 1
+      ? `M ${points[0].x - 24} ${points[0].y} L ${points[0].x + 24} ${points[0].y}`
+      : points.reduce((acc, p, idx) => (idx === 0 ? `M ${p.x} ${p.y}` : `${acc} L ${p.x} ${p.y}`), '');
+
+  const areaD =
+    points.length > 0
+      ? `${pathD} L ${points[points.length - 1].x} ${baseY} L ${points[0].x} ${baseY} Z`
+      : '';
+
+  const formatCompactInr = (val) => {
+    if (val >= 100000) return `₹${(val / 100000).toFixed(1)}L`;
+    if (val >= 1000) return `₹${(val / 1000).toFixed(1)}k`;
+    return `₹${Math.round(val)}`;
+  };
+
+  const labelStep = Math.max(1, Math.ceil(points.length / 7));
+  const activePoint = hoveredPoint || points[points.length - 1];
 
   return (
-    <div className="relative space-y-2">
+    <div className="space-y-3">
+      {/* Legend + Active Day Readout */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="flex items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 text-purple-300 font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-purple-400" />
+            Paid Revenue (₹)
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-sky-300 font-bold">
+            <span className="w-2.5 h-2.5 rounded-sm bg-sky-500/50 border border-sky-400/60" />
+            Order Volume
+          </span>
+        </div>
+        {activePoint && (
+          <div className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 flex items-center gap-3">
+            <span className="font-bold text-purple-300">
+              {new Date(activePoint.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+            </span>
+            <span>
+              Rev: <strong className="text-emerald-400">₹{activePoint.revenue.toLocaleString('en-IN')}</strong>
+            </span>
+            <span>
+              Orders: <strong className="text-sky-300">{activePoint.orders}</strong> ({activePoint.paidOrders} paid)
+            </span>
+          </div>
+        )}
+      </div>
+
       <div className="w-full overflow-x-auto">
-        <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-44 overflow-visible">
+        <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-52 overflow-visible">
           <defs>
             <linearGradient id="revGradient" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#a855f7" stopOpacity="0.4" />
               <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
             </linearGradient>
           </defs>
-          
-          <line x1={padding} y1={padding} x2={chartWidth - padding} y2={padding} stroke="#334155" strokeDasharray="3 3" strokeWidth="1" />
-          <line x1={padding} y1={chartHeight / 2} x2={chartWidth - padding} y2={chartHeight / 2} stroke="#334155" strokeDasharray="3 3" strokeWidth="1" />
-          <line x1={padding} y1={chartHeight - padding} x2={chartWidth - padding} y2={chartHeight - padding} stroke="#475569" strokeWidth="1" />
 
+          {/* Horizontal Grid + Y-axis labels */}
+          {[0, 0.5, 1].map((ratio) => {
+            const yPos = baseY - ratio * plotHeight;
+            return (
+              <g key={ratio}>
+                <line
+                  x1={padLeft}
+                  y1={yPos}
+                  x2={chartWidth - padRight}
+                  y2={yPos}
+                  stroke={ratio === 0 ? '#475569' : '#334155'}
+                  strokeDasharray={ratio === 0 ? undefined : '3 3'}
+                  strokeWidth="1"
+                />
+                <text
+                  x={padLeft - 8}
+                  y={yPos + 4}
+                  textAnchor="end"
+                  className="fill-slate-400 text-[10px] font-semibold"
+                >
+                  {formatCompactInr(maxRevenue * ratio)}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Order Volume Bars */}
+          {points.map((p, idx) => (
+            <rect
+              key={`bar-${idx}`}
+              x={p.x - barWidth / 2}
+              y={baseY - p.barHeight}
+              width={barWidth}
+              height={Math.max(2, p.barHeight)}
+              rx="4"
+              fill="#38bdf8"
+              fillOpacity={hoveredPoint?.date === p.date ? '0.45' : '0.2'}
+              className="transition-all"
+            />
+          ))}
+
+          {/* Paid Revenue Area & Line */}
           {areaD && <path d={areaD} fill="url(#revGradient)" />}
           {pathD && <path d={pathD} fill="none" stroke="#c084fc" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />}
 
-          {points.map((p, idx) => (
-            <g key={idx} onMouseEnter={() => setHoveredPoint(p)} onMouseLeave={() => setHoveredPoint(null)} className="cursor-pointer">
-              <circle cx={p.x} cy={p.y} r="5" fill="#a855f7" stroke="#ffffff" strokeWidth="2" />
-              <circle cx={p.x} cy={p.y} r="10" fill="#a855f7" fillOpacity="0" className="hover:fill-opacity-30 transition-all" />
-            </g>
-          ))}
+          {/* Data Points + X-axis Date Labels */}
+          {points.map((p, idx) => {
+            const showDate = idx % labelStep === 0 || idx === points.length - 1;
+            const isHovered = hoveredPoint?.date === p.date;
+            return (
+              <g
+                key={p.date}
+                onMouseEnter={() => setHoveredPoint(p)}
+                onMouseLeave={() => setHoveredPoint(null)}
+                className="cursor-pointer"
+              >
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={isHovered ? 6.5 : 4.5}
+                  fill="#a855f7"
+                  stroke="#ffffff"
+                  strokeWidth="2"
+                />
+                <circle cx={p.x} cy={p.y} r="14" fill="#a855f7" fillOpacity="0" />
+                {showDate && (
+                  <text
+                    x={p.x}
+                    y={baseY + 18}
+                    textAnchor="middle"
+                    className="fill-slate-400 text-[10px] font-semibold"
+                  >
+                    {new Date(p.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                  </text>
+                )}
+              </g>
+            );
+          })}
         </svg>
       </div>
-
-      {hoveredPoint && (
-        <div className="p-3 bg-slate-950 border border-purple-500/50 rounded-xl text-xs text-slate-200 space-y-0.5 shadow-2xl animate-in fade-in">
-          <div className="font-extrabold text-purple-300">{new Date(hoveredPoint.date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-400">Revenue:</span>
-            <strong className="text-emerald-400 font-bold">₹{hoveredPoint.revenue.toLocaleString('en-IN')}</strong>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-slate-400">Orders:</span>
-            <strong className="text-white font-bold">{hoveredPoint.orders} total ({hoveredPoint.paidOrders} paid)</strong>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -2423,8 +2525,18 @@ function AdminDashboardPage() {
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                 placeholder="Search name, phone, order code..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
+                  title="Clear search"
+                  className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
             <button
@@ -2451,6 +2563,122 @@ function AdminDashboardPage() {
             >
               Retry Connection
             </button>
+          </div>
+        )}
+
+        {/* GLOBAL SEARCH RESULTS ON OVERVIEW */}
+        {activeNav === 'overview' && searchQuery.trim() !== '' && (
+          <div className="bg-slate-800/95 border border-purple-500/40 rounded-3xl p-5 space-y-4 shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+              <div className="flex items-center gap-2 text-xs">
+                <Search className="w-4 h-4 text-purple-400" />
+                <span className="font-black text-white">
+                  Search Results for &ldquo;{searchQuery.trim()}&rdquo;
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-bold text-[10px]">
+                  {filteredOrders.length} Orders • {filteredPrescriptions.length} Rx • {filteredPatients.length} Customers
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer"
+              >
+                Clear Search ✕
+              </button>
+            </div>
+
+            {filteredOrders.length === 0 && filteredPrescriptions.length === 0 && filteredPatients.length === 0 ? (
+              <div className="py-6 text-center text-xs text-slate-400">
+                No matching orders, prescriptions, or customers found.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+                {/* Matching Orders */}
+                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-purple-300 uppercase text-[10px]">Orders ({filteredOrders.length})</span>
+                    {filteredOrders.length > 0 && (
+                      <button type="button" onClick={() => setActiveNav('orders')} className="text-[10px] font-bold text-sky-400 hover:underline cursor-pointer">
+                        View All →
+                      </button>
+                    )}
+                  </div>
+                  {filteredOrders.slice(0, 4).map((ord) => (
+                    <button
+                      key={ord.id}
+                      type="button"
+                      onClick={() => setSelectedOrder(ord)}
+                      className="w-full text-left p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between font-bold">
+                        <span className="text-purple-300 font-mono">{ord.order_code || ord.id?.slice(0, 8)}</span>
+                        <span className="text-emerald-400">₹{Number(ord.total_amount || 0).toLocaleString('en-IN')}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-300 truncate mt-0.5">
+                        {ord.patients?.full_name || ord.customer_name || 'Guest'} • {ord.patients?.phone_e164 || ord.customer_phone || '—'}
+                      </div>
+                    </button>
+                  ))}
+                  {filteredOrders.length === 0 && <p className="text-[11px] text-slate-500">No matching orders.</p>}
+                </div>
+
+                {/* Matching Prescriptions */}
+                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-amber-300 uppercase text-[10px]">Prescriptions ({filteredPrescriptions.length})</span>
+                    {filteredPrescriptions.length > 0 && (
+                      <button type="button" onClick={() => setActiveNav('prescriptions')} className="text-[10px] font-bold text-sky-400 hover:underline cursor-pointer">
+                        View All →
+                      </button>
+                    )}
+                  </div>
+                  {filteredPrescriptions.slice(0, 4).map((rx) => (
+                    <button
+                      key={rx.id}
+                      type="button"
+                      onClick={() => setActiveNav('prescriptions')}
+                      className="w-full text-left p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between font-bold">
+                        <span className="text-amber-300 font-mono">{rx.enquiry_code || rx.id?.slice(0, 8)}</span>
+                        <span className="text-[10px] text-slate-400 uppercase">{rx.status || 'pending'}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-300 truncate mt-0.5">
+                        {rx.patients?.full_name || rx.full_name || 'Patient'} • {rx.patients?.phone_e164 || rx.phone_e164 || '—'}
+                      </div>
+                    </button>
+                  ))}
+                  {filteredPrescriptions.length === 0 && <p className="text-[11px] text-slate-500">No matching prescriptions.</p>}
+                </div>
+
+                {/* Matching Customers */}
+                <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-sky-300 uppercase text-[10px]">Customers ({filteredPatients.length})</span>
+                    {filteredPatients.length > 0 && (
+                      <button type="button" onClick={() => setActiveNav('customers')} className="text-[10px] font-bold text-sky-400 hover:underline cursor-pointer">
+                        View All →
+                      </button>
+                    )}
+                  </div>
+                  {filteredPatients.slice(0, 4).map((pat) => (
+                    <button
+                      key={pat.id}
+                      type="button"
+                      onClick={() => setActiveNav('customers')}
+                      className="w-full text-left p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 transition-colors cursor-pointer"
+                    >
+                      <div className="font-bold text-white truncate">{pat.full_name || 'Customer'}</div>
+                      <div className="text-[11px] text-slate-400 truncate mt-0.5">
+                        {pat.phone_e164 || '—'} {pat.city ? `• ${pat.city}` : ''}
+                      </div>
+                    </button>
+                  ))}
+                  {filteredPatients.length === 0 && <p className="text-[11px] text-slate-500">No matching customers.</p>}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
