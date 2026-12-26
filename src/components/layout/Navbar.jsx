@@ -284,38 +284,83 @@ export default function Navbar({ onOpenUploadModal }) {
     };
   }, [showLocationMenu]);
 
+  const matchSupportedCity = (rawCity) => {
+    if (!rawCity) return null;
+    const lowerRaw = String(rawCity).toLowerCase();
+    const matched = CITIES_LIST.find((c) => {
+      const lowerLoc = c.name.toLowerCase();
+      return (
+        lowerRaw.includes(lowerLoc) ||
+        lowerLoc.includes(lowerRaw) ||
+        (c.name === 'Bengaluru' && (lowerRaw.includes('bangalore') || lowerRaw.includes('bengaluru'))) ||
+        (c.name === 'Delhi NCR' &&
+          (lowerRaw.includes('delhi') ||
+            lowerRaw.includes('gurgaon') ||
+            lowerRaw.includes('gurugram') ||
+            lowerRaw.includes('noida') ||
+            lowerRaw.includes('faridabad') ||
+            lowerRaw.includes('ghaziabad')))
+      );
+    });
+    return matched ? matched.name : rawCity;
+  };
+
+  const matchCityByBoundingBox = (lat, lon) => {
+    const boxes = [
+      { name: 'Bengaluru', minLat: 12.7, maxLat: 13.3, minLon: 77.3, maxLon: 77.9 },
+      { name: 'Mumbai', minLat: 18.85, maxLat: 19.35, minLon: 72.75, maxLon: 73.1 },
+      { name: 'Delhi NCR', minLat: 28.35, maxLat: 28.9, minLon: 76.8, maxLon: 77.55 },
+      { name: 'Hyderabad', minLat: 17.2, maxLat: 17.6, minLon: 78.25, maxLon: 78.7 },
+      { name: 'Chennai', minLat: 12.85, maxLat: 13.25, minLon: 80.1, maxLon: 80.35 },
+      { name: 'Pune', minLat: 18.4, maxLat: 18.7, minLon: 73.7, maxLon: 74.0 }
+    ];
+    const hit = boxes.find((b) => lat >= b.minLat && lat <= b.maxLat && lon >= b.minLon && lon <= b.maxLon);
+    return hit ? hit.name : null;
+  };
+
   // Reverse Geocoding helper to resolve city from GPS coordinates
   const detectCityFromCoords = async (lat, lon) => {
+    // 1. Primary: BigDataCloud client reverse-geocode (CORS-friendly, no User-Agent restriction)
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`,
+        { signal: controller.signal }
+      );
+      clearTimeout(timeoutId);
+      if (res.ok) {
+        const data = await res.json();
+        const rawCity = data.city || data.locality || data.principalSubdivision;
+        const resolved = matchSupportedCity(rawCity);
+        if (resolved) return resolved;
+      }
+    } catch (err) {
+      console.warn('BigDataCloud reverse geocoding fallback:', err);
+    }
 
+    // 2. Fallback: OpenStreetMap Nominatim
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`,
         { signal: controller.signal }
       );
       clearTimeout(timeoutId);
-
       if (res.ok) {
         const data = await res.json();
         const addr = data.address || {};
         const rawCity = addr.city || addr.town || addr.village || addr.county || addr.state_district || addr.state;
-
-        if (rawCity) {
-          const lowerRaw = rawCity.toLowerCase();
-          const matched = CITIES_LIST.find(c => {
-            const lowerLoc = c.name.toLowerCase();
-            return lowerRaw.includes(lowerLoc) || lowerLoc.includes(lowerRaw) ||
-                   (c.name === 'Bengaluru' && (lowerRaw.includes('bangalore') || lowerRaw.includes('bengaluru'))) ||
-                   (c.name === 'Delhi NCR' && (lowerRaw.includes('delhi') || lowerRaw.includes('gurgaon') || lowerRaw.includes('noida')));
-          });
-          return matched ? matched.name : rawCity;
-        }
+        const resolved = matchSupportedCity(rawCity);
+        if (resolved) return resolved;
       }
     } catch (err) {
-      console.warn('Reverse geocoding fallback:', err);
+      console.warn('Nominatim reverse geocoding fallback:', err);
     }
-    return null;
+
+    // 3. Offline/CSP fallback: major Indian metro coordinate bounding boxes
+    return matchCityByBoundingBox(lat, lon);
   };
 
   // Handler for "Use Current Location"
