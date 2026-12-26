@@ -484,7 +484,7 @@ export default function PhlebotomistPortalPage() {
     e.preventDefault();
     setStaffAuthError('');
     const check = validateAndNormalizeInternationalPhone(staffPhone, '+91');
-    if (!check.valid || !check.phone_e164) {
+    if (!check.isValid || !check.phone_e164) {
       setStaffAuthError(check.error || 'Enter a valid 10-digit registered mobile number.');
       return;
     }
@@ -517,7 +517,7 @@ export default function PhlebotomistPortalPage() {
       return;
     }
     const check = validateAndNormalizeInternationalPhone(staffPhone, '+91');
-    if (!check.valid || !check.phone_e164) {
+    if (!check.isValid || !check.phone_e164) {
       setStaffAuthError('Invalid phone number.');
       return;
     }
