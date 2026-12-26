@@ -85,9 +85,11 @@ export default function OrderTrackingPage() {
     };
   }, [activeOrderCode]);
 
+  const trackedOrderId = trackingData?.id || trackingData?.order_id || null;
+
   // Load authenticated Phase 5 collection job & OTP details + subscribe to Realtime updates
   useEffect(() => {
-    const orderId = trackingData?.id;
+    const orderId = trackedOrderId;
     if (!orderId || !session?.user) {
       setLogisticsTracking(null);
       setCollectionOtp(null);
@@ -136,7 +138,7 @@ export default function OrderTrackingPage() {
       isMounted = false;
       supabase.removeChannel(channel);
     };
-  }, [trackingData?.id, session?.user]);
+  }, [trackedOrderId, session?.user]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -160,7 +162,7 @@ export default function OrderTrackingPage() {
 
   // Phase 6: Poll live trip location ONLY while assigned phlebotomist is EN_ROUTE
   useEffect(() => {
-    const orderId = trackingData?.id;
+    const orderId = trackedOrderId;
     if (!orderId || !session?.user || latestJob?.status !== 'EN_ROUTE') {
       setTripLocation(null);
       return undefined;
@@ -179,7 +181,7 @@ export default function OrderTrackingPage() {
       isMounted = false;
       clearInterval(intervalId);
     };
-  }, [trackingData?.id, session?.user, latestJob?.status]);
+  }, [trackedOrderId, session?.user, latestJob?.status]);
 
   return (
     <div className="min-h-screen bg-[#FFFFFF] text-slate-900 pb-16">
