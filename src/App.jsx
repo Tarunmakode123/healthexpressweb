@@ -122,7 +122,6 @@ const ImportantInfoBeforeBookingPage = lazyWithRetry(() => import('./pages/publi
 const AuthPage = lazyWithRetry(() => import('./pages/portals/AuthPage'));
 const GenericDashboardPage = lazyWithRetry(() => import('./pages/portals/GenericDashboardPage'));
 const AdminDashboardPage = lazyWithRetry(() => import('./pages/portals/AdminDashboardPage'));
-const DispatchDashboard = lazyWithRetry(() => import('./pages/admin/Dispatch'));
 const OrderTrackingPage = lazyWithRetry(() => import('./pages/portals/OrderTrackingPage'));
 const PhlebotomistPortalPage = lazyWithRetry(() => import('./pages/portals/PhlebotomistPortalPage'));
 const PhlebotomistOnboardingPage = lazyWithRetry(() => import('./pages/portals/PhlebotomistOnboardingPage'));
@@ -395,7 +394,6 @@ function MainLayout() {
             <Route path="/dashboard" element={<ProtectedRoute><GenericDashboardPage /></ProtectedRoute>} />
             <Route path="/phlebotomist" element={<PhlebotomistPortalPage />} />
             <Route path="/join-phlebotomist" element={<PhlebotomistOnboardingPage />} />
-            <Route path="/admin/dispatch" element={<DispatchDashboard />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin/*" element={<AdminDashboardPage />} />
           </Routes>
