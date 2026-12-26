@@ -21,7 +21,7 @@ export default function LegalPage() {
   const activePolicyKey = policiesMap[type] ? type : 'cookies';
   const policy = policiesMap[activePolicyKey];
 
-  const policyTabs = [
+  const CORE_POLICY_TABS = [
     { key: 'cookies', label: 'Cookie Policy', icon: Cookie, href: '/legal/cookies' },
     { key: 'consent', label: 'Consent & Communications', icon: MessageSquare, href: '/legal/consent' },
     { key: 'privacy', label: 'Privacy Policy', icon: Lock, href: '/legal/privacy' },
@@ -29,6 +29,16 @@ export default function LegalPage() {
     { key: 'terms', label: 'Terms & Conditions', icon: Scale, href: '/legal/terms' },
     { key: 'account-deletion', label: 'Account Deletion', icon: Trash2, href: '/legal/account-deletion' }
   ];
+  const coreKeys = new Set(CORE_POLICY_TABS.map((t) => t.key));
+  const customPolicyTabs = Object.keys(policiesMap || {})
+    .filter((k) => !coreKeys.has(k) && policiesMap[k])
+    .map((k) => ({
+      key: k,
+      label: policiesMap[k]?.shortTitle || policiesMap[k]?.title || k,
+      icon: FileText,
+      href: `/legal/${k}`
+    }));
+  const policyTabs = [...CORE_POLICY_TABS, ...customPolicyTabs];
 
   return (
     <div className="py-10 md:py-16 bg-[#FFFFFF] min-h-screen">

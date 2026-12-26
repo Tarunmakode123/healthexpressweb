@@ -260,6 +260,71 @@ export default function AdminSiteContentPanel({ onToast }) {
     else notify('error', res.error || 'Failed to save legal policies.');
   };
 
+  const [showNewPolicyBox, setShowNewPolicyBox] = useState(false);
+  const [newPolicyName, setNewPolicyName] = useState('');
+
+  const CORE_POLICY_KEY_SET = new Set(POLICY_KEYS.map((p) => p.key));
+  const allPolicyTabs = [
+    ...POLICY_KEYS,
+    ...Object.keys(legalPoliciesMap || {})
+      .filter((k) => !CORE_POLICY_KEY_SET.has(k))
+      .map((k) => ({
+        key: k,
+        label: legalPoliciesMap[k]?.shortTitle || legalPoliciesMap[k]?.title || k
+      }))
+  ];
+
+  const handleCreateCustomPolicy = () => {
+    const cleanName = String(newPolicyName || '').trim();
+    if (!cleanName) return;
+    const slug = cleanName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!slug) {
+      notify('error', 'Enter a valid policy name.');
+      return;
+    }
+    if (legalPoliciesMap[slug]) {
+      setSelectedPolicyKey(slug);
+      setShowNewPolicyBox(false);
+      setNewPolicyName('');
+      return;
+    }
+    const todayLabel = new Date().toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+    setLegalPoliciesMap((prev) => ({
+      ...prev,
+      [slug]: {
+        id: slug,
+        title: cleanName.toUpperCase(),
+        shortTitle: cleanName,
+        effectiveDate: todayLabel,
+        sections: [{ heading: '1. OVERVIEW', content: [''] }]
+      }
+    }));
+    setSelectedPolicyKey(slug);
+    setNewPolicyName('');
+    setShowNewPolicyBox(false);
+    notify('success', `Created "${cleanName}". Edit sections and click Save Legal Policies to publish.`);
+  };
+
+  const handleDeleteCustomPolicy = (key) => {
+    if (CORE_POLICY_KEY_SET.has(key)) return;
+    if (!window.confirm(`Delete custom policy "${legalPoliciesMap[key]?.shortTitle || key}"? Click Save Legal Policies afterwards to persist.`)) {
+      return;
+    }
+    setLegalPoliciesMap((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    setSelectedPolicyKey('cookies');
+  };
+
   const activePolicy = legalPoliciesMap[selectedPolicyKey] || LEGAL_POLICIES[selectedPolicyKey] || {
     id: selectedPolicyKey,
     title: '',
@@ -661,21 +726,73 @@ export default function AdminSiteContentPanel({ onToast }) {
       {/* SECTION 4: LEGAL POLICIES */}
       {activeSection === 'legal' && (
         <form onSubmit={handleSaveLegal} className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 text-xs">
-          <div className="flex flex-wrap gap-2">
-            {POLICY_KEYS.map((p) => (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-2">
+              {allPolicyTabs.map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => setSelectedPolicyKey(p.key)}
+                  className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer ${
+                    selectedPolicyKey === p.key
+                      ? 'bg-sky-600 text-white'
+                      : 'bg-slate-950 border border-slate-800 text-slate-300'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowNewPolicyBox((v) => !v)}
+              className="px-3 py-1.5 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 font-bold inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Policy</span>
+            </button>
+          </div>
+
+          {showNewPolicyBox && (
+            <div className="p-3.5 rounded-xl bg-slate-950 border border-purple-500/40 flex flex-wrap items-center gap-2">
+              <input
+                type="text"
+                value={newPolicyName}
+                onChange={(e) => setNewPolicyName(e.target.value)}
+                placeholder="New policy name (e.g., Telemedicine Policy, Lab Partner SLA)"
+                className="flex-1 min-w-[220px] px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white"
+              />
               <button
-                key={p.key}
                 type="button"
-                onClick={() => setSelectedPolicyKey(p.key)}
-                className={`px-3 py-1.5 rounded-lg font-bold cursor-pointer ${
-                  selectedPolicyKey === p.key
-                    ? 'bg-sky-600 text-white'
-                    : 'bg-slate-950 border border-slate-800 text-slate-300'
-                }`}
+                onClick={handleCreateCustomPolicy}
+                className="px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold cursor-pointer"
               >
-                {p.label}
+                Create Policy
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => { setShowNewPolicyBox(false); setNewPolicyName(''); }}
+                className="px-3 py-2 rounded-lg bg-slate-800 text-slate-300 font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 bg-slate-950/60 px-3 py-2 rounded-xl border border-slate-800">
+            <span>
+              Public Page URL: <code className="text-sky-300 font-mono">/legal/{selectedPolicyKey}</code>
+            </span>
+            {!CORE_POLICY_KEY_SET.has(selectedPolicyKey) && (
+              <button
+                type="button"
+                onClick={() => handleDeleteCustomPolicy(selectedPolicyKey)}
+                className="text-rose-400 hover:text-rose-300 font-bold inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" />
+                <span>Delete Custom Policy</span>
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
