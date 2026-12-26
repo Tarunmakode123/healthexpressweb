@@ -80,12 +80,9 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
   const [service, setService] = useState(initialService);
   const [selectedOfferingId, setSelectedOfferingId] = useState(null);
 
-  // Filter & Sort state for "Choose a lab"
-  const [fulfillmentFilter, setFulfillmentFilter] = useState('all'); // 'all' | 'home' | 'centre'
-  const [sortBy, setSortBy] = useState('price-low'); // 'price-low' | 'price-high' | 'distance' | 'fastest'
-  const [tatFilter, setTatFilter] = useState('all'); // 'all' | '24h'
-  const [minPriceFilter, setMinPriceFilter] = useState('');
-  const [maxPriceFilter, setMaxPriceFilter] = useState('');
+  // Filter & Sort state for "Compare Lab Providers" (Distance & Price only)
+  const [distanceFilter, setDistanceFilter] = useState('all'); // 'all' | 'nearest' | '5' | '10' | '20'
+  const [priceFilter, setPriceFilter] = useState('price-low'); // 'price-low' | 'price-high' | 'under-1000' | '1000-3000' | '3000-plus'
   const [showAllProviders, setShowAllProviders] = useState(false);
 
   // Exact User Address + Coordinates for Nearest-Lab Distance
@@ -206,30 +203,36 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
 
   const filteredOfferings = useMemo(() => {
     let list = [...providerOfferings];
-    if (fulfillmentFilter === 'home') {
-      list = list.filter((o) => o.home_collection_available || !o.centre_visit_required);
-    } else if (fulfillmentFilter === 'centre') {
-      list = list.filter((o) => o.centre_visit_required);
+
+    if (distanceFilter === '5' || distanceFilter === '10' || distanceFilter === '20') {
+      const maxKm = Number(distanceFilter);
+      list = list.filter((o) => o.distanceKm != null && o.distanceKm <= maxKm);
     }
 
-    if (tatFilter === '24h') {
-      list = list.filter((o) => parseTurnaroundHours(o.turnaround_time) <= 24);
+    let minPrice = '';
+    let maxPrice = '';
+    if (priceFilter === 'under-1000') {
+      maxPrice = 1000;
+    } else if (priceFilter === '1000-3000') {
+      minPrice = 1000;
+      maxPrice = 3000;
+    } else if (priceFilter === '3000-plus') {
+      minPrice = 3000;
     }
 
-    const sortKeyMap = {
-      'price-low': 'price_asc',
-      'price-high': 'price_desc',
-      distance: 'distance_asc',
-      fastest: 'tat_asc',
-      recommended: 'price_asc',
-    };
+    const effectiveSort =
+      distanceFilter === 'nearest'
+        ? 'distance_asc'
+        : priceFilter === 'price-high'
+          ? 'price_desc'
+          : 'price_asc';
 
     return filterAndSortProviderRows(list, {
-      minPrice: minPriceFilter,
-      maxPrice: maxPriceFilter,
-      sortBy: sortKeyMap[sortBy] || 'price_asc',
+      minPrice,
+      maxPrice,
+      sortBy: effectiveSort,
     });
-  }, [providerOfferings, fulfillmentFilter, tatFilter, minPriceFilter, maxPriceFilter, sortBy]);
+  }, [providerOfferings, distanceFilter, priceFilter]);
 
   const handleDetectGpsLocation = () => {
     if (!navigator.geolocation) {
@@ -286,16 +289,24 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
   const mrpPrice = Number(selectedOffering?.mrp ?? service?.mrp ?? service?.price ?? discountPrice);
   const effectiveTurnaround = selectedOffering?.turnaround_time ?? service?.turnaround_time;
 
-  const cartItemPayload = {
-    ...service,
-    provider_id: selectedOffering?.provider_id || null,
-    provider_name: selectedOffering?.provider_name || service?.provider || null,
-    discount_price: discountPrice,
-    price: mrpPrice > discountPrice ? mrpPrice : discountPrice,
-    turnaround_time: effectiveTurnaround,
-    centre_visit_required: selectedOffering
-      ? Boolean(selectedOffering.centre_visit_required)
-      : Boolean(service?.centre_visit_required),
+  const handleSelectProviderCheckout = (offering) => {
+    if (!offering) return;
+    setSelectedOfferingId(offering.id);
+    const offDiscount = Number(
+      offering.selling_price ?? service?.discount_price ?? service?.discounted_price ?? service?.price ?? 0,
+    );
+    const offMrp = Number(offering.mrp ?? service?.mrp ?? service?.price ?? offDiscount);
+    const offTurnaround = offering.turnaround_time ?? service?.turnaround_time;
+
+    addToCart({
+      ...service,
+      provider_id: offering.provider_id || null,
+      provider_name: offering.provider_name || service?.provider || null,
+      discount_price: offDiscount,
+      price: offMrp > offDiscount ? offMrp : offDiscount,
+      turnaround_time: offTurnaround,
+      centre_visit_required: Boolean(offering.centre_visit_required),
+    });
   };
 
   const prepText =
@@ -452,13 +463,6 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                 </p>
               )}
             </div>
-
-            <div className="flex items-center gap-2 shrink-0">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200 text-xs font-bold">
-                <CheckCircle2 className="w-3.5 h-3.5 text-purple-700" />
-                <span>Verified partner options</span>
-              </span>
-            </div>
           </div>
 
           {/* Quick Spec Line */}
@@ -538,150 +542,63 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
         {/* ========================================================= */}
         {!isHomeNursing ? (
           <section className="space-y-4">
-            {/* Exact Location & Distance Bar */}
-            <div className="rounded-2xl border border-purple-200/80 bg-purple-50/40 p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-purple-700 shrink-0" />
-                  <span className="text-xs font-extrabold text-slate-900">
-                    Your Location for Exact Lab Distance
-                  </span>
-                  {userCoords && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                      {userCoords.source === 'gps' ? 'GPS Active' : `PIN ${userPincode || ''}`}
-                    </span>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleDetectGpsLocation}
-                  disabled={detectingGps}
-                  className="px-3 py-1.5 rounded-xl bg-white border border-purple-300 hover:border-purple-500 text-purple-800 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-60"
-                >
-                  <Navigation className="w-3.5 h-3.5" />
-                  <span>{detectingGps ? 'Detecting...' : 'Use My GPS Location'}</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                <input
-                  type="text"
-                  value={userAddress}
-                  onChange={(e) => setUserAddress(e.target.value)}
-                  placeholder="Enter house / street / area (e.g. Indiranagar, Bengaluru)"
-                  className="sm:col-span-7 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-purple-500"
-                />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={userPincode}
-                  onChange={(e) => setUserPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  placeholder="6-digit PIN (e.g. 560016)"
-                  className="sm:col-span-3 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-purple-500"
-                />
-                <button
-                  type="button"
-                  onClick={handleSaveManualArea}
-                  className="sm:col-span-2 px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer transition-colors"
-                >
-                  Check Distance
-                </button>
-              </div>
-
-              {gpsError && (
-                <p className="text-[11px] font-medium text-rose-600">{gpsError}</p>
-              )}
-            </div>
-
-            {/* Filter & Sort Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFulfillmentFilter(fulfillmentFilter === 'home' ? 'all' : 'home')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border cursor-pointer transition-colors ${
-                    fulfillmentFilter === 'home'
-                      ? 'bg-purple-700 text-white border-purple-700 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
-                  }`}
-                >
-                  <Home className="w-3.5 h-3.5" />
-                  <span>Home collection</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFulfillmentFilter(fulfillmentFilter === 'centre' ? 'all' : 'centre')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 border cursor-pointer transition-colors ${
-                    fulfillmentFilter === 'centre'
-                      ? 'bg-purple-700 text-white border-purple-700 shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
-                  }`}
-                >
-                  <Building2 className="w-3.5 h-3.5" />
-                  <span>Centre visit</span>
-                </button>
-
-                {/* Price Range Filter */}
-                <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1 text-xs">
-                  <span className="text-[11px] font-bold text-slate-500">₹</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={minPriceFilter}
-                    onChange={(e) => setMinPriceFilter(e.target.value)}
-                    placeholder="Min"
-                    aria-label="Minimum price"
-                    className="w-16 py-1 text-xs font-semibold text-slate-800 focus:outline-none"
-                  />
-                  <span className="text-slate-300">-</span>
-                  <input
-                    type="number"
-                    min="0"
-                    value={maxPriceFilter}
-                    onChange={(e) => setMaxPriceFilter(e.target.value)}
-                    placeholder="Max"
-                    aria-label="Maximum price"
-                    className="w-16 py-1 text-xs font-semibold text-slate-800 focus:outline-none"
-                  />
-                </div>
-
-                <div className="flex items-center gap-1.5 pl-1 text-xs">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-slate-400" />
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-purple-500 cursor-pointer"
-                  >
-                    <option value="recommended">Sort: Recommended</option>
-                    <option value="price-low">Sort: Lowest Price</option>
-                    <option value="price-high">Sort: Highest Price</option>
-                    <option value="nearest">Sort: Nearest Lab</option>
-                    <option value="fastest">Sort: Fastest Report</option>
-                  </select>
-
-                  <select
-                    value={tatFilter}
-                    onChange={(e) => setTatFilter(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-purple-500 cursor-pointer"
-                  >
-                    <option value="all">Report time: Any</option>
-                    <option value="24h">Within 24 hours</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
             {/* Choose a Lab Tabular Comparison */}
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-extrabold text-slate-900">
                     Compare Lab Providers ({filteredOfferings.length})
                   </h2>
-                  <p className="text-xs text-slate-500">
-                    Same test across verified partner labs. Filter by price or nearest branch distance.
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
+                    <span>
+                      {userCoords?.source === 'gps'
+                        ? 'Showing distance from your GPS location'
+                        : userPincode
+                          ? `Showing distance from ${locationLabel}`
+                          : 'Set PIN in header or use GPS for branch distance'}
+                    </span>
+                    {!userCoords && (
+                      <button
+                        type="button"
+                        onClick={handleDetectGpsLocation}
+                        disabled={detectingGps}
+                        className="text-purple-700 hover:text-purple-900 font-bold inline-flex items-center gap-1 underline cursor-pointer disabled:opacity-60"
+                      >
+                        <Navigation className="w-3 h-3" />
+                        <span>{detectingGps ? 'Detecting...' : 'Use GPS'}</span>
+                      </button>
+                    )}
+                    {gpsError && <span className="text-rose-600 font-medium">{gpsError}</span>}
+                  </div>
+                </div>
+
+                {/* Only 2 Filters: Distance & Price */}
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <select
+                    value={distanceFilter}
+                    onChange={(e) => setDistanceFilter(e.target.value)}
+                    aria-label="Filter by distance"
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-purple-500 cursor-pointer"
+                  >
+                    <option value="all">Distance: All</option>
+                    <option value="nearest">Distance: Nearest First</option>
+                    <option value="5">Distance: Within 5 km</option>
+                    <option value="10">Distance: Within 10 km</option>
+                    <option value="20">Distance: Within 20 km</option>
+                  </select>
+
+                  <select
+                    value={priceFilter}
+                    onChange={(e) => setPriceFilter(e.target.value)}
+                    aria-label="Filter by price"
+                    className="px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none focus:border-purple-500 cursor-pointer"
+                  >
+                    <option value="price-low">Price: Lowest First</option>
+                    <option value="price-high">Price: Highest First</option>
+                    <option value="under-1000">Price: Under ₹1,000</option>
+                    <option value="1000-3000">Price: ₹1,000 – ₹3,000</option>
+                    <option value="3000-plus">Price: ₹3,000+</option>
+                  </select>
                 </div>
               </div>
 
@@ -691,10 +608,8 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                   <button
                     type="button"
                     onClick={() => {
-                      setFulfillmentFilter('all');
-                      setTatFilter('all');
-                      setMinPriceFilter('');
-                      setMaxPriceFilter('');
+                      setDistanceFilter('all');
+                      setPriceFilter('price-low');
                     }}
                     className="px-3 py-1.5 rounded-lg bg-purple-700 text-white font-bold cursor-pointer"
                   >
@@ -727,15 +642,14 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                           return (
                             <tr
                               key={offering.id}
-                              onClick={() => setSelectedOfferingId(offering.id)}
-                              className={`cursor-pointer transition-colors ${
-                                isSelected
-                                  ? 'bg-purple-50/60'
-                                  : 'hover:bg-slate-50/80'
-                              }`}
+                              className="hover:bg-slate-50/80 transition-colors"
                             >
                               <td className="py-3.5 px-4 align-top">
                                 <div className="flex flex-wrap items-center gap-1.5">
+                                  <ShieldCheck
+                                    className="w-4 h-4 text-emerald-600 shrink-0"
+                                    title="Verified Partner Lab"
+                                  />
                                   <span className="text-sm font-bold text-slate-900">
                                     {offering.provider_name}
                                   </span>
@@ -745,9 +659,8 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                                     </span>
                                   )}
                                 </div>
-                                <div className="mt-1 text-[11px] text-slate-500 flex items-center gap-1">
-                                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                  <span>{offering.accreditation || 'NABL-accredited lab'}</span>
+                                <div className="mt-1 text-[11px] text-slate-500 pl-5">
+                                  {offering.accreditation || 'NABL-accredited lab'}
                                 </div>
                               </td>
 
@@ -820,17 +733,10 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                               <td className="py-3.5 px-4 align-top text-right whitespace-nowrap">
                                 <button
                                   type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setSelectedOfferingId(offering.id);
-                                  }}
-                                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                                    isSelected
-                                      ? 'bg-purple-700 hover:bg-purple-800 text-white border-purple-700 shadow-xs'
-                                      : 'bg-white hover:bg-purple-50 text-slate-800 border-slate-300'
-                                  }`}
+                                  onClick={() => handleSelectProviderCheckout(offering)}
+                                  className="px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-purple-700 hover:bg-purple-800 text-white shadow-xs active:scale-95"
                                 >
-                                  {isSelected ? 'Selected' : 'Select'}
+                                  Select
                                 </button>
                               </td>
                             </tr>
@@ -852,21 +758,21 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                       return (
                         <div
                           key={offering.id}
-                          onClick={() => setSelectedOfferingId(offering.id)}
-                          className={`relative rounded-2xl border p-4 transition-all cursor-pointer space-y-3 ${
-                            isSelected
-                              ? 'border-purple-600 bg-purple-50/40 ring-1 ring-purple-600/30 shadow-sm'
-                              : 'border-slate-200 bg-white'
-                          }`}
+                          className="relative rounded-2xl border border-slate-200 bg-white p-4 transition-all space-y-3"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <div className="text-sm font-bold text-slate-900">
-                                {offering.provider_name}
+                              <div className="flex items-center gap-1.5">
+                                <ShieldCheck
+                                  className="w-4 h-4 text-emerald-600 shrink-0"
+                                  title="Verified Partner Lab"
+                                />
+                                <span className="text-sm font-bold text-slate-900">
+                                  {offering.provider_name}
+                                </span>
                               </div>
-                              <div className="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
-                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                <span>{offering.accreditation || 'NABL-accredited lab'}</span>
+                              <div className="text-[11px] text-slate-500 pl-5 mt-0.5">
+                                {offering.accreditation || 'NABL-accredited lab'}
                               </div>
                             </div>
                             <div className="text-right">
@@ -922,17 +828,10 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                             </div>
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedOfferingId(offering.id);
-                              }}
-                              className={`px-4 py-2 rounded-xl text-xs font-bold border ${
-                                isSelected
-                                  ? 'bg-purple-700 text-white border-purple-700'
-                                  : 'bg-white text-slate-800 border-slate-300'
-                              }`}
+                              onClick={() => handleSelectProviderCheckout(offering)}
+                              className="px-4 py-2 rounded-xl text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white cursor-pointer active:scale-95"
                             >
-                              {isSelected ? 'Selected' : 'Select'}
+                              Select
                             </button>
                           </div>
                         </div>
@@ -1215,35 +1114,6 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
           </div>
         </section>
       </div>
-
-      {/* ========================================================= */}
-      {/* STICKY BOTTOM CONTINUE BAR */}
-      {/* ========================================================= */}
-      {!isHomeNursing && (
-        <div className="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-lg">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
-                {service.name}
-                {selectedOffering?.provider_name ? ` • ${selectedOffering.provider_name}` : ''}
-                {` • ₹${discountPrice.toLocaleString('en-IN')}`}
-              </div>
-              <div className="text-[11px] text-slate-500 truncate">
-                {effectiveTurnaround || 'Verified partner lab'}
-                {mrpPrice > discountPrice ? ` • MRP ₹${mrpPrice.toLocaleString('en-IN')}` : ''}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => addToCart(cartItemPayload)}
-              className="px-6 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm shrink-0 shadow-sm active:scale-95 transition-all cursor-pointer"
-            >
-              Continue
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
