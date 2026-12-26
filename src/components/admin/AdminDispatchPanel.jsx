@@ -13,7 +13,11 @@ import {
   X,
   ArrowRightLeft,
   Sparkles,
+  Navigation,
+  TestTube2,
 } from 'lucide-react';
+import FleetMapPanel from './FleetMapPanel';
+import SampleAuditPanel from './SampleAuditPanel';
 import {
   DISPATCH_TABS,
   fetchPaginatedDispatchJobs,
@@ -59,6 +63,7 @@ export default function AdminDispatchPanel() {
   const [currentPage, setCurrentPage] = useState(1);
   const [cityFilter, setCityFilter] = useState('ALL');
   const [activeTab, setActiveTab] = useState(DISPATCH_TABS.PENDING);
+  const [dispatchView, setDispatchView] = useState('queue'); // 'queue' | 'fleet_gps' | 'sample_audit'
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -161,6 +166,43 @@ export default function AdminDispatchPanel() {
     }
   };
 
+  const handleAutoAssignJob = async (job) => {
+    const assignable = phlebotomists.filter((p) => isPhlebotomistAssignable(p));
+    if (assignable.length === 0) {
+      setFeedback({ type: 'error', text: 'No active online phlebotomists available for auto-assignment.' });
+      return;
+    }
+
+    const jobCity = String(job.city || '').trim().toLowerCase();
+    const sorted = [...assignable].sort((a, b) => {
+      const aSameCity = jobCity && String(a.active_city || '').trim().toLowerCase() === jobCity ? 0 : 1;
+      const bSameCity = jobCity && String(b.active_city || '').trim().toLowerCase() === jobCity ? 0 : 1;
+      if (aSameCity !== bSameCity) return aSameCity - bSameCity;
+      const aLoad = Number(a.active_jobs_count || 0);
+      const bLoad = Number(b.active_jobs_count || 0);
+      return aLoad - bLoad;
+    });
+
+    const best = sorted[0];
+    setIsAssigning(true);
+    setFeedback(null);
+    try {
+      await assignPhlebotomistToJob(job.id, best.id);
+      setFeedback({
+        type: 'success',
+        text: `Auto-assigned job ${job.job_code || job.order?.order_code || ''} to ${best.full_name} (${best.active_city || 'Bengaluru'}).`,
+      });
+      await loadDispatchData();
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        text: err.message || 'Auto-assignment failed.',
+      });
+    } finally {
+      setIsAssigning(false);
+    }
+  };
+
   const onlinePhlebs = phlebotomists.filter((p) => isPhlebotomistAssignable(p)).length;
   const summary = {
     pending: counts.pending,
@@ -254,7 +296,47 @@ export default function AdminDispatchPanel() {
         </div>
       )}
 
+      {/* Dispatch Sub-Views: Queue | Live Fleet GPS | Sample Barcode Audit */}
+      <div className="flex flex-wrap items-center gap-2 bg-slate-900/70 p-2 rounded-2xl border border-slate-800">
+        {[
+          { id: 'queue', label: 'Dispatch Queue & Assignment', icon: Truck },
+          { id: 'fleet_gps', label: 'Live Fleet GPS Monitor', icon: Navigation },
+          { id: 'sample_audit', label: 'Sample Barcode Audit', icon: TestTube2 },
+        ].map((view) => {
+          const Icon = view.icon;
+          const active = dispatchView === view.id;
+          return (
+            <button
+              key={view.id}
+              type="button"
+              onClick={() => setDispatchView(view.id)}
+              className={`px-4 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                active
+                  ? 'bg-purple-600 text-white shadow-sm'
+                  : 'text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{view.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {dispatchView === 'fleet_gps' && (
+        <div className="bg-slate-900/40 rounded-3xl p-2">
+          <FleetMapPanel />
+        </div>
+      )}
+
+      {dispatchView === 'sample_audit' && (
+        <div className="bg-slate-900/40 rounded-3xl p-2">
+          <SampleAuditPanel />
+        </div>
+      )}
+
       {/* Main Split: Jobs Queue + Phlebotomist Fleet */}
+      {dispatchView === 'queue' && (
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         {/* Left 2 cols: Collection Jobs Queue */}
         <div className="xl:col-span-2 bg-slate-800/80 rounded-3xl border border-slate-700/80 shadow-xl overflow-hidden">
@@ -399,23 +481,37 @@ export default function AdminDispatchPanel() {
                         )}
 
                         {!isCompleted && (
-                          <button
-                            type="button"
-                            onClick={() => openAssignModal(job)}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold cursor-pointer shadow-sm"
-                          >
-                            {job.phlebotomist ? (
-                              <>
-                                <ArrowRightLeft className="w-3.5 h-3.5" />
-                                <span>Reassign</span>
-                              </>
-                            ) : (
-                              <>
-                                <UserCheck className="w-3.5 h-3.5" />
-                                <span>Assign Phlebotomist</span>
-                              </>
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
+                            {!job.phlebotomist && (
+                              <button
+                                type="button"
+                                disabled={isAssigning}
+                                onClick={() => handleAutoAssignJob(job)}
+                                title="Automatically pick the nearest / least-busy available phlebotomist"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold cursor-pointer shadow-sm disabled:opacity-50"
+                              >
+                                <Sparkles className="w-3.5 h-3.5" />
+                                <span>Auto-Assign</span>
+                              </button>
                             )}
-                          </button>
+                            <button
+                              type="button"
+                              onClick={() => openAssignModal(job)}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white text-xs font-extrabold cursor-pointer shadow-sm"
+                            >
+                              {job.phlebotomist ? (
+                                <>
+                                  <ArrowRightLeft className="w-3.5 h-3.5" />
+                                  <span>Reassign</span>
+                                </>
+                              ) : (
+                                <>
+                                  <UserCheck className="w-3.5 h-3.5" />
+                                  <span>Assign Phlebotomist</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -486,6 +582,7 @@ export default function AdminDispatchPanel() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Assign Phlebotomist Modal */}
       {assignModalJob && (

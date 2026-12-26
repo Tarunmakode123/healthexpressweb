@@ -31,6 +31,7 @@ import AdminArticlesPanel from '../../components/admin/AdminArticlesPanel';
 import BulkImportModal from '../../components/admin/BulkImportModal';
 import { useAuth } from '../../context/AuthContext';
 import AdminOrderItemAddBox from '../../components/admin/AdminOrderItemAddBox';
+import { fetchAdminDispatchData, summarizeDispatchState } from '../../services/dispatchService';
 import { removeOrderItem } from '../../services/orderAdjustmentService';
 import { canRemoveOrderItem, canAddOrderItem } from '../../utils/orderAdjustmentHelpers';
 import { openPrintableOrderInvoice } from '../../utils/invoiceGenerator';
@@ -799,6 +800,7 @@ function AdminDashboardPage() {
   const [patients, setPatients] = useState([]);
   const [promoCodes, setPromoCodes] = useState([]);
   const [analyticsEvents, setAnalyticsEvents] = useState([]);
+  const [dispatchSummary, setDispatchSummary] = useState({ pending: 0, active: 0, completed: 0, onlinePhlebs: 0, totalPhlebs: 0 });
   const [isLoading, setIsLoading] = useState(false);
   const [dataError, setDataError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -1519,7 +1521,7 @@ function AdminDashboardPage() {
         }
       }
 
-      const [ordRes, payRes, presRes, patRes, promoRes, evtRes, setRes, accRes, txRes] = await Promise.all([
+      const [ordRes, payRes, presRes, patRes, promoRes, evtRes, setRes, accRes, txRes, dispRes] = await Promise.all([
         fetchAdminOrders(),
         fetchAdminPayments(),
         fetchAdminPrescriptions(),
@@ -1528,7 +1530,8 @@ function AdminDashboardPage() {
         fetchAnalyticsEvents(100),
         fetchAdminWalletSettings(),
         fetchAdminWalletAccounts(),
-        fetchAdminWalletTransactions()
+        fetchAdminWalletTransactions(),
+        fetchAdminDispatchData().catch(() => null)
       ]);
 
       const errors = [];
@@ -1548,6 +1551,9 @@ function AdminDashboardPage() {
       else errors.push(promoRes.error || 'Unable to fetch promo codes.');
 
       if (evtRes.success) setAnalyticsEvents(evtRes.data || []);
+      if (dispRes) {
+        setDispatchSummary(summarizeDispatchState(dispRes.jobs || [], dispRes.phlebotomists || []));
+      }
       if (setRes.success) setWalletSettingsForm(setRes.data || {});
       if (accRes.success) setWalletAccounts(accRes.data || []);
       if (txRes.success) setWalletTransactions(txRes.data || []);
@@ -2873,6 +2879,56 @@ function AdminDashboardPage() {
                   )}
                 </div>
               )}
+            </div>
+
+            {/* 4B. FIELD DISPATCH & PHLEBOTOMIST FLEET SNAPSHOT */}
+            <div className="bg-slate-800/90 border border-slate-700/80 rounded-3xl p-6 space-y-4 shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 pb-3">
+                <div className="flex items-center gap-2">
+                  <Truck className="w-5 h-5 text-purple-400" />
+                  <div>
+                    <h3 className="text-base font-black text-white">Field Dispatch &amp; Phlebotomist Fleet</h3>
+                    <p className="text-[11px] text-slate-400">Live collection queue and phlebotomist availability</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setActiveNav('dispatch')}
+                    className="px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 font-bold cursor-pointer"
+                  >
+                    Open Dispatch →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveNav('phlebotomists')}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold cursor-pointer"
+                  >
+                    Manage Fleet →
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="text-[11px] font-bold text-slate-400">Unassigned Jobs</div>
+                  <div className="text-2xl font-black text-amber-400 mt-1">{dispatchSummary.pending}</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="text-[11px] font-bold text-slate-400">Active in Field</div>
+                  <div className="text-2xl font-black text-sky-400 mt-1">{dispatchSummary.active}</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="text-[11px] font-bold text-slate-400">Completed Collections</div>
+                  <div className="text-2xl font-black text-emerald-400 mt-1">{dispatchSummary.completed}</div>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800">
+                  <div className="text-[11px] font-bold text-slate-400">Online Phlebotomists</div>
+                  <div className="text-2xl font-black text-purple-300 mt-1">
+                    {dispatchSummary.onlinePhlebs} <span className="text-xs text-slate-500 font-bold">/ {dispatchSummary.totalPhlebs}</span>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* 5. RECENT ORDERS STREAM & QUICK ACTIONS */}

@@ -204,6 +204,29 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
     return acc;
   }, {});
 
+  const completedJobsByPhleb = jobs.reduce((acc, job) => {
+    if (
+      job.phlebotomist_id &&
+      ['LAB_RECEIVED', 'COMPLETED'].includes(String(job.status || '').toUpperCase())
+    ) {
+      acc[job.phlebotomist_id] = (acc[job.phlebotomist_id] || 0) + 1;
+    }
+    return acc;
+  }, {});
+
+  const codCollectedByPhleb = jobs.reduce((acc, job) => {
+    if (
+      job.phlebotomist_id &&
+      String(job.order?.payment_method || '').toUpperCase() === 'COD' &&
+      ['SAMPLE_COLLECTED', 'HANDED_OVER', 'LAB_RECEIVED', 'COMPLETED'].includes(
+        String(job.status || '').toUpperCase()
+      )
+    ) {
+      acc[job.phlebotomist_id] = (acc[job.phlebotomist_id] || 0) + Number(job.order?.total_amount || 0);
+    }
+    return acc;
+  }, {});
+
   const q = searchQuery.trim().toLowerCase();
   const filtered = phlebotomists.filter((p) => {
     if (!q) return true;
@@ -337,6 +360,8 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
           ) : (
             filtered.map((p) => {
               const activeJobCount = activeJobsByPhleb[p.id] || 0;
+              const completedJobCount = completedJobsByPhleb[p.id] || 0;
+              const codTotal = codCollectedByPhleb[p.id] || 0;
               return (
                 <div key={p.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-900/40 transition-colors">
                   <div className="space-y-1.5">
@@ -383,7 +408,15 @@ export default function AdminPhlebotomistsPanel({ onCountChange }) {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <span className="px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-300">
+                      ✓ {completedJobCount} completed
+                    </span>
+                    {codTotal > 0 && (
+                      <span className="px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-300">
+                        ₹{codTotal.toLocaleString('en-IN')} COD
+                      </span>
+                    )}
                     <span className="px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">
                       {activeJobCount} / {p.max_active_jobs || 5} active jobs
                     </span>
