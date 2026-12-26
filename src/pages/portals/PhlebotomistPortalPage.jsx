@@ -907,12 +907,16 @@ export default function PhlebotomistPortalPage() {
           displayedJobs.map((job) => {
             const statusMeta = getJobStatusMeta(job.status);
             const nextAction = getNextPhlebotomistAction(job.status);
+            const effectiveAddress = job.delivery_address || job.special_instructions || '';
             const navUrl = buildNavigationUrl({
-              deliveryAddress: job.delivery_address,
+              deliveryAddress: effectiveAddress,
               landmark: job.landmark,
               city: job.city,
               pincode: job.pincode
             });
+            const showExtraNotes =
+              Boolean(job.special_instructions) &&
+              String(job.special_instructions).trim() !== String(job.delivery_address || '').trim();
             const items = Array.isArray(job.items) ? job.items : [];
             const isBusy = busyJobId === job.id;
             const stepIdx = getVisitStepIndex(job.status);
@@ -998,14 +1002,14 @@ export default function PhlebotomistPortalPage() {
                     )}
                   </div>
 
-                  {job.delivery_address && (
+                  {effectiveAddress && (
                     <div className="flex items-start justify-between gap-2 text-xs text-slate-600">
                       <span className="inline-flex items-start gap-1.5">
                         <MapPin className="w-3.5 h-3.5 text-slate-500 shrink-0 mt-0.5" />
                         <span>
-                          {job.delivery_address}
+                          {effectiveAddress}
                           {job.landmark ? `, ${job.landmark}` : ''}
-                          {job.pincode ? ` - ${job.pincode}` : ''}
+                          {job.pincode && !effectiveAddress.includes(job.pincode) ? ` - ${job.pincode}` : ''}
                         </span>
                       </span>
                       {navUrl && (
@@ -1081,11 +1085,11 @@ export default function PhlebotomistPortalPage() {
                   )}
                 </div>
 
-                {job.special_instructions && (
+                {showExtraNotes && job.delivery_address && (
                   <div className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2">
                     <MapPin className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
                     <div>
-                      <span className="font-bold text-slate-900">Address &amp; Notes: </span>
+                      <span className="font-bold text-slate-900">Additional Notes: </span>
                       <span>{job.special_instructions}</span>
                     </div>
                   </div>
