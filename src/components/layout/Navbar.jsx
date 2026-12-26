@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Menu, X, MessageSquare, ArrowRight, Upload, User, LogOut, 
   ShoppingBag, ShieldAlert, MapPin, ChevronDown,
-  Package, FileText, Navigation, Loader2, AlertCircle, Phone, Bell 
+  Package, FileText, Navigation, Loader2, AlertCircle, Phone, Bell, Search 
 } from 'lucide-react';
+import { fetchServices } from '../../services/catalogService';
 import { openWhatsApp, DEFAULT_MESSAGES } from '../../utils/whatsapp';
 import { HEALTH_MANAGER_PHONE, HEALTH_MANAGER_DISPLAY_PHONE } from '../../config/constants';
 import { fetchSiteContentMap } from '../../services/cmsService';
@@ -41,6 +42,66 @@ export default function Navbar({ onOpenUploadModal }) {
   const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
   const [waitlistCity, setWaitlistCity] = useState('Delhi NCR');
   const [isTrackAuthOpen, setIsTrackAuthOpen] = useState(false);
+
+  // Global Navbar Search state
+  const [navSearchQuery, setNavSearchQuery] = useState('');
+  const [navSearchResults, setNavSearchResults] = useState([]);
+  const [navSearchLoading, setNavSearchLoading] = useState(false);
+  const [navSearchOpen, setNavSearchOpen] = useState(false);
+  const navSearchRef = useRef(null);
+
+  useEffect(() => {
+    const q = navSearchQuery.trim();
+    if (q.length < 2) {
+      setNavSearchResults([]);
+      setNavSearchLoading(false);
+      return undefined;
+    }
+    let active = true;
+    setNavSearchLoading(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetchServices({ search: q, pageSize: 8 });
+        if (active) {
+          setNavSearchResults(res?.services || []);
+        }
+      } catch {
+        if (active) setNavSearchResults([]);
+      } finally {
+        if (active) setNavSearchLoading(false);
+      }
+    }, 220);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [navSearchQuery]);
+
+  useEffect(() => {
+    const onDocClick = (e) => {
+      if (navSearchRef.current && !navSearchRef.current.contains(e.target)) {
+        setNavSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, []);
+
+  const handleNavSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = navSearchQuery.trim();
+    if (!q) return;
+    setNavSearchOpen(false);
+    setIsMobileMenuOpen(false);
+    navigate(`/services?search=${encodeURIComponent(q)}`);
+  };
+
+  const handleSelectSearchService = (item) => {
+    setNavSearchOpen(false);
+    setNavSearchQuery('');
+    setIsMobileMenuOpen(false);
+    navigate(`/services/${item.slug}`);
+  };
 
   useEffect(() => {
     const onOpenAuth = () => setIsTrackAuthOpen(true);
@@ -560,6 +621,79 @@ export default function Navbar({ onOpenUploadModal }) {
               </div>
             </div>
 
+            {/* Center: Global Search Bar (Desktop) */}
+            <div ref={navSearchRef} className="hidden md:block relative flex-1 max-w-sm mx-2">
+              <form onSubmit={handleNavSearchSubmit} className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={navSearchQuery}
+                  onFocus={() => setNavSearchOpen(true)}
+                  onChange={(e) => {
+                    setNavSearchQuery(e.target.value);
+                    setNavSearchOpen(true);
+                  }}
+                  placeholder="Search tests, scans, packages..."
+                  aria-label="Search tests, scans, or packages"
+                  className="w-full pl-8 pr-7 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-purple-500 text-xs text-slate-900 placeholder:text-slate-400 outline-none transition-colors"
+                />
+                {navSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNavSearchQuery('');
+                      setNavSearchResults([]);
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </form>
+
+              {navSearchOpen && navSearchQuery.trim().length >= 2 && (
+                <div className="absolute left-0 right-0 mt-1.5 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50">
+                  {navSearchLoading ? (
+                    <div className="p-3 text-xs text-slate-500 flex items-center gap-2">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-600" />
+                      <span>Searching tests...</span>
+                    </div>
+                  ) : navSearchResults.length === 0 ? (
+                    <div className="p-3 text-xs text-slate-500">
+                      No tests found for &ldquo;{navSearchQuery.trim()}&rdquo;. Press Enter to browse all services.
+                    </div>
+                  ) : (
+                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                      {navSearchResults.map((item) => (
+                        <button
+                          key={item.id || item.slug}
+                          type="button"
+                          onClick={() => handleSelectSearchService(item)}
+                          className="w-full text-left px-3.5 py-2.5 hover:bg-purple-50 transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-slate-900 truncate">{item.name}</div>
+                            <div className="text-[10px] text-slate-500 truncate">{item.category_name || 'Diagnostic Test'}</div>
+                          </div>
+                          <div className="text-xs font-extrabold text-purple-700 shrink-0">
+                            ₹{Number(item.discount_price ?? item.price ?? 0).toLocaleString('en-IN')}
+                          </div>
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={handleNavSearchSubmit}
+                        className="w-full text-center px-3 py-2 bg-slate-50 hover:bg-purple-50 text-[11px] font-bold text-purple-700 cursor-pointer"
+                      >
+                        View all results for &ldquo;{navSearchQuery.trim()}&rdquo; →
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* Right: Auth State, Orders, Cart, WhatsApp */}
             <div className="hidden md:flex items-center gap-2.5 shrink-0 text-xs">
 
@@ -800,7 +934,24 @@ export default function Navbar({ onOpenUploadModal }) {
       {isMobileMenuOpen && (
         <div className="md:hidden fixed inset-x-0 top-[105px] bottom-0 bg-slate-900/40 backdrop-blur-sm z-50 animate-in fade-in duration-150">
           <div className="bg-white border-b border-purple-100 shadow-xl px-5 pt-4 pb-8 max-h-[85vh] overflow-y-auto space-y-4 text-left">
-            
+            {/* Mobile Global Search */}
+            <form onSubmit={handleNavSearchSubmit} className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={navSearchQuery}
+                onChange={(e) => setNavSearchQuery(e.target.value)}
+                placeholder="Search tests, scans, packages..."
+                className="w-full pl-9 pr-16 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 outline-none focus:border-purple-500"
+              />
+              <button
+                type="submit"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-purple-700 text-white text-[11px] font-bold cursor-pointer"
+              >
+                Go
+              </button>
+            </form>
+
             {/* Mobile Location & Language Selectors */}
             <div className="space-y-2 pt-1 border-t border-slate-100 text-xs">
               
