@@ -18,7 +18,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
-import { supabase } from '../../lib/supabase';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { validateAndNormalizeInternationalPhone } from '../../utils/phone';
 import { recordPhlebotomistCodCollection } from '../../services/codReconciliationService';
 import {
   ACTIVE_JOB_STATUSES,
@@ -66,6 +67,13 @@ export default function PhlebotomistPortalPage() {
   const [activeTab, setActiveTab] = useState('active');
   const [isUpdatingDuty, setIsUpdatingDuty] = useState(false);
   const [busyJobId, setBusyJobId] = useState(null);
+
+  // Staff OTP Login state (dedicated Phlebotomist Portal login)
+  const [staffPhone, setStaffPhone] = useState('');
+  const [staffOtp, setStaffOtp] = useState('');
+  const [staffOtpSent, setStaffOtpSent] = useState(false);
+  const [staffAuthLoading, setStaffAuthLoading] = useState(false);
+  const [staffAuthError, setStaffAuthError] = useState('');
 
   // OTP verification state per job
   const [otpInputs, setOtpInputs] = useState({});
@@ -472,6 +480,79 @@ export default function PhlebotomistPortalPage() {
     }
   };
 
+  const handleSendStaffOtp = async (e) => {
+    e.preventDefault();
+    setStaffAuthError('');
+    const check = validateAndNormalizeInternationalPhone(staffPhone, '+91');
+    if (!check.valid || !check.phone_e164) {
+      setStaffAuthError(check.error || 'Enter a valid 10-digit registered mobile number.');
+      return;
+    }
+    if (!isSupabaseConfigured || !supabase) {
+      setStaffAuthError('Supabase connection is not configured.');
+      return;
+    }
+    setStaffAuthLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({ phone: check.phone_e164 });
+      if (error) {
+        setStaffAuthError(error.message || 'Could not send OTP.');
+      } else {
+        setStaffOtpSent(true);
+        toast.success(`OTP sent to ${check.phone_e164}`);
+      }
+    } catch (err) {
+      setStaffAuthError(err?.message || 'Failed to send OTP.');
+    } finally {
+      setStaffAuthLoading(false);
+    }
+  };
+
+  const handleVerifyStaffOtp = async (e) => {
+    e.preventDefault();
+    setStaffAuthError('');
+    const code = staffOtp.replace(/\D/g, '').trim();
+    if (code.length < 6) {
+      setStaffAuthError('Please enter the 6-digit OTP.');
+      return;
+    }
+    const check = validateAndNormalizeInternationalPhone(staffPhone, '+91');
+    if (!check.valid || !check.phone_e164) {
+      setStaffAuthError('Invalid phone number.');
+      return;
+    }
+    setStaffAuthLoading(true);
+    try {
+      const { data, error } = await supabase.auth.verifyOtp({
+        phone: check.phone_e164,
+        token: code,
+        type: 'sms'
+      });
+      if (error || !data?.session) {
+        setStaffAuthError(error?.message || 'Invalid or expired OTP.');
+      } else {
+        setStaffOtp('');
+        setStaffOtpSent(false);
+        toast.success('Signed in to Phlebotomist Portal.');
+      }
+    } catch (err) {
+      setStaffAuthError(err?.message || 'OTP verification failed.');
+    } finally {
+      setStaffAuthLoading(false);
+    }
+  };
+
+  const handleSwitchStaffAccount = async () => {
+    if (supabase) {
+      await supabase.auth.signOut();
+    }
+    setProfile(null);
+    setProfileError(null);
+    setStaffOtp('');
+    setStaffOtpSent(false);
+    setStaffAuthError('');
+  };
+
   if (authLoading || isLoadingProfile) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
@@ -485,22 +566,87 @@ export default function PhlebotomistPortalPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-center space-y-4">
-          <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center mx-auto">
-            <UserCheck className="w-6 h-6" />
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 sm:p-7 space-y-5">
+          <div className="text-center space-y-2">
+            <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto">
+              <UserCheck className="w-6 h-6" />
+            </div>
+            <h1 className="text-xl font-extrabold text-slate-900">Phlebotomist Staff Portal</h1>
+            <p className="text-xs text-slate-500">
+              Sign in with your registered staff mobile number to view assigned home collections.
+            </p>
           </div>
-          <h1 className="text-xl font-bold text-slate-900">Phlebotomist Partner Portal</h1>
-          <p className="text-sm text-slate-600">
-            Sign in with your registered staff mobile number to view your assigned sample collections.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/auth?redirect=/phlebotomist')}
-            className="w-full py-3 rounded-xl bg-purple-700 text-white font-semibold hover:bg-purple-800 transition"
-          >
-            Sign In to Continue
-          </button>
+
+          {staffAuthError && (
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              {staffAuthError}
+            </div>
+          )}
+
+          {!staffOtpSent ? (
+            <form onSubmit={handleSendStaffOtp} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Registered Mobile Number *
+                </label>
+                <div className="flex items-center rounded-xl border border-slate-300 focus-within:border-purple-600 overflow-hidden bg-white">
+                  <span className="px-3 py-2.5 bg-slate-100 text-slate-700 text-xs font-bold border-r border-slate-200">
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    required
+                    value={staffPhone}
+                    onChange={(e) => setStaffPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                    placeholder="10-digit mobile number"
+                    className="flex-1 px-3 py-2.5 text-sm text-slate-900 focus:outline-none"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={staffAuthLoading}
+                className="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold transition cursor-pointer disabled:opacity-60"
+              >
+                {staffAuthLoading ? 'Sending OTP...' : 'Send Staff OTP'}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyStaffOtp} className="space-y-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Enter 6-Digit OTP sent to +91 {staffPhone}
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  required
+                  value={staffOtp}
+                  onChange={(e) => setStaffOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="6-digit OTP"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-purple-600 text-center tracking-[0.4em] font-mono text-base font-bold text-slate-900 focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={staffAuthLoading}
+                className="w-full py-3 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold transition cursor-pointer disabled:opacity-60"
+              >
+                {staffAuthLoading ? 'Verifying...' : 'Verify & Open Portal'}
+              </button>
+              <button
+                type="button"
+                onClick={() => { setStaffOtpSent(false); setStaffOtp(''); setStaffAuthError(''); }}
+                className="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+              >
+                Change Mobile Number
+              </button>
+            </form>
+          )}
         </div>
       </div>
     );
@@ -508,8 +654,8 @@ export default function PhlebotomistPortalPage() {
 
   if (profileError || !profile) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl border border-rose-200 shadow-sm p-6 text-center space-y-4">
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+        <div className="max-w-md w-full bg-white rounded-2xl border border-rose-200 shadow-2xl p-6 text-center space-y-4">
           <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
@@ -517,13 +663,22 @@ export default function PhlebotomistPortalPage() {
           <p className="text-sm text-slate-600">
             {profileError || 'Your account is not linked to an active phlebotomist profile.'}
           </p>
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition"
-          >
-            Back to Home
-          </button>
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              onClick={handleSwitchStaffAccount}
+              className="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-semibold transition cursor-pointer"
+            >
+              Sign Out &amp; Switch Staff Account
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="w-full py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition cursor-pointer"
+            >
+              Back to Home
+            </button>
+          </div>
         </div>
       </div>
     );
