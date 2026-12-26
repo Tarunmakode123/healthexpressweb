@@ -242,6 +242,14 @@ export function getSeoMetadata(pathname) {
     return createRouteMetadata(routePath, 'Administration | Health Express', 'Health Express administration.', false);
   }
 
+  if (routePath.startsWith('/phlebotomist')) {
+    return createRouteMetadata(routePath, 'Phlebotomist Staff Portal | Health Express', 'Health Express phlebotomist field portal.', false);
+  }
+
+  if (routePath.startsWith('/join-phlebotomist')) {
+    return createRouteMetadata(routePath, 'Join as Phlebotomist | Health Express', 'Apply to join the Health Express phlebotomist network.', false);
+  }
+
   if (routePath.startsWith('/dashboard/')) {
     return createRouteMetadata(routePath, 'Customer Dashboard | Health Express', 'Manage your Health Express customer account.', false);
   }
