@@ -29,7 +29,7 @@ test('phlebotomist workflow transitions match Phase 1-2 state machine', () => {
   assert.equal(getNextPhlebotomistAction('COMPLETED'), null);
 });
 
-test('buildNavigationUrl formats Google Maps destination query safely', () => {
+test('buildNavigationUrl formats Google Maps driving directions query safely', () => {
   const url = buildNavigationUrl({
     deliveryAddress: '12 MG Road',
     landmark: 'Near Metro',
@@ -38,7 +38,16 @@ test('buildNavigationUrl formats Google Maps destination query safely', () => {
   });
   assert.equal(
     url,
-    'https://www.google.com/maps/search/?api=1&query=12%20MG%20Road%2C%20Near%20Metro%2C%20Bengaluru%2C%20560001'
+    'https://www.google.com/maps/dir/?api=1&destination=12%20MG%20Road%2C%20Near%20Metro%2C%20Bengaluru%2C%20560001&travelmode=driving'
+  );
+  const deduped = buildNavigationUrl({
+    deliveryAddress: '12 MG Road, Pincode: 560001, Bengaluru, Karnataka',
+    city: 'Bengaluru',
+    pincode: '560001'
+  });
+  assert.equal(
+    deduped,
+    'https://www.google.com/maps/dir/?api=1&destination=12%20MG%20Road%2C%20560001%2C%20Bengaluru%2C%20Karnataka&travelmode=driving'
   );
   assert.equal(buildNavigationUrl({}), null);
 });

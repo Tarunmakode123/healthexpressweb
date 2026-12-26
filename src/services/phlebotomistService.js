@@ -85,12 +85,27 @@ export function getNextPhlebotomistAction(status) {
   }
 }
 
-export function buildNavigationUrl({ deliveryAddress, landmark, city, pincode }) {
-  const query = [deliveryAddress, landmark, city, pincode]
-    .filter((part) => typeof part === 'string' && part.trim().length > 0)
-    .join(', ');
+export function buildNavigationUrl({ deliveryAddress, landmark, city, pincode } = {}) {
+  const cleanAddress = typeof deliveryAddress === 'string'
+    ? deliveryAddress.replace(/\b(?:pincode|pin|landmark)\s*:\s*/gi, '').trim()
+    : '';
+  const lowerAddr = cleanAddress.toLowerCase();
+
+  const parts = [];
+  if (cleanAddress) parts.push(cleanAddress);
+  if (typeof landmark === 'string' && landmark.trim() && !lowerAddr.includes(landmark.trim().toLowerCase())) {
+    parts.push(landmark.trim());
+  }
+  if (typeof city === 'string' && city.trim() && !lowerAddr.includes(city.trim().toLowerCase())) {
+    parts.push(city.trim());
+  }
+  if (typeof pincode === 'string' && pincode.trim() && !lowerAddr.includes(pincode.trim().toLowerCase())) {
+    parts.push(pincode.trim());
+  }
+
+  const query = parts.join(', ');
   if (!query) return null;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}&travelmode=driving`;
 }
 
 export function getJobStatusMeta(status) {
