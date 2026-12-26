@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, X, Bell, CheckCircle2, Sparkles, Send, ShieldCheck } from 'lucide-react';
+import { X, Bell, CheckCircle2, Sparkles, Send, ShieldCheck } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { openWhatsApp } from '../../utils/whatsapp';
 import { INDIAN_CITIES } from '../../data/indianCities';
@@ -156,34 +156,6 @@ export default function WaitlistModal({ isOpen, onClose, defaultCity = 'Delhi NC
                   {errorMsg}
                 </div>
               )}
-
-              {/* Selected City Display / Selector */}
-              <div>
-                <label className="block text-[11px] font-extrabold text-slate-700 uppercase tracking-wider mb-1">
-                  Target City (Coming Soon)
-                </label>
-                <div className="relative">
-                  <MapPin className="w-4 h-4 text-purple-600 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <select
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="w-full pl-9 pr-8 py-2.5 rounded-xl border border-purple-200 text-xs font-bold text-slate-900 bg-purple-50/50 outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer"
-                  >
-                    <option value="Delhi NCR">Delhi NCR (Coming Soon)</option>
-                    <option value="Mumbai">Mumbai (Coming Soon)</option>
-                    <option value="Hyderabad">Hyderabad (Coming Soon)</option>
-                    <option value="Chennai">Chennai (Coming Soon)</option>
-                    <option value="Kolkata">Kolkata (Coming Soon)</option>
-                    <option value="Pune">Pune (Coming Soon)</option>
-                    <option value="Indore">Indore (Coming Soon)</option>
-                    <option value="Ahmedabad">Ahmedabad (Coming Soon)</option>
-                    <option value="Jaipur">Jaipur (Coming Soon)</option>
-                    <option value="Lucknow">Lucknow (Coming Soon)</option>
-                    <option value="Chandigarh">Chandigarh (Coming Soon)</option>
-                    <option value="Kochi (Cochin)">Kochi (Coming Soon)</option>
-                  </select>
-                </div>
-              </div>
 
               {/* Full Name */}
               <div>
