@@ -2338,7 +2338,7 @@ function AdminDashboardPage() {
                 { id: 'overview', label: 'Overview', icon: Activity },
                 { id: 'orders', label: 'Orders', icon: ShoppingBag, perm: 'orders.support', badge: (orders || []).length },
                 { id: 'prescriptions', label: 'Prescriptions', icon: FileText, perm: 'orders.support', badge: pendingReviewsCount > 0 ? pendingReviewsCount : null },
-                { id: 'dispatch', label: 'Dispatch', icon: Truck, perm: 'dispatch.manage' },
+                { id: 'dispatch', label: 'Home Collections', icon: Truck, perm: 'dispatch.manage' },
                 { id: 'phlebotomists', label: 'Phlebotomists', icon: UserCheck, perm: 'dispatch.manage' },
                 { id: 'pin-enquiries', label: 'PIN Code Enquiries', icon: Bell, perm: 'orders.support' }
               ]
@@ -2487,7 +2487,7 @@ function AdminDashboardPage() {
                 {activeNav === 'provider-applications' && 'Provider Partnership Applications'}
                 {activeNav === 'coins' && 'Health Coins & Rewards'}
                 {activeNav === 'employees-rbac' && 'Employees & Access Roles'}
-                {activeNav === 'dispatch' && 'Dispatch & Job Assignment'}
+                {activeNav === 'dispatch' && 'Home Collections & Visit Assignment'}
                 {activeNav === 'phlebotomists' && 'Phlebotomist Directory & Fleet'}
                 {activeNav === 'customers' && 'Customer Directory (360°)'}
                 {activeNav === 'prescriptions' && 'Guest Prescriptions'}
@@ -2887,7 +2887,7 @@ function AdminDashboardPage() {
                 <div className="flex items-center gap-2">
                   <Truck className="w-5 h-5 text-purple-400" />
                   <div>
-                    <h3 className="text-base font-black text-white">Field Dispatch &amp; Phlebotomist Fleet</h3>
+                    <h3 className="text-base font-black text-white">Home Collections &amp; Phlebotomist Fleet</h3>
                     <p className="text-[11px] text-slate-400">Live collection queue and phlebotomist availability</p>
                   </div>
                 </div>
@@ -2897,7 +2897,7 @@ function AdminDashboardPage() {
                     onClick={() => setActiveNav('dispatch')}
                     className="px-3 py-1.5 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 font-bold cursor-pointer"
                   >
-                    Open Dispatch →
+                    Open Home Collections →
                   </button>
                   <button
                     type="button"

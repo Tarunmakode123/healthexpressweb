@@ -225,7 +225,7 @@ export default function AdminDispatchPanel() {
           </div>
           <div>
             <h2 className="text-lg font-extrabold text-white">
-              Dispatch & Phlebotomist Assignment
+              Home Collections & Phlebotomist Assignment
             </h2>
             <p className="text-xs text-slate-400 font-medium">
               Assign home-collection orders to online phlebotomists and track live field progress
@@ -241,7 +241,7 @@ export default function AdminDispatchPanel() {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer disabled:opacity-50"
           >
             <Sparkles className="w-4 h-4" />
-            <span>{isSyncing ? 'Syncing...' : 'Sync Orders to Dispatch'}</span>
+            <span>{isSyncing ? 'Syncing...' : 'Sync Orders to Queue'}</span>
           </button>
 
           <button
@@ -299,7 +299,7 @@ export default function AdminDispatchPanel() {
       {/* Dispatch Sub-Views: Queue | Live Fleet GPS | Sample Barcode Audit */}
       <div className="flex flex-wrap items-center gap-2 bg-slate-900/70 p-2 rounded-2xl border border-slate-800">
         {[
-          { id: 'queue', label: 'Dispatch Queue & Assignment', icon: Truck },
+          { id: 'queue', label: 'Collection Queue & Assignment', icon: Truck },
           { id: 'fleet_gps', label: 'Live Fleet GPS Monitor', icon: Navigation },
           { id: 'sample_audit', label: 'Sample Barcode Audit', icon: TestTube2 },
         ].map((view) => {
