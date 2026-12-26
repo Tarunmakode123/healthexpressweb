@@ -101,7 +101,7 @@ export default function GenomicsPage() {
   const comparisonSectionRef = useRef(null);
 
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [itemTypeTab, setItemTypeTab] = useState('panels'); // 'panels' | 'individual' | 'all'
+  const [itemTypeTab, setItemTypeTab] = useState('all'); // 'panels' | 'individual' | 'all'
   const [searchQuery, setSearchQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(24);
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
@@ -371,35 +371,39 @@ export default function GenomicsPage() {
           {/* Interactive Filter Tab Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-2xs">
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setItemTypeTab('panels');
-                  setVisibleCount(24);
-                }}
-                className={`px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                  itemTypeTab === 'panels'
-                    ? 'bg-purple-700 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                Featured Panels ({panelCount})
-              </button>
+              {panelCount > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setItemTypeTab('panels');
+                      setVisibleCount(24);
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                      itemTypeTab === 'panels'
+                        ? 'bg-purple-700 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    Featured Panels ({panelCount})
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setItemTypeTab('individual');
-                  setVisibleCount(24);
-                }}
-                className={`px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
-                  itemTypeTab === 'individual'
-                    ? 'bg-purple-700 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                Individual Tests ({individualCount})
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setItemTypeTab('individual');
+                      setVisibleCount(24);
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer ${
+                      itemTypeTab === 'individual'
+                        ? 'bg-purple-700 text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    Individual Tests ({individualCount})
+                  </button>
+                </>
+              )}
 
               <button
                 type="button"
