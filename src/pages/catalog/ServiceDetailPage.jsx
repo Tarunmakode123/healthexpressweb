@@ -665,17 +665,13 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                               </td>
 
                               <td className="py-3.5 px-4 align-top max-w-[260px]">
-                                {offering.distanceKm != null ? (
+                                {offering.distanceKm != null && (
                                   <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200 font-bold text-[11px] mb-1">
                                     <MapPin className="w-3 h-3 shrink-0" />
                                     <span>
                                       {offering.isApproximateDistance ? '~' : ''}
                                       {offering.distanceKm} km away
                                     </span>
-                                  </div>
-                                ) : (
-                                  <div className="text-[11px] font-semibold text-slate-400 mb-1">
-                                    Enter PIN / GPS for distance
                                   </div>
                                 )}
                                 {branch ? (
