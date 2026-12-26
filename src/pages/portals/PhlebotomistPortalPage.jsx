@@ -700,77 +700,137 @@ export default function PhlebotomistPortalPage() {
   return (
     <div className="min-h-screen bg-slate-100 pb-14">
       {/* Branded Staff Top Header */}
-      <div className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-20 shadow-md">
-        <div className="max-w-3xl mx-auto px-4 py-3.5 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-500/40 text-purple-200 flex items-center justify-center shrink-0">
-                <UserCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">
-                    Health Express • Field Partner
-                  </span>
-                  {profile.employee_code && (
-                    <span className="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700">
-                      {profile.employee_code}
-                    </span>
-                  )}
-                </div>
-                <h1 className="text-base font-extrabold text-white leading-tight">{profile.full_name}</h1>
-                <p className="text-[11px] text-slate-400">
-                  {profile.active_city || 'Bengaluru'}
-                  {profile.vehicle_number ? ` • ${profile.vehicle_number}` : ''}
-                </p>
-              </div>
+      <header className="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-20 shadow-md">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-500/40 text-purple-200 flex items-center justify-center shrink-0">
+              <UserCheck className="w-5 h-5" />
             </div>
-
-            <div className="flex items-center gap-2">
-              <select
-                value={profile.availability_status || 'AVAILABLE'}
-                disabled={isUpdatingDuty}
-                onChange={(e) => handleAvailabilityChange(e.target.value)}
-                aria-label="Duty status"
-                className={`text-xs font-bold px-3 py-1.5 rounded-xl border cursor-pointer outline-none ${currentDutyMeta.tone}`}
-              >
-                {PHLEBOTOMIST_AVAILABILITY.map((item) => (
-                  <option key={item.value} value={item.value} className="bg-white text-slate-900">
-                    Status: {item.label}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                onClick={() => loadJobs(profile.id)}
-                disabled={isLoadingJobs}
-                aria-label="Refresh jobs"
-                title="Refresh jobs"
-                className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
-              >
-                <RefreshCw className={`w-4 h-4 ${isLoadingJobs ? 'animate-spin' : ''}`} />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleSwitchStaffAccount}
-                className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-700 text-xs font-bold text-slate-200 hover:text-rose-200 cursor-pointer"
-              >
-                Sign Out
-              </button>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">
+                  Health Express • Field Partner
+                </span>
+                {profile.employee_code && (
+                  <span className="text-[10px] font-mono bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700">
+                    {profile.employee_code}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-base font-extrabold text-white leading-tight">{profile.full_name}</h1>
+              <p className="text-[11px] text-slate-400">
+                {profile.active_city || 'Bengaluru'}
+                {profile.vehicle_number ? ` • ${profile.vehicle_number}` : ''}
+              </p>
             </div>
           </div>
 
-          {/* Queue / History Tabs */}
-          <div className="grid grid-cols-2 gap-2 pt-1">
+          <div className="flex items-center gap-2">
+            <select
+              value={profile.availability_status || 'AVAILABLE'}
+              disabled={isUpdatingDuty}
+              onChange={(e) => handleAvailabilityChange(e.target.value)}
+              aria-label="Duty status"
+              className={`text-xs font-bold px-3 py-1.5 rounded-xl border cursor-pointer outline-none ${currentDutyMeta.tone}`}
+            >
+              {PHLEBOTOMIST_AVAILABILITY.map((item) => (
+                <option key={item.value} value={item.value} className="bg-white text-slate-900">
+                  Status: {item.label}
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={() => loadJobs(profile.id)}
+              disabled={isLoadingJobs}
+              aria-label="Refresh jobs"
+              title="Refresh jobs"
+              className="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoadingJobs ? 'animate-spin' : ''}`} />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSwitchStaffAccount}
+              className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-700 text-xs font-bold text-slate-200 hover:text-rose-200 cursor-pointer"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main 2-Column Workspace */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Sidebar: Partner Summary & Visit Guide */}
+        <aside className="lg:col-span-4 space-y-4">
+          {/* Today's Stats */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                Today&apos;s Overview
+              </h2>
+              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${currentDutyMeta.tone}`}>
+                {currentDutyMeta.label}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3.5 rounded-xl bg-purple-50 border border-purple-100">
+                <div className="text-[11px] font-bold text-purple-700">Active Visits</div>
+                <div className="text-2xl font-black text-purple-950 mt-0.5">{activeJobs.length}</div>
+              </div>
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                <div className="text-[11px] font-bold text-emerald-700">Completed</div>
+                <div className="text-2xl font-black text-emerald-950 mt-0.5">{historyJobs.length}</div>
+              </div>
+            </div>
+            <div className="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200/70 flex items-center justify-between">
+              <span className="font-semibold">Live GPS Sharing</span>
+              <span className={`font-bold ${gpsStatus.active ? 'text-emerald-700' : 'text-slate-500'}`}>
+                {gpsStatus.active ? '● Streaming' : 'Starts when En Route'}
+              </span>
+            </div>
+          </div>
+
+          {/* 4-Step Field Guide */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              How Each Visit Works
+            </h2>
+            <ol className="space-y-2.5 text-xs text-slate-600">
+              <li className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-800 font-extrabold flex items-center justify-center shrink-0 text-[11px]">1</span>
+                <span><strong className="text-slate-900">Accept Visit</strong> to unlock patient contact &amp; Google Maps navigation.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-800 font-extrabold flex items-center justify-center shrink-0 text-[11px]">2</span>
+                <span>Tap <strong className="text-slate-900">En Route</strong> when leaving so GPS updates live for Admin &amp; patient.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-800 font-extrabold flex items-center justify-center shrink-0 text-[11px]">3</span>
+                <span>Verify <strong className="text-slate-900">Patient OTP</strong>, collect sample &amp; enter tube barcode (+ COD if cash).</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <span className="w-5 h-5 rounded-full bg-purple-100 text-purple-800 font-extrabold flex items-center justify-center shrink-0 text-[11px]">4</span>
+                <span>Drop sample at the partner lab and tap <strong className="text-slate-900">Handed Over</strong>.</span>
+              </li>
+            </ol>
+          </div>
+        </aside>
+
+        {/* Right Main Column: Tabs + Job Cards */}
+        <main className="lg:col-span-8 space-y-4">
+          {/* Clean Segmented Tabs */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-1.5 shadow-2xs grid grid-cols-2 gap-1.5">
             <button
               type="button"
               onClick={() => setActiveTab('active')}
-              className={`py-2 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              className={`py-2.5 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                 activeTab === 'active'
-                  ? 'bg-purple-600 text-white shadow-sm'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-purple-700 text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
               Active Visits ({activeJobs.length})
@@ -778,20 +838,15 @@ export default function PhlebotomistPortalPage() {
             <button
               type="button"
               onClick={() => setActiveTab('history')}
-              className={`flex-1 py-2 rounded-xl text-sm font-bold transition ${
+              className={`py-2.5 px-3 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                 activeTab === 'history'
-                  ? 'bg-purple-700 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-purple-700 text-white shadow-xs'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              Completed / History ({historyJobs.length})
+              Completed History ({historyJobs.length})
             </button>
           </div>
-        </div>
-      </div>
-
-      {/* Job Cards */}
-      <div className="max-w-3xl mx-auto px-4 pt-4 space-y-4">
         {/* Phase 8: Offline & Sync Queue Banner */}
         {(isOffline || queuedActions.length > 0) && (
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs space-y-2">
@@ -1027,9 +1082,13 @@ export default function PhlebotomistPortalPage() {
                 </div>
 
                 {job.special_instructions && (
-                  <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-                    <span className="font-bold">Instructions:</span> {job.special_instructions}
-                  </p>
+                  <div className="text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2">
+                    <MapPin className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+                    <div>
+                      <span className="font-bold text-slate-900">Address &amp; Notes: </span>
+                      <span>{job.special_instructions}</span>
+                    </div>
+                  </div>
                 )}
 
                 {codFormJobId === job.id && job.payment_method === 'COD' && job.payment_status !== 'PAID' && (
@@ -1275,6 +1334,7 @@ export default function PhlebotomistPortalPage() {
             );
           })
         )}
+        </main>
       </div>
 
       {/* Decline / Return Job Modal */}
