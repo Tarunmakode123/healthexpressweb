@@ -323,17 +323,9 @@ export default function AdminDispatchPanel() {
         })}
       </div>
 
-      {dispatchView === 'fleet_gps' && (
-        <div className="bg-slate-900/40 rounded-3xl p-2">
-          <FleetMapPanel />
-        </div>
-      )}
+      {dispatchView === 'fleet_gps' && <FleetMapPanel />}
 
-      {dispatchView === 'sample_audit' && (
-        <div className="bg-slate-900/40 rounded-3xl p-2">
-          <SampleAuditPanel />
-        </div>
-      )}
+      {dispatchView === 'sample_audit' && <SampleAuditPanel />}
 
       {/* Main Split: Jobs Queue + Phlebotomist Fleet */}
       {dispatchView === 'queue' && (

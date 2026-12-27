@@ -68,11 +68,11 @@ const SampleAuditPanel: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow p-4 mt-6">
+    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 text-slate-100">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="text-xl font-semibold text-gray-900">Sample Audit &amp; Lab Handover</h2>
-          <p className="text-xs text-gray-500">
+          <h2 className="text-lg font-extrabold text-white">Sample Audit &amp; Lab Handover</h2>
+          <p className="text-xs text-slate-400 mt-0.5">
             Search by barcode, job code, or order code and acknowledge laboratory receipt.
           </p>
         </div>
@@ -88,12 +88,12 @@ const SampleAuditPanel: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Barcode / JOB- / HEX-ORD-"
-            className="border border-gray-300 rounded px-3 py-1.5 text-xs"
+            placeholder="Barcode / JOB- / HX-..."
+            className="bg-slate-950 border border-slate-700 focus:border-purple-500 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 outline-none"
           />
           <button
             type="submit"
-            className="px-3 py-1.5 rounded bg-purple-700 text-white text-xs font-medium hover:bg-purple-800"
+            className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-colors cursor-pointer"
           >
             Search
           </button>
@@ -101,58 +101,58 @@ const SampleAuditPanel: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <div className="text-sm text-gray-500 py-4">Loading sample records...</div>
+        <div className="text-sm text-slate-400 py-6 text-center">Loading sample records...</div>
       ) : rows.length === 0 ? (
-        <div className="text-sm text-gray-500 py-4">No barcoded samples recorded yet.</div>
+        <div className="text-sm text-slate-400 py-6 text-center">No barcoded samples recorded yet.</div>
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="text-left border-b text-gray-600">
-                <th className="py-2 pr-4">Barcode</th>
-                <th className="py-2 pr-4">Type / Tube</th>
-                <th className="py-2 pr-4">Booking / Job</th>
-                <th className="py-2 pr-4">Phlebotomist</th>
-                <th className="py-2 pr-4">Status</th>
-                <th className="py-2">Lab Action</th>
+              <tr className="text-left border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+                <th className="py-2.5 pr-4">Barcode</th>
+                <th className="py-2.5 pr-4">Type / Tube</th>
+                <th className="py-2.5 pr-4">Booking / Job</th>
+                <th className="py-2.5 pr-4">Phlebotomist</th>
+                <th className="py-2.5 pr-4">Status</th>
+                <th className="py-2.5">Lab Action</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-slate-800/80">
               {rows.map((row) => {
                 const sMeta = getSampleStatusMeta(row.status);
                 const isBusy = busyId === row.sample_id;
                 return (
-                  <tr key={row.sample_id} className="border-b last:border-b-0">
-                    <td className="py-2.5 pr-4 font-mono font-semibold text-gray-900">
+                  <tr key={row.sample_id} className="hover:bg-slate-800/40 transition-colors">
+                    <td className="py-3 pr-4 font-mono font-bold text-white">
                       {row.barcode || '—'}
                     </td>
-                    <td className="py-2.5 pr-4 text-xs text-gray-700">
+                    <td className="py-3 pr-4 text-xs text-slate-200">
                       <div>{row.sample_type}</div>
-                      {row.tube_type && <div className="text-gray-500">{row.tube_type}</div>}
+                      {row.tube_type && <div className="text-slate-400">{row.tube_type}</div>}
                     </td>
-                    <td className="py-2.5 pr-4 text-xs">
-                      <div className="font-medium text-gray-900">{row.order_code}</div>
-                      <div className="text-gray-500">{row.job_code}</div>
+                    <td className="py-3 pr-4 text-xs">
+                      <div className="font-bold text-white">{row.order_code}</div>
+                      <div className="text-slate-400">{row.job_code}</div>
                     </td>
-                    <td className="py-2.5 pr-4 text-xs text-gray-700">
+                    <td className="py-3 pr-4 text-xs text-slate-300">
                       {row.phlebotomist_name || '—'}
                     </td>
-                    <td className="py-2.5 pr-4">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${sMeta.badge}`}>
+                    <td className="py-3 pr-4">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${sMeta.badge}`}>
                         {sMeta.label}
                       </span>
                       {row.rejection_reason && (
-                        <div className="text-xs text-red-600 mt-1">{row.rejection_reason}</div>
+                        <div className="text-xs text-rose-400 mt-1">{row.rejection_reason}</div>
                       )}
                     </td>
-                    <td className="py-2.5">
+                    <td className="py-3">
                       {row.status === 'COLLECTED' ? (
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleDecision(row.sample_id, 'RECEIVED')}
-                            className="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700 disabled:opacity-50"
+                            className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                           >
                             Receive
                           </button>
@@ -160,13 +160,13 @@ const SampleAuditPanel: React.FC = () => {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleDecision(row.sample_id, 'REJECTED')}
-                            className="px-2.5 py-1 rounded bg-rose-600 text-white text-xs font-medium hover:bg-rose-700 disabled:opacity-50"
+                            className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold disabled:opacity-50 cursor-pointer"
                           >
                             Reject
                           </button>
                         </div>
                       ) : (
-                        <span className="text-xs text-gray-400">Recorded</span>
+                        <span className="text-xs text-slate-500">Recorded</span>
                       )}
                     </td>
                   </tr>
