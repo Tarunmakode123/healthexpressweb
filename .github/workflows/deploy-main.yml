@@ -4,8 +4,18 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - "supabase/**"
+      - "tests/**"
+      - "docs/**"
+      - "android/**"
+      - "**.md"
 
   workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -45,53 +55,48 @@ jobs:
       - name: Verify Hostinger SPA fallback
         run: test -f dist/.htaccess
 
-      - name: Split deployment into FTP-sized batches
-        run: node scripts/prepare-ftp-deploy-batches.js "${{ runner.temp }}/ftp-deploy-batches"
+      - name: Package dist archive
+        run: |
+          tar -czf /tmp/healthexpress-dist.tar.gz -C dist .
+          ls -lh /tmp/healthexpress-dist.tar.gz
 
-      - name: Deploy shared files and public routes
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.HOSTINGER_MAIN_FTP_HOST }}
-          username: ${{ secrets.HOSTINGER_MAIN_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_MAIN_FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          server-dir: ${{ secrets.HOSTINGER_MAIN_SERVER_DIR }}
-          local-dir: ${{ runner.temp }}/ftp-deploy-batches/batch-0/
-          state-name: .ftp-deploy-sync-state.json
+      - name: Deploy archive to Hostinger via SSH
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USERNAME }}
+          SSH_KEY: ${{ secrets.HOSTINGER_SSH_PRIVATE_KEY }}
+          TARGET_DIR: ${{ secrets.HOSTINGER_SSH_TARGET_DIR }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
-      - name: Deploy service routes batch 1
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.HOSTINGER_MAIN_FTP_HOST }}
-          username: ${{ secrets.HOSTINGER_MAIN_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_MAIN_FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          server-dir: ${{ secrets.HOSTINGER_MAIN_SERVER_DIR }}
-          local-dir: ${{ runner.temp }}/ftp-deploy-batches/batch-1/
-          state-name: .ftp-deploy-sync-state-services-1.json
+          REMOTE_ARCHIVE="healthexpress-dist-${GITHUB_RUN_ID}.tar.gz"
+          scp -P "$SSH_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+            /tmp/healthexpress-dist.tar.gz "${SSH_USER}@${SSH_HOST}:~/${REMOTE_ARCHIVE}"
 
-      - name: Deploy service routes batch 2
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.HOSTINGER_MAIN_FTP_HOST }}
-          username: ${{ secrets.HOSTINGER_MAIN_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_MAIN_FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          server-dir: ${{ secrets.HOSTINGER_MAIN_SERVER_DIR }}
-          local-dir: ${{ runner.temp }}/ftp-deploy-batches/batch-2/
-          state-name: .ftp-deploy-sync-state-services-2.json
+          ssh -p "$SSH_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+            "${SSH_USER}@${SSH_HOST}" bash -s -- "$TARGET_DIR" "$REMOTE_ARCHIVE" << 'EOF'
+          set -euo pipefail
+          TARGET_DIR="$1"
+          REMOTE_ARCHIVE="$2"
 
-      - name: Deploy service routes batch 3
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.HOSTINGER_MAIN_FTP_HOST }}
-          username: ${{ secrets.HOSTINGER_MAIN_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_MAIN_FTP_PASSWORD }}
-          protocol: ftp
-          port: 21
-          server-dir: ${{ secrets.HOSTINGER_MAIN_SERVER_DIR }}
-          local-dir: ${{ runner.temp }}/ftp-deploy-batches/batch-3/
-          state-name: .ftp-deploy-sync-state-services-3.json
+          # Resolve relative path against $HOME if not absolute
+          case "$TARGET_DIR" in
+            /*) DEST="$TARGET_DIR" ;;
+            *)  DEST="$HOME/$TARGET_DIR" ;;
+          esac
+
+          mkdir -p "$DEST"
+          rm -rf "$DEST/assets"
+          tar -xzf "$HOME/$REMOTE_ARCHIVE" -C "$DEST"
+          rm -f "$HOME/$REMOTE_ARCHIVE"
+          echo "Deployed cleanly to $DEST"
+          EOF
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key /tmp/healthexpress-dist.tar.gz
