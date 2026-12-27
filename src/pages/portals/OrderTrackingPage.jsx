@@ -111,10 +111,12 @@ export default function OrderTrackingPage() {
     };
 
     loadLogistics();
+    const pollId = setInterval(loadLogistics, 15000);
 
     if (!supabase) {
       return () => {
         isMounted = false;
+        clearInterval(pollId);
       };
     }
 
@@ -136,6 +138,7 @@ export default function OrderTrackingPage() {
 
     return () => {
       isMounted = false;
+      clearInterval(pollId);
       supabase.removeChannel(channel);
     };
   }, [trackedOrderId, session?.user]);
@@ -308,7 +311,7 @@ export default function OrderTrackingPage() {
                   </span>
 
                   <span className="px-3 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-200 text-xs font-black uppercase tracking-wider">
-                    {trackingData.order_status || 'CONFIRMED'}
+                    {trackingData.report_url ? 'COMPLETED' : (trackingData.order_status || 'CONFIRMED')}
                   </span>
                 </div>
               </div>
@@ -445,6 +448,16 @@ export default function OrderTrackingPage() {
                       </div>
                       <p className="text-[11px] text-purple-800">
                         Share this OTP with your phlebotomist when they arrive to start sample collection.
+                      </p>
+                    </div>
+                  ) : ['IN_PROGRESS', 'SAMPLE_COLLECTED', 'HANDED_OVER', 'COMPLETED'].includes(latestJob.status) ? (
+                    <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1 text-xs flex flex-col justify-center">
+                      <span className="font-extrabold text-emerald-900 flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                        <span>Collection OTP Verified</span>
+                      </span>
+                      <p className="text-emerald-800">
+                        Your doorstep verification OTP has been confirmed and sample collection is complete.
                       </p>
                     </div>
                   ) : (
