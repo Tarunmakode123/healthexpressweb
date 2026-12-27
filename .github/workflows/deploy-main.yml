@@ -69,16 +69,28 @@ jobs:
           TARGET_DIR: ${{ secrets.HOSTINGER_SSH_TARGET_DIR }}
         run: |
           set -euo pipefail
+          SSH_HOST="$(printf '%s' "$SSH_HOST" | tr -d '[:space:]')"
+          SSH_PORT="$(printf '%s' "$SSH_PORT" | tr -d '[:space:]')"
+          SSH_USER="$(printf '%s' "$SSH_USER" | tr -d '[:space:]')"
+          TARGET_DIR="$(printf '%s' "$TARGET_DIR" | tr -d '\r\n')"
+
           mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
           printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
 
+          # Verify key format and confirm it has no passphrase
+          ssh-keygen -y -P "" -f ~/.ssh/deploy_key >/dev/null
+
+          SSH_OPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=20"
           REMOTE_ARCHIVE="healthexpress-dist-${GITHUB_RUN_ID}.tar.gz"
-          scp -P "$SSH_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+
+          echo "Uploading archive to Hostinger..."
+          scp -P "$SSH_PORT" $SSH_OPTS \
             /tmp/healthexpress-dist.tar.gz "${SSH_USER}@${SSH_HOST}:~/${REMOTE_ARCHIVE}"
 
-          ssh -p "$SSH_PORT" -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+          echo "Extracting archive on Hostinger..."
+          ssh -p "$SSH_PORT" $SSH_OPTS \
             "${SSH_USER}@${SSH_HOST}" bash -s -- "$TARGET_DIR" "$REMOTE_ARCHIVE" << 'EOF'
           set -euo pipefail
           TARGET_DIR="$1"
