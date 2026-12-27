@@ -9,19 +9,30 @@ export async function searchServicesForQuote(searchTerm = '') {
   try {
     let query = supabase
       .from('services')
-      .select('id, code, slug, name, category, price, discount_price, is_active')
+      .select('id, service_code, slug, service_name, category_id, category_name, mrp, selling_price, is_active')
       .eq('is_active', true)
-      .order('name', { ascending: true })
-      .limit(20);
+      .order('service_name', { ascending: true })
+      .limit(25);
 
     const trimmed = String(searchTerm || '').trim();
     if (trimmed) {
-      query = query.or(`name.ilike.%${trimmed}%,code.ilike.%${trimmed}%`);
+      query = query.or(`service_name.ilike.%${trimmed}%,service_code.ilike.%${trimmed}%`);
     }
 
     const { data, error } = await query;
     if (error) return { success: false, error: error.message, services: [] };
-    return { success: true, services: data || [] };
+
+    const mapped = (data || []).map((row) => ({
+      id: row.id,
+      code: row.service_code || '',
+      slug: row.slug || '',
+      name: row.service_name || 'Diagnostic Service',
+      category: row.category_name || row.category_id || 'lab',
+      price: Number(row.mrp ?? row.selling_price ?? 0),
+      discount_price: Number(row.selling_price ?? row.mrp ?? 0),
+      is_active: row.is_active
+    }));
+    return { success: true, services: mapped };
   } catch (err) {
     return { success: false, error: err.message, services: [] };
   }
