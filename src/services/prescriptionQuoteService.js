@@ -110,3 +110,42 @@ export async function markPrescriptionQuoteStatus(quoteId, status) {
     return { success: false, error: err.message };
   }
 }
+
+export async function extractPrescriptionRecommendations({ enquiryId, filePath, fileType, fileName } = {}) {
+  if (!isSupabaseConfigured || !supabase) {
+    return { success: false, error: 'Database unavailable.' };
+  }
+  try {
+    const { data, error } = await supabase.functions.invoke('extract-prescription-tests', {
+      body: {
+        enquiryId: enquiryId || null,
+        filePath: filePath || null,
+        fileType: fileType || null,
+        fileName: fileName || null
+      }
+    });
+
+    if (error) {
+      return { success: false, error: error.message || 'Could not extract tests from prescription.' };
+    }
+    if (!data || data.success === false) {
+      return { success: false, error: data?.error || 'Could not extract tests from prescription.' };
+    }
+    return data;
+  } catch (err) {
+    return { success: false, error: err.message || 'Prescription extraction failed.' };
+  }
+}
+
+export async function getPrescriptionPreviewUrl(filePath) {
+  if (!isSupabaseConfigured || !supabase || !filePath) return null;
+  try {
+    const { data, error } = await supabase.storage
+      .from('prescriptions')
+      .createSignedUrl(filePath, 600);
+    if (error) return null;
+    return data?.signedUrl || null;
+  } catch {
+    return null;
+  }
+}
