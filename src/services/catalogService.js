@@ -221,7 +221,7 @@ export async function fetchServices({
 
               const dbProviders = (providersRes?.data || [])
                 .map((row) => (row.provider || '').trim())
-                .filter(Boolean);
+                .filter((name) => Boolean(name) && !/^health\s*express/i.test(name));
               const mergedProviders = [...new Set([...PROVIDERS, ...dbProviders])].sort((a, b) =>
                 a.localeCompare(b)
               );

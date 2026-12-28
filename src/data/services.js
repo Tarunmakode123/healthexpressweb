@@ -37,9 +37,6 @@ export const CATEGORIES = [
 export const PROVIDERS = [
   "Asian Health Meter",
   "Cadabams",
-  "Health Express",
-  "Health Express Care Team",
-  "Health Express Network",
   "LabSpring"
 ];
 
