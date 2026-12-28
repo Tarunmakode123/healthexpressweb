@@ -817,9 +817,11 @@ export default function ServicesPage({ onOpenUploadModal }) {
                               />
                               <span>{cat.name}</span>
                             </div>
-                            <span className="text-[10px] text-slate-400 font-mono">
-                              {(cat.count || 0).toLocaleString()}
-                            </span>
+                            {Number(cat.count) > 0 && (
+                              <span className="text-[10px] text-slate-400 font-mono">
+                                {Number(cat.count).toLocaleString()}
+                              </span>
+                            )}
                           </label>
                         );
                       })}
