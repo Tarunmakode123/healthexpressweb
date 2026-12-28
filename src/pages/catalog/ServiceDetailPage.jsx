@@ -184,13 +184,35 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
     service?.subcategory === 'Home Nursing';
 
   const providerOfferings = useMemo(() => {
-    const raw = Array.isArray(service?.provider_offerings) ? service.provider_offerings : [];
+    const rawFromService = Array.isArray(service?.provider_offerings) && service.provider_offerings.length > 0
+      ? service.provider_offerings
+      : service
+        ? [
+            {
+              id: `default-${service.id || service.slug || 'svc'}`,
+              provider_id: null,
+              provider_name: (service.provider || 'Health Express Network').trim(),
+              provider_slug: (service.provider || 'health-express-network').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+              accreditation: 'NABL Accredited',
+              mrp: Number(service.mrp || service.price || service.selling_price || service.discount_price || 299),
+              selling_price: Number(service.selling_price || service.discount_price || service.mrp || service.price || 299),
+              discount_percentage: service.discount_percentage || null,
+              turnaround_time: service.turnaround_time || 'Contact for TAT',
+              home_collection_available: Boolean(service.home_collection_available ?? true),
+              centre_visit_required: Boolean(service.centre_visit_required),
+              notes: null,
+              is_lowest: true,
+              branches: [],
+            },
+          ]
+        : [];
+
     const loc = {
       lat: userCoords?.lat,
       lng: userCoords?.lng,
       pincode: userPincode,
     };
-    return raw.map((o) => {
+    return rawFromService.map((o) => {
       const nearest = resolveNearestBranch(o.branches || [], loc);
       return {
         ...o,
@@ -199,7 +221,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
         isApproximateDistance: nearest.isApproximate,
       };
     });
-  }, [service?.provider_offerings, userCoords, userPincode]);
+  }, [service, userCoords, userPincode]);
 
   const filteredOfferings = useMemo(() => {
     let list = [...providerOfferings];
@@ -547,7 +569,9 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-extrabold text-slate-900">
-                    Compare Lab Providers ({filteredOfferings.length})
+                    {providerOfferings.length > 1
+                      ? `Compare Lab Providers (${filteredOfferings.length})`
+                      : 'Lab Provider & Pricing'}
                   </h2>
                   <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
                     <span>
@@ -572,7 +596,8 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                   </div>
                 </div>
 
-                {/* Only 2 Filters: Distance & Price */}
+                {/* Only 2 Filters: Distance & Price (shown only when 2+ providers exist) */}
+                {providerOfferings.length > 1 && (
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <select
                     value={distanceFilter}
@@ -600,6 +625,7 @@ export default function ServiceDetailPage({ onOpenUploadModal }) {
                     <option value="3000-plus">Price: ₹3,000+</option>
                   </select>
                 </div>
+                )}
               </div>
 
               {filteredOfferings.length === 0 ? (
