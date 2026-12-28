@@ -9,8 +9,8 @@ export async function searchServicesForQuote(searchTerm = '') {
   try {
     let query = supabase
       .from('services')
-      .select('id, service_code, slug, service_name, category_id, category_name, mrp, selling_price, is_active')
-      .eq('is_active', true)
+      .select('id, service_code, slug, service_name, category_id, category_name, mrp, selling_price, active')
+      .eq('active', true)
       .order('service_name', { ascending: true })
       .limit(25);
 
@@ -30,7 +30,7 @@ export async function searchServicesForQuote(searchTerm = '') {
       category: row.category_name || row.category_id || 'lab',
       price: Number(row.mrp ?? row.selling_price ?? 0),
       discount_price: Number(row.selling_price ?? row.mrp ?? 0),
-      is_active: row.is_active
+      is_active: row.active
     }));
     return { success: true, services: mapped };
   } catch (err) {
